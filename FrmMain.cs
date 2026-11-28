@@ -8,7 +8,6 @@ namespace DoAnLapTrinhTrucQuan
     public partial class FrmMain : Form
     {
         private A03Personalinfo? profileControl;
-        private string currentUsername;
         private string currentUsername = "Quản lý ca";
         private Button? _activeNavButton = null;
         private System.Windows.Forms.Timer? _clockTimer;
@@ -21,17 +20,6 @@ namespace DoAnLapTrinhTrucQuan
         {
             InitializeComponent();
 
-            currentUsername = username;
-            WindowState = FormWindowState.Maximized;
-
-            // Show username in topbar
-            lbTentopbar.Text = username;
-
-            // Layout helpers
-            flowLayoutPanel1.Dock = DockStyle.None;
-            flowLayoutPanel1.AutoScroll = true;
-            flowLayoutPanel1.Anchor = AnchorStyles.Top | AnchorStyles.Bottom |
-                                          AnchorStyles.Left | AnchorStyles.Right;
             currentUsername = string.IsNullOrWhiteSpace(username) ? "Quản lý ca" : username;
             WindowState = FormWindowState.Maximized;
 
@@ -63,8 +51,7 @@ namespace DoAnLapTrinhTrucQuan
             btnThongtincanhan.Click += (_, _) => ShowProfile();
             btnDangxuatsidebar.Click += (_, _) => ConfirmLogout();
 
-            // Module M05: Quản lý nhân viên
-            btnQuanlynhanvien.Click += btnQuanlynhanvien_Click;
+            // Module M05: Quản lý nhân viên (Click đã gắn trong Designer)
 
             // Module M01: Quản lý món
             btnQuanlymon.Click += (s, e) => LoadControl(new ucQuanLyMon(), btnQuanlymon);
@@ -83,7 +70,7 @@ namespace DoAnLapTrinhTrucQuan
             btnSodoban.Click += (s, e) => LoadControl(new UcS01(), btnSodoban);
 
             // Module M07: Quản lý bàn & khu vực
-            btnQuanlyban.Click += (_, _) => LoadControl(new UcM07());
+            btnQuanlyban.Click += (_, _) => LoadControl(new UcM07(), btnQuanlyban);
 
             // Mặc định khi mở phần mềm: Tải màn hình Quản lý kho (M02)
             LoadControl(new ucQuanLyKho(), btnNguyenlieukho);
@@ -97,7 +84,6 @@ namespace DoAnLapTrinhTrucQuan
                 profileControl = new A03Personalinfo();
                 profileControl.ProfileUpdated += (name, _) =>
                 {
-                    lbTentopbar.Text = name;
                     if (lbTentopbar != null) lbTentopbar.Text = name;
                     currentUsername = name;
                 };
@@ -220,7 +206,7 @@ namespace DoAnLapTrinhTrucQuan
 
         private void btnXepca_Click(object sender, EventArgs e)
         {
-            LoadControl(new UcM06());
+            LoadControl(new UcM06(), btnXepca);
         }
     }
 }
