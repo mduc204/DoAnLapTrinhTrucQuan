@@ -41,6 +41,9 @@ namespace DoAnLapTrinhTrucQuan
             LayoutTopbar();
 
             // Sidebar navigation
+            btnThongtincanhan.Click += (_, _) => ShowProfile();
+            btnDangxuatsidebar.Click += (_, _) => ConfirmLogout();
+            btnQuanlynhanvien.Click += btnQuanlynhanvien_Click;
             KhoiTaoSuKien();
             KhoiTaoDongHo();
         }
