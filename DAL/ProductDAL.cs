@@ -1,7 +1,8 @@
 using System.Collections.Generic;
 using System.Linq;
 using DoAnLapTrinhTrucQuan.Data;
-using DoAnLapTrinhTrucQuan.Models;
+using DoAnLapTrinhTrucQuan.Models.Catalog;
+using DoAnLapTrinhTrucQuan.Models.Inventory;
 
 namespace DoAnLapTrinhTrucQuan.DAL
 {
@@ -12,7 +13,7 @@ namespace DoAnLapTrinhTrucQuan.DAL
     {
         public List<Product> GetAll()
         {
-            return MockDataService.Instance.DanhSachMon.Cast<Product>().ToList();
+            return MockDataService.Instance.DanhSachMon;
         }
 
         public Product? GetById(string productId)
@@ -26,20 +27,7 @@ namespace DoAnLapTrinhTrucQuan.DAL
             {
                 return false;
             }
-            MockDataService.Instance.DanhSachMon.Add(product as Mon ?? new Mon
-            {
-                ProductId = product.ProductId,
-                ProductName = product.ProductName,
-                CategoryId = product.CategoryId,
-                CategoryName = product.CategoryName,
-                Price = product.Price,
-                CostPrice = product.CostPrice,
-                Description = product.Description,
-                Status = product.Status,
-                HasRecipe = product.HasRecipe,
-                Image = product.Image,
-                ImagePath = product.ImagePath
-            });
+            MockDataService.Instance.DanhSachMon.Add(product);
             MockDataService.Instance.SapXepDanhSachMon();
             return true;
         }
@@ -82,14 +70,14 @@ namespace DoAnLapTrinhTrucQuan.DAL
         {
             if (MockDataService.Instance.DinhLuongMap.TryGetValue(productId, out var list))
             {
-                return list.Cast<RecipeBOM>().ToList();
+                return list;
             }
             return new List<RecipeBOM>();
         }
 
         public bool SaveBOM(string productId, List<RecipeBOM> bomList)
         {
-            MockDataService.Instance.DinhLuongMap[productId] = bomList.Select(b => new DinhLuongBOM
+            MockDataService.Instance.DinhLuongMap[productId] = bomList.Select(b => new RecipeBOM
             {
                 ProductId = b.ProductId,
                 IngredientId = b.IngredientId,
@@ -104,12 +92,12 @@ namespace DoAnLapTrinhTrucQuan.DAL
 
         public List<Category> GetCategories()
         {
-            return MockDataService.Instance.DanhSachDanhMuc.Cast<Category>().ToList();
+            return MockDataService.Instance.DanhSachDanhMuc;
         }
 
         public List<Ingredient> GetIngredients()
         {
-            return MockDataService.Instance.DanhSachNguyenLieu.Cast<Ingredient>().ToList();
+            return MockDataService.Instance.DanhSachNguyenLieu;
         }
     }
 }

@@ -2,7 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using DoAnLapTrinhTrucQuan.DAL;
-using DoAnLapTrinhTrucQuan.Models;
+using DoAnLapTrinhTrucQuan.Models.Catalog;
+using DoAnLapTrinhTrucQuan.Models.Inventory;
 
 namespace DoAnLapTrinhTrucQuan.BLL
 {

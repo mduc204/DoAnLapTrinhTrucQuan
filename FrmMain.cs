@@ -5,18 +5,18 @@ using DoAnLapTrinhTrucQuan.UserControls;
 
 namespace DoAnLapTrinhTrucQuan
 {
-    public partial class FrmMain : Form
+    public partial class frmMain : Form
     {
-        private A03Personalinfo? profileControl;
+        private ucPersonalInfo? profileControl;
         private string currentUsername = "Quản lý ca";
         private Button? _activeNavButton = null;
         private System.Windows.Forms.Timer? _clockTimer;
 
-        public FrmMain() : this("Quản lý ca")
+        public frmMain() : this("Quản lý ca")
         {
         }
 
-        public FrmMain(string username)
+        public frmMain(string username)
         {
             InitializeComponent();
 
@@ -54,30 +54,29 @@ namespace DoAnLapTrinhTrucQuan
             // Module M05: Quản lý nhân viên (Click đã gắn trong Designer)
 
             // Module M01: Quản lý món
-            btnQuanlymon.Click += (s, e) => LoadControl(new ucQuanLyMon(), btnQuanlymon);
+            btnQuanlymon.Click += (s, e) => LoadControl(new ucProduct(), btnQuanlymon);
 
             // Module M04: Quản lý Voucher & Khuyến mãi
-            btnVoucher.Click += (s, e) => LoadControl(new ucKhuyenMai(), btnVoucher);
+            btnVoucher.Click += (s, e) => LoadControl(new ucVoucher(), btnVoucher);
 
             // Module Danh mục
             btnDanhmuc.Click += (s, e) => LoadControl(new ucDanhMuc(), btnDanhmuc);
 
             // Module M02 & M03: Tồn kho, Nguyên liệu & Nhập xuất Excel
-            btnNguyenlieukho.Click += (s, e) => LoadControl(new ucQuanLyKho(), btnNguyenlieukho);
+            btnNguyenlieukho.Click += (s, e) => LoadControl(new ucInventory(), btnNguyenlieukho);
 
             // Module Bán hàng & Sơ đồ bàn (UcS01 của thành viên cùng nhóm)
             btnBanhang.Click += (s, e) => LoadControl(new UcS01(), btnBanhang);
             btnSodoban.Click += (s, e) => LoadControl(new UcS01(), btnSodoban);
 
             // Module M08: Báo cáo thống kê
-            btnBaocao.Click += (_, _) => LoadControl(new UcM08(), btnBaocao);
+            btnBaocao.Click += (_, _) => LoadControl(new ucStatisticReport(), btnBaocao);
 
             // Module M07: Quản lý bàn & khu vực
-            btnQuanlyban.Click += (_, _) => LoadControl(new UcM07(), btnQuanlyban);
+            btnQuanlyban.Click += (_, _) => LoadControl(new ucTable(), btnQuanlyban);
 
             // Mặc định khi mở phần mềm: Tải màn hình Quản lý kho (M02)
-            LoadControl(new ucQuanLyKho(), btnNguyenlieukho);
-
+            LoadControl(new ucInventory(), btnNguyenlieukho);
         }
 
         // ── Load profile panel ──────────────────────────────────────────
@@ -85,7 +84,7 @@ namespace DoAnLapTrinhTrucQuan
         {
             if (profileControl == null)
             {
-                profileControl = new A03Personalinfo();
+                profileControl = new ucPersonalInfo();
                 profileControl.ProfileUpdated += (name, _) =>
                 {
                     if (lbTentopbar != null) lbTentopbar.Text = name;
@@ -205,12 +204,12 @@ namespace DoAnLapTrinhTrucQuan
 
         private void btnQuanlynhanvien_Click(object? sender, EventArgs e)
         {
-            LoadControl(new UcM05(), btnQuanlynhanvien);
+            LoadControl(new ucEmployee(), btnQuanlynhanvien);
         }
 
         private void btnXepca_Click(object sender, EventArgs e)
         {
-            LoadControl(new UcM06(), btnXepca);
+            LoadControl(new ucShiftSchedule(), btnXepca);
         }
     }
 }

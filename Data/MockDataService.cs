@@ -5,7 +5,8 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.IO;
 using System.Linq;
-using DoAnLapTrinhTrucQuan.Models;
+using DoAnLapTrinhTrucQuan.Models.Catalog;
+using DoAnLapTrinhTrucQuan.Models.Inventory;
 
 namespace DoAnLapTrinhTrucQuan.Data
 {
@@ -17,11 +18,11 @@ namespace DoAnLapTrinhTrucQuan.Data
         private static MockDataService? _instance;
         public static MockDataService Instance => _instance ??= new MockDataService();
 
-        public List<Mon> DanhSachMon { get; set; } = new List<Mon>();
-        public List<DanhMuc> DanhSachDanhMuc { get; set; } = new List<DanhMuc>();
-        public List<NguyenLieu> DanhSachNguyenLieu { get; set; } = new List<NguyenLieu>();
+        public List<Product> DanhSachMon { get; set; } = new List<Product>();
+        public List<Category> DanhSachDanhMuc { get; set; } = new List<Category>();
+        public List<Ingredient> DanhSachNguyenLieu { get; set; } = new List<Ingredient>();
         public List<InventoryTransaction> DanhSachLichSuKho { get; set; } = new List<InventoryTransaction>();
-        public Dictionary<string, List<DinhLuongBOM>> DinhLuongMap { get; set; } = new Dictionary<string, List<DinhLuongBOM>>();
+        public Dictionary<string, List<RecipeBOM>> DinhLuongMap { get; set; } = new Dictionary<string, List<RecipeBOM>>();
         public List<Voucher> DanhSachVoucher { get; set; } = new List<Voucher>();
 
         public void SapXepDanhSachMon()
@@ -49,14 +50,14 @@ namespace DoAnLapTrinhTrucQuan.Data
         #region 1. Khởi tạo Danh mục
         private void KhoiTaoDuLieuDanhMuc()
         {
-            DanhSachDanhMuc = new List<DanhMuc>
+            DanhSachDanhMuc = new List<Category>
             {
-                new DanhMuc { MaDanhMuc = "DM01", TenDanhMuc = "Cà phê truyền thống", SoLuongMon = 6 },
-                new DanhMuc { MaDanhMuc = "DM02", TenDanhMuc = "Cà phê pha máy", SoLuongMon = 5 },
-                new DanhMuc { MaDanhMuc = "DM03", TenDanhMuc = "Trà trái cây nhiệt đới", SoLuongMon = 5 },
-                new DanhMuc { MaDanhMuc = "DM04", TenDanhMuc = "Trà sữa & Macchiato", SoLuongMon = 0 },
-                new DanhMuc { MaDanhMuc = "DM05", TenDanhMuc = "Đá xay & Sinh tố", SoLuongMon = 0 },
-                new DanhMuc { MaDanhMuc = "DM06", TenDanhMuc = "Bánh tươi & Ăn nhẹ", SoLuongMon = 2 }
+                new Category { MaDanhMuc = "DM01", TenDanhMuc = "Cà phê truyền thống", SoLuongMon = 6 },
+                new Category { MaDanhMuc = "DM02", TenDanhMuc = "Cà phê pha máy", SoLuongMon = 5 },
+                new Category { MaDanhMuc = "DM03", TenDanhMuc = "Trà trái cây nhiệt đới", SoLuongMon = 5 },
+                new Category { MaDanhMuc = "DM04", TenDanhMuc = "Trà sữa & Macchiato", SoLuongMon = 0 },
+                new Category { MaDanhMuc = "DM05", TenDanhMuc = "Đá xay & Sinh tố", SoLuongMon = 0 },
+                new Category { MaDanhMuc = "DM06", TenDanhMuc = "Bánh tươi & Ăn nhẹ", SoLuongMon = 2 }
             };
         }
         #endregion
@@ -64,39 +65,39 @@ namespace DoAnLapTrinhTrucQuan.Data
         #region 2. Khởi tạo Danh sách Nguyên vật liệu Kho (M02, M03)
         private void KhoiTaoDuLieuNguyenLieu()
         {
-            DanhSachNguyenLieu = new List<NguyenLieu>
+            DanhSachNguyenLieu = new List<Ingredient>
             {
                 // Đúng 100% Mockup M02 (6 dòng hiển thị trang đầu)
-                new NguyenLieu { MaNL = "NL001", TenNL = "Cà phê hạt Cầu Đất Arabica", NhomNL = "Cà phê", DVT = "gram (g)", DonGiaNhap = 320m, TonKhoHienTai = 1200, DinhMucToiThieu = 2000, ViTriKho = "Kho mát quầy Bar", DangSuDung = true },
-                new NguyenLieu { MaNL = "NL014", TenNL = "Sữa đặc Ngôi Sao Phương Nam", NhomNL = "Sữa", DVT = "lon", DonGiaNhap = 24000m, TonKhoHienTai = 4, DinhMucToiThieu = 10, ViTriKho = "Tủ trữ sữa quầy Bar", DangSuDung = true },
-                new NguyenLieu { MaNL = "NL022", TenNL = "Trà đen Phúc Long Hảo Hạng", NhomNL = "Trà", DVT = "gram (g)", DonGiaNhap = 450m, TonKhoHienTai = 300, DinhMucToiThieu = 500, ViTriKho = "Kệ trà & syrup", DangSuDung = true },
-                new NguyenLieu { MaNL = "NL005", TenNL = "Sữa tươi thanh trùng Barista", NhomNL = "Sữa", DVT = "hộp", DonGiaNhap = 35000m, TonKhoHienTai = 0, DinhMucToiThieu = 6, ViTriKho = "Tủ trữ sữa quầy Bar", DangSuDung = true },
-                new NguyenLieu { MaNL = "NL008", TenNL = "Đường mía Biên Hòa", NhomNL = "Đường", DVT = "kg", DonGiaNhap = 26000m, TonKhoHienTai = 15, DinhMucToiThieu = 5, ViTriKho = "Kho khô", DangSuDung = true },
-                new NguyenLieu { MaNL = "NL018", TenNL = "Trái đào ngâm Kronos", NhomNL = "Topping", DVT = "hộp", DonGiaNhap = 42000m, TonKhoHienTai = 8, DinhMucToiThieu = 3, ViTriKho = "Kệ nguyên liệu Bar", DangSuDung = true },
+                new Ingredient { MaNL = "NL001", TenNL = "Cà phê hạt Cầu Đất Arabica", NhomNL = "Cà phê", DVT = "gram (g)", DonGiaNhap = 320m, TonKhoHienTai = 1200, DinhMucToiThieu = 2000, ViTriKho = "Kho mát quầy Bar", DangSuDung = true },
+                new Ingredient { MaNL = "NL014", TenNL = "Sữa đặc Ngôi Sao Phương Nam", NhomNL = "Sữa", DVT = "lon", DonGiaNhap = 24000m, TonKhoHienTai = 4, DinhMucToiThieu = 10, ViTriKho = "Tủ trữ sữa quầy Bar", DangSuDung = true },
+                new Ingredient { MaNL = "NL022", TenNL = "Trà đen Phúc Long Hảo Hạng", NhomNL = "Trà", DVT = "gram (g)", DonGiaNhap = 450m, TonKhoHienTai = 300, DinhMucToiThieu = 500, ViTriKho = "Kệ trà & syrup", DangSuDung = true },
+                new Ingredient { MaNL = "NL005", TenNL = "Sữa tươi thanh trùng Barista", NhomNL = "Sữa", DVT = "hộp", DonGiaNhap = 35000m, TonKhoHienTai = 0, DinhMucToiThieu = 6, ViTriKho = "Tủ trữ sữa quầy Bar", DangSuDung = true },
+                new Ingredient { MaNL = "NL008", TenNL = "Đường mía Biên Hòa", NhomNL = "Đường", DVT = "kg", DonGiaNhap = 26000m, TonKhoHienTai = 15, DinhMucToiThieu = 5, ViTriKho = "Kho khô", DangSuDung = true },
+                new Ingredient { MaNL = "NL018", TenNL = "Trái đào ngâm Kronos", NhomNL = "Topping", DVT = "hộp", DonGiaNhap = 42000m, TonKhoHienTai = 8, DinhMucToiThieu = 3, ViTriKho = "Kệ nguyên liệu Bar", DangSuDung = true },
 
                 // Các nguyên liệu khác để đủ 28 nguyên liệu (3 sắp hết, 1 hết hàng, 24 an toàn)
-                new NguyenLieu { MaNL = "NL002", TenNL = "Hạt Cà Phê Robusta Buôn Ma Thuột", NhomNL = "Cà phê", DVT = "gram (g)", DonGiaNhap = 240m, TonKhoHienTai = 8500, DinhMucToiThieu = 2000, ViTriKho = "Kho mát quầy Bar", DangSuDung = true },
-                new NguyenLieu { MaNL = "NL003", TenNL = "Hạt Cà Phê Mộc Blend Signature", NhomNL = "Cà phê", DVT = "gram (g)", DonGiaNhap = 380m, TonKhoHienTai = 5200, DinhMucToiThieu = 1500, ViTriKho = "Kho mát quầy Bar", DangSuDung = true },
-                new NguyenLieu { MaNL = "NL004", TenNL = "Bột Cacao Đắk Lắk nguyên chất", NhomNL = "Bột", DVT = "gram (g)", DonGiaNhap = 280m, TonKhoHienTai = 4000, DinhMucToiThieu = 1000, ViTriKho = "Kệ bột & sốt", DangSuDung = true },
-                new NguyenLieu { MaNL = "NL006", TenNL = "Sữa tươi tiệt trùng Vinamilk", NhomNL = "Sữa", DVT = "hộp", DonGiaNhap = 32000m, TonKhoHienTai = 18, DinhMucToiThieu = 8, ViTriKho = "Tủ trữ sữa quầy Bar", DangSuDung = true },
-                new NguyenLieu { MaNL = "NL007", TenNL = "Kem béo thực vật Rich's", NhomNL = "Sữa", DVT = "hộp", DonGiaNhap = 41000m, TonKhoHienTai = 12, DinhMucToiThieu = 4, ViTriKho = "Tủ đông quầy Bar", DangSuDung = true },
-                new NguyenLieu { MaNL = "NL009", TenNL = "Đường phèn Quảng Ngãi", NhomNL = "Đường", DVT = "kg", DonGiaNhap = 34000m, TonKhoHienTai = 20, DinhMucToiThieu = 5, ViTriKho = "Kho khô", DangSuDung = true },
-                new NguyenLieu { MaNL = "NL010", TenNL = "Siro Vani Monin", NhomNL = "Syrup", DVT = "chai (ml)", DonGiaNhap = 240000m, TonKhoHienTai = 3500, DinhMucToiThieu = 1000, ViTriKho = "Kệ siro", DangSuDung = true },
-                new NguyenLieu { MaNL = "NL011", TenNL = "Siro Caramel Torani", NhomNL = "Syrup", DVT = "chai (ml)", DonGiaNhap = 220000m, TonKhoHienTai = 2800, DinhMucToiThieu = 1000, ViTriKho = "Kệ siro", DangSuDung = true },
-                new NguyenLieu { MaNL = "NL012", TenNL = "Siro Hạt Dẻ Hazelnut", NhomNL = "Syrup", DVT = "chai (ml)", DonGiaNhap = 235000m, TonKhoHienTai = 2100, DinhMucToiThieu = 800, ViTriKho = "Kệ siro", DangSuDung = true },
-                new NguyenLieu { MaNL = "NL013", TenNL = "Bột Matcha Uji Nhật Bản", NhomNL = "Bột", DVT = "gram (g)", DonGiaNhap = 650m, TonKhoHienTai = 1800, DinhMucToiThieu = 500, ViTriKho = "Tủ mát trà", DangSuDung = true },
-                new NguyenLieu { MaNL = "NL015", TenNL = "Nước cốt dừa tươi Bến Tre", NhomNL = "Sữa", DVT = "mililit (ml)", DonGiaNhap = 75m, TonKhoHienTai = 5000, DinhMucToiThieu = 2000, ViTriKho = "Tủ mát quầy Bar", DangSuDung = true },
-                new NguyenLieu { MaNL = "NL016", TenNL = "Đá viên tinh khiết lọc RO", NhomNL = "Đá", DVT = "kg", DonGiaNhap = 3300m, TonKhoHienTai = 120, DinhMucToiThieu = 30, ViTriKho = "Thùng đá Barista", DangSuDung = true },
-                new NguyenLieu { MaNL = "NL017", TenNL = "Trân châu đen hoàng kim", NhomNL = "Topping", DVT = "kg", DonGiaNhap = 65000m, TonKhoHienTai = 15, DinhMucToiThieu = 4, ViTriKho = "Kệ topping", DangSuDung = true },
-                new NguyenLieu { MaNL = "NL019", TenNL = "Thạch dừa nha đam giòn", NhomNL = "Topping", DVT = "hộp", DonGiaNhap = 38000m, TonKhoHienTai = 9, DinhMucToiThieu = 3, ViTriKho = "Kệ topping", DangSuDung = true },
-                new NguyenLieu { MaNL = "NL020", TenNL = "Hạt chia hữu cơ Úc sấy", NhomNL = "Topping", DVT = "gram (g)", DonGiaNhap = 130m, TonKhoHienTai = 3000, DinhMucToiThieu = 500, ViTriKho = "Kệ topping", DangSuDung = true },
-                new NguyenLieu { MaNL = "NL021", TenNL = "Trà Oolong Cao Sơn Mộc Châu", NhomNL = "Trà", DVT = "gram (g)", DonGiaNhap = 520m, TonKhoHienTai = 2500, DinhMucToiThieu = 600, ViTriKho = "Kệ trà", DangSuDung = true },
-                new NguyenLieu { MaNL = "NL023", TenNL = "Trà lài hoa sen tự nhiên", NhomNL = "Trà", DVT = "gram (g)", DonGiaNhap = 390m, TonKhoHienTai = 3200, DinhMucToiThieu = 800, ViTriKho = "Kệ trà", DangSuDung = true },
-                new NguyenLieu { MaNL = "NL024", TenNL = "Cam vàng Navel tươi mọng", NhomNL = "Trái cây", DVT = "kg", DonGiaNhap = 55000m, TonKhoHienTai = 22, DinhMucToiThieu = 5, ViTriKho = "Tủ mát trái cây", DangSuDung = true },
-                new NguyenLieu { MaNL = "NL025", TenNL = "Sả cây tươi Tây Ninh", NhomNL = "Trái cây", DVT = "kg", DonGiaNhap = 25000m, TonKhoHienTai = 8, DinhMucToiThieu = 2, ViTriKho = "Tủ mát trái cây", DangSuDung = true },
-                new NguyenLieu { MaNL = "NL026", TenNL = "Ly giấy 500ml kèm nắp nón", NhomNL = "Bao bì", DVT = "cái", DonGiaNhap = 1800m, TonKhoHienTai = 1200, DinhMucToiThieu = 300, ViTriKho = "Kho bao bì", DangSuDung = true },
-                new NguyenLieu { MaNL = "NL027", TenNL = "Ống hút giấy bọc màng", NhomNL = "Bao bì", DVT = "cái", DonGiaNhap = 350m, TonKhoHienTai = 3500, DinhMucToiThieu = 500, ViTriKho = "Kho bao bì", DangSuDung = true },
-                new NguyenLieu { MaNL = "NL028", TenNL = "Túi đựng mang đi 1 ly tự hủy", NhomNL = "Bao bì", DVT = "cái", DonGiaNhap = 450m, TonKhoHienTai = 2800, DinhMucToiThieu = 400, ViTriKho = "Kho bao bì", DangSuDung = true }
+                new Ingredient { MaNL = "NL002", TenNL = "Hạt Cà Phê Robusta Buôn Ma Thuột", NhomNL = "Cà phê", DVT = "gram (g)", DonGiaNhap = 240m, TonKhoHienTai = 8500, DinhMucToiThieu = 2000, ViTriKho = "Kho mát quầy Bar", DangSuDung = true },
+                new Ingredient { MaNL = "NL003", TenNL = "Hạt Cà Phê Mộc Blend Signature", NhomNL = "Cà phê", DVT = "gram (g)", DonGiaNhap = 380m, TonKhoHienTai = 5200, DinhMucToiThieu = 1500, ViTriKho = "Kho mát quầy Bar", DangSuDung = true },
+                new Ingredient { MaNL = "NL004", TenNL = "Bột Cacao Đắk Lắk nguyên chất", NhomNL = "Bột", DVT = "gram (g)", DonGiaNhap = 280m, TonKhoHienTai = 4000, DinhMucToiThieu = 1000, ViTriKho = "Kệ bột & sốt", DangSuDung = true },
+                new Ingredient { MaNL = "NL006", TenNL = "Sữa tươi tiệt trùng Vinamilk", NhomNL = "Sữa", DVT = "hộp", DonGiaNhap = 32000m, TonKhoHienTai = 18, DinhMucToiThieu = 8, ViTriKho = "Tủ trữ sữa quầy Bar", DangSuDung = true },
+                new Ingredient { MaNL = "NL007", TenNL = "Kem béo thực vật Rich's", NhomNL = "Sữa", DVT = "hộp", DonGiaNhap = 41000m, TonKhoHienTai = 12, DinhMucToiThieu = 4, ViTriKho = "Tủ đông quầy Bar", DangSuDung = true },
+                new Ingredient { MaNL = "NL009", TenNL = "Đường phèn Quảng Ngãi", NhomNL = "Đường", DVT = "kg", DonGiaNhap = 34000m, TonKhoHienTai = 20, DinhMucToiThieu = 5, ViTriKho = "Kho khô", DangSuDung = true },
+                new Ingredient { MaNL = "NL010", TenNL = "Siro Vani Monin", NhomNL = "Syrup", DVT = "chai (ml)", DonGiaNhap = 240000m, TonKhoHienTai = 3500, DinhMucToiThieu = 1000, ViTriKho = "Kệ siro", DangSuDung = true },
+                new Ingredient { MaNL = "NL011", TenNL = "Siro Caramel Torani", NhomNL = "Syrup", DVT = "chai (ml)", DonGiaNhap = 220000m, TonKhoHienTai = 2800, DinhMucToiThieu = 1000, ViTriKho = "Kệ siro", DangSuDung = true },
+                new Ingredient { MaNL = "NL012", TenNL = "Siro Hạt Dẻ Hazelnut", NhomNL = "Syrup", DVT = "chai (ml)", DonGiaNhap = 235000m, TonKhoHienTai = 2100, DinhMucToiThieu = 800, ViTriKho = "Kệ siro", DangSuDung = true },
+                new Ingredient { MaNL = "NL013", TenNL = "Bột Matcha Uji Nhật Bản", NhomNL = "Bột", DVT = "gram (g)", DonGiaNhap = 650m, TonKhoHienTai = 1800, DinhMucToiThieu = 500, ViTriKho = "Tủ mát trà", DangSuDung = true },
+                new Ingredient { MaNL = "NL015", TenNL = "Nước cốt dừa tươi Bến Tre", NhomNL = "Sữa", DVT = "mililit (ml)", DonGiaNhap = 75m, TonKhoHienTai = 5000, DinhMucToiThieu = 2000, ViTriKho = "Tủ mát quầy Bar", DangSuDung = true },
+                new Ingredient { MaNL = "NL016", TenNL = "Đá viên tinh khiết lọc RO", NhomNL = "Đá", DVT = "kg", DonGiaNhap = 3300m, TonKhoHienTai = 120, DinhMucToiThieu = 30, ViTriKho = "Thùng đá Barista", DangSuDung = true },
+                new Ingredient { MaNL = "NL017", TenNL = "Trân châu đen hoàng kim", NhomNL = "Topping", DVT = "kg", DonGiaNhap = 65000m, TonKhoHienTai = 15, DinhMucToiThieu = 4, ViTriKho = "Kệ topping", DangSuDung = true },
+                new Ingredient { MaNL = "NL019", TenNL = "Thạch dừa nha đam giòn", NhomNL = "Topping", DVT = "hộp", DonGiaNhap = 38000m, TonKhoHienTai = 9, DinhMucToiThieu = 3, ViTriKho = "Kệ topping", DangSuDung = true },
+                new Ingredient { MaNL = "NL020", TenNL = "Hạt chia hữu cơ Úc sấy", NhomNL = "Topping", DVT = "gram (g)", DonGiaNhap = 130m, TonKhoHienTai = 3000, DinhMucToiThieu = 500, ViTriKho = "Kệ topping", DangSuDung = true },
+                new Ingredient { MaNL = "NL021", TenNL = "Trà Oolong Cao Sơn Mộc Châu", NhomNL = "Trà", DVT = "gram (g)", DonGiaNhap = 520m, TonKhoHienTai = 2500, DinhMucToiThieu = 600, ViTriKho = "Kệ trà", DangSuDung = true },
+                new Ingredient { MaNL = "NL023", TenNL = "Trà lài hoa sen tự nhiên", NhomNL = "Trà", DVT = "gram (g)", DonGiaNhap = 390m, TonKhoHienTai = 3200, DinhMucToiThieu = 800, ViTriKho = "Kệ trà", DangSuDung = true },
+                new Ingredient { MaNL = "NL024", TenNL = "Cam vàng Navel tươi mọng", NhomNL = "Trái cây", DVT = "kg", DonGiaNhap = 55000m, TonKhoHienTai = 22, DinhMucToiThieu = 5, ViTriKho = "Tủ mát trái cây", DangSuDung = true },
+                new Ingredient { MaNL = "NL025", TenNL = "Sả cây tươi Tây Ninh", NhomNL = "Trái cây", DVT = "kg", DonGiaNhap = 25000m, TonKhoHienTai = 8, DinhMucToiThieu = 2, ViTriKho = "Tủ mát trái cây", DangSuDung = true },
+                new Ingredient { MaNL = "NL026", TenNL = "Ly giấy 500ml kèm nắp nón", NhomNL = "Bao bì", DVT = "cái", DonGiaNhap = 1800m, TonKhoHienTai = 1200, DinhMucToiThieu = 300, ViTriKho = "Kho bao bì", DangSuDung = true },
+                new Ingredient { MaNL = "NL027", TenNL = "Ống hút giấy bọc màng", NhomNL = "Bao bì", DVT = "cái", DonGiaNhap = 350m, TonKhoHienTai = 3500, DinhMucToiThieu = 500, ViTriKho = "Kho bao bì", DangSuDung = true },
+                new Ingredient { MaNL = "NL028", TenNL = "Túi đựng mang đi 1 ly tự hủy", NhomNL = "Bao bì", DVT = "cái", DonGiaNhap = 450m, TonKhoHienTai = 2800, DinhMucToiThieu = 400, ViTriKho = "Kho bao bì", DangSuDung = true }
             };
         }
 
@@ -145,7 +146,7 @@ namespace DoAnLapTrinhTrucQuan.Data
             Image imgBK02 = TaoHinhMinhHoa("BK02", "Cheesecake", ColorTranslator.FromHtml("#8338EC"), ColorTranslator.FromHtml("#EDE0D4"));
 
             // 1. CF01 - Cà phê đen đá phin truyền thống
-            Mon monCF01 = new Mon
+            Product monCF01 = new Product
             {
                 MaMon = "CF01",
                 TenMon = "Cà phê đen đá phin truyền thống",
@@ -158,15 +159,15 @@ namespace DoAnLapTrinhTrucQuan.Data
                 CoDinhLuong = true,
                 HinhAnh = imgCF01
             };
-            List<DinhLuongBOM> bomCF01 = new List<DinhLuongBOM>
+            List<RecipeBOM> bomCF01 = new List<RecipeBOM>
             {
-                new DinhLuongBOM { MaMon = "CF01", MaNL = "NL001", TenNL = "Hạt Cà Phê LTTQ Blend Robusta/Arabica", ViTriKho = "Kho mát quầy Bar", DinhLuong = 25, DVT = "gram (g)", DonGiaQuyDoi = 260m },
-                new DinhLuongBOM { MaMon = "CF01", MaNL = "NL008", TenNL = "Đá viên tinh khiết lọc RO", ViTriKho = "Thùng đá Barista", DinhLuong = 150, DVT = "gram (g)", DonGiaQuyDoi = 3.333m },
-                new DinhLuongBOM { MaMon = "CF01", MaNL = "NL020", TenNL = "Ly giấy / Ly nhựa nắp cầu LTTQ Cafe kèm ống hút", ViTriKho = "Kệ bao bì mang về", DinhLuong = 1, DVT = "cái (set)", DonGiaQuyDoi = 2000m }
+                new RecipeBOM { MaMon = "CF01", MaNL = "NL001", TenNL = "Hạt Cà Phê LTTQ Blend Robusta/Arabica", ViTriKho = "Kho mát quầy Bar", DinhLuong = 25, DVT = "gram (g)", DonGiaQuyDoi = 260m },
+                new RecipeBOM { MaMon = "CF01", MaNL = "NL008", TenNL = "Đá viên tinh khiết lọc RO", ViTriKho = "Thùng đá Barista", DinhLuong = 150, DVT = "gram (g)", DonGiaQuyDoi = 3.333m },
+                new RecipeBOM { MaMon = "CF01", MaNL = "NL020", TenNL = "Ly giấy / Ly nhựa nắp cầu LTTQ Cafe kèm ống hút", ViTriKho = "Kệ bao bì mang về", DinhLuong = 1, DVT = "cái (set)", DonGiaQuyDoi = 2000m }
             };
 
             // 2. CF02 - Cà phê sữa phin truyền thống (Món tiêu điểm trong mockup)
-            Mon monCF02 = new Mon
+            Product monCF02 = new Product
             {
                 MaMon = "CF02",
                 TenMon = "Cà phê sữa phin truyền thống",
@@ -179,16 +180,16 @@ namespace DoAnLapTrinhTrucQuan.Data
                 CoDinhLuong = true,
                 HinhAnh = imgCF02
             };
-            List<DinhLuongBOM> bomCF02 = new List<DinhLuongBOM>
+            List<RecipeBOM> bomCF02 = new List<RecipeBOM>
             {
-                new DinhLuongBOM { MaMon = "CF02", MaNL = "NL001", TenNL = "Hạt Cà Phê LTTQ Blend Robusta/Arabica", ViTriKho = "Kho mát quầy Bar", DinhLuong = 20, DVT = "gram (g)", DonGiaQuyDoi = 260m },
-                new DinhLuongBOM { MaMon = "CF02", MaNL = "NL014", TenNL = "Sữa đặc có đường Phương Nam (Hộp xanh)", ViTriKho = "Tủ trữ sữa quầy Bar", DinhLuong = 30, DVT = "mililit (ml)", DonGiaQuyDoi = 116.67m },
-                new DinhLuongBOM { MaMon = "CF02", MaNL = "NL008", TenNL = "Đá viên tinh khiết lọc RO", ViTriKho = "Thùng đá Barista", DinhLuong = 150, DVT = "gram (g)", DonGiaQuyDoi = 3.333m },
-                new DinhLuongBOM { MaMon = "CF02", MaNL = "NL020", TenNL = "Ly giấy / Ly nhựa nắp cầu LTTQ Cafe kèm ống hút", ViTriKho = "Kệ bao bì mang về", DinhLuong = 1, DVT = "cái (set)", DonGiaQuyDoi = 2000m }
+                new RecipeBOM { MaMon = "CF02", MaNL = "NL001", TenNL = "Hạt Cà Phê LTTQ Blend Robusta/Arabica", ViTriKho = "Kho mát quầy Bar", DinhLuong = 20, DVT = "gram (g)", DonGiaQuyDoi = 260m },
+                new RecipeBOM { MaMon = "CF02", MaNL = "NL014", TenNL = "Sữa đặc có đường Phương Nam (Hộp xanh)", ViTriKho = "Tủ trữ sữa quầy Bar", DinhLuong = 30, DVT = "mililit (ml)", DonGiaQuyDoi = 116.67m },
+                new RecipeBOM { MaMon = "CF02", MaNL = "NL008", TenNL = "Đá viên tinh khiết lọc RO", ViTriKho = "Thùng đá Barista", DinhLuong = 150, DVT = "gram (g)", DonGiaQuyDoi = 3.333m },
+                new RecipeBOM { MaMon = "CF02", MaNL = "NL020", TenNL = "Ly giấy / Ly nhựa nắp cầu LTTQ Cafe kèm ống hút", ViTriKho = "Kệ bao bì mang về", DinhLuong = 1, DVT = "cái (set)", DonGiaQuyDoi = 2000m }
             };
 
             // 3. CF03 - Bạc xỉu LTTQ cốt dừa thơm
-            Mon monCF03 = new Mon
+            Product monCF03 = new Product
             {
                 MaMon = "CF03",
                 TenMon = "Bạc xỉu LTTQ cốt dừa thơm",
@@ -201,17 +202,17 @@ namespace DoAnLapTrinhTrucQuan.Data
                 CoDinhLuong = true,
                 HinhAnh = imgCF03
             };
-            List<DinhLuongBOM> bomCF03 = new List<DinhLuongBOM>
+            List<RecipeBOM> bomCF03 = new List<RecipeBOM>
             {
-                new DinhLuongBOM { MaMon = "CF03", MaNL = "NL001", TenNL = "Hạt Cà Phê LTTQ Blend Robusta/Arabica", ViTriKho = "Kho mát quầy Bar", DinhLuong = 15, DVT = "gram (g)", DonGiaQuyDoi = 260m },
-                new DinhLuongBOM { MaMon = "CF03", MaNL = "NL014", TenNL = "Sữa đặc có đường Phương Nam (Hộp xanh)", ViTriKho = "Tủ trữ sữa quầy Bar", DinhLuong = 25, DVT = "mililit (ml)", DonGiaQuyDoi = 116.67m },
-                new DinhLuongBOM { MaMon = "CF03", MaNL = "NL015", TenNL = "Sữa tươi thanh trùng Dalat Milk không đường", ViTriKho = "Tủ trữ sữa quầy Bar", DinhLuong = 60, DVT = "mililit (ml)", DonGiaQuyDoi = 36.67m },
-                new DinhLuongBOM { MaMon = "CF03", MaNL = "NL016", TenNL = "Nước cốt dừa tươi nguyên chất Bến Tre", ViTriKho = "Tủ mát quầy Bar", DinhLuong = 20, DVT = "mililit (ml)", DonGiaQuyDoi = 75m },
-                new DinhLuongBOM { MaMon = "CF03", MaNL = "NL020", TenNL = "Ly giấy / Ly nhựa nắp cầu LTTQ Cafe kèm ống hút", ViTriKho = "Kệ bao bì mang về", DinhLuong = 1, DVT = "cái (set)", DonGiaQuyDoi = 2000m }
+                new RecipeBOM { MaMon = "CF03", MaNL = "NL001", TenNL = "Hạt Cà Phê LTTQ Blend Robusta/Arabica", ViTriKho = "Kho mát quầy Bar", DinhLuong = 15, DVT = "gram (g)", DonGiaQuyDoi = 260m },
+                new RecipeBOM { MaMon = "CF03", MaNL = "NL014", TenNL = "Sữa đặc có đường Phương Nam (Hộp xanh)", ViTriKho = "Tủ trữ sữa quầy Bar", DinhLuong = 25, DVT = "mililit (ml)", DonGiaQuyDoi = 116.67m },
+                new RecipeBOM { MaMon = "CF03", MaNL = "NL015", TenNL = "Sữa tươi thanh trùng Dalat Milk không đường", ViTriKho = "Tủ trữ sữa quầy Bar", DinhLuong = 60, DVT = "mililit (ml)", DonGiaQuyDoi = 36.67m },
+                new RecipeBOM { MaMon = "CF03", MaNL = "NL016", TenNL = "Nước cốt dừa tươi nguyên chất Bến Tre", ViTriKho = "Tủ mát quầy Bar", DinhLuong = 20, DVT = "mililit (ml)", DonGiaQuyDoi = 75m },
+                new RecipeBOM { MaMon = "CF03", MaNL = "NL020", TenNL = "Ly giấy / Ly nhựa nắp cầu LTTQ Cafe kèm ống hút", ViTriKho = "Kệ bao bì mang về", DinhLuong = 1, DVT = "cái (set)", DonGiaQuyDoi = 2000m }
             };
 
             // 4. CF04 - Cà phê muối kem béo Cố Đô
-            Mon monCF04 = new Mon
+            Product monCF04 = new Product
             {
                 MaMon = "CF04",
                 TenMon = "Cà phê muối kem béo Cố Đô",
@@ -226,7 +227,7 @@ namespace DoAnLapTrinhTrucQuan.Data
             };
 
             // 5. CF05 - Cà phê trứng béo ngậy Hà Nội
-            Mon monCF05 = new Mon
+            Product monCF05 = new Product
             {
                 MaMon = "CF05",
                 TenMon = "Cà phê trứng béo ngậy Hà Nội",
@@ -241,7 +242,7 @@ namespace DoAnLapTrinhTrucQuan.Data
             };
 
             // 6. CF06 - Cà phê dừa xay tuyết mát lạnh
-            Mon monCF06 = new Mon
+            Product monCF06 = new Product
             {
                 MaMon = "CF06",
                 TenMon = "Cà phê dừa xay tuyết mát lạnh",
@@ -256,7 +257,7 @@ namespace DoAnLapTrinhTrucQuan.Data
             };
 
             // 7. PM01 - Espresso đúp (Double Shot) (Mã mới PM01 - Cà phê pha máy)
-            Mon monPM01 = new Mon
+            Product monPM01 = new Product
             {
                 MaMon = "PM01",
                 TenMon = "Espresso đúp (Double Shot)",
@@ -269,14 +270,14 @@ namespace DoAnLapTrinhTrucQuan.Data
                 CoDinhLuong = true,
                 HinhAnh = imgPM01
             };
-            List<DinhLuongBOM> bomPM01 = new List<DinhLuongBOM>
+            List<RecipeBOM> bomPM01 = new List<RecipeBOM>
             {
-                new DinhLuongBOM { MaMon = "PM01", MaNL = "NL002", TenNL = "Hạt Cà Phê Arabica Cầu Đất Typica", ViTriKho = "Kho mát quầy Bar", DinhLuong = 18, DVT = "gram (g)", DonGiaQuyDoi = 420m },
-                new DinhLuongBOM { MaMon = "PM01", MaNL = "NL020", TenNL = "Ly giấy / Ly nhựa nắp cầu LTTQ Cafe kèm ống hút", ViTriKho = "Kệ bao bì mang về", DinhLuong = 1, DVT = "cái (set)", DonGiaQuyDoi = 2000m }
+                new RecipeBOM { MaMon = "PM01", MaNL = "NL002", TenNL = "Hạt Cà Phê Arabica Cầu Đất Typica", ViTriKho = "Kho mát quầy Bar", DinhLuong = 18, DVT = "gram (g)", DonGiaQuyDoi = 420m },
+                new RecipeBOM { MaMon = "PM01", MaNL = "NL020", TenNL = "Ly giấy / Ly nhựa nắp cầu LTTQ Cafe kèm ống hút", ViTriKho = "Kệ bao bì mang về", DinhLuong = 1, DVT = "cái (set)", DonGiaQuyDoi = 2000m }
             };
 
             // 8. TE01 - Trà đào cam sả hạt chia
-            Mon monTE01 = new Mon
+            Product monTE01 = new Product
             {
                 MaMon = "TE01",
                 TenMon = "Trà đào cam sả hạt chia",
@@ -289,17 +290,17 @@ namespace DoAnLapTrinhTrucQuan.Data
                 CoDinhLuong = true,
                 HinhAnh = imgTE01
             };
-            List<DinhLuongBOM> bomTE01 = new List<DinhLuongBOM>
+            List<RecipeBOM> bomTE01 = new List<RecipeBOM>
             {
-                new DinhLuongBOM { MaMon = "TE01", MaNL = "NL026", TenNL = "Trà túi lọc Ceylon Earl Grey cao cấp", ViTriKho = "Kệ trà & syrup", DinhLuong = 1, DVT = "gói", DonGiaQuyDoi = 3200m },
-                new DinhLuongBOM { MaMon = "TE01", MaNL = "NL025", TenNL = "Đào ngâm Kronos miếng giòn", ViTriKho = "Kệ nguyên liệu Bar", DinhLuong = 2, DVT = "miếng", DonGiaQuyDoi = 2500m },
-                new DinhLuongBOM { MaMon = "TE01", MaNL = "NL027", TenNL = "Cam vàng Navel tươi mọng nước", ViTriKho = "Tủ mát trái cây", DinhLuong = 2, DVT = "lát", DonGiaQuyDoi = 1800m },
-                new DinhLuongBOM { MaMon = "TE01", MaNL = "NL028", TenNL = "Hạt chia hữu cơ Úc sấy thăng hoa", ViTriKho = "Kệ topping", DinhLuong = 15, DVT = "gram (g)", DonGiaQuyDoi = 130m },
-                new DinhLuongBOM { MaMon = "TE01", MaNL = "NL020", TenNL = "Ly giấy / Ly nhựa nắp cầu LTTQ Cafe kèm ống hút", ViTriKho = "Kệ bao bì mang về", DinhLuong = 1, DVT = "cái (set)", DonGiaQuyDoi = 2000m }
+                new RecipeBOM { MaMon = "TE01", MaNL = "NL026", TenNL = "Trà túi lọc Ceylon Earl Grey cao cấp", ViTriKho = "Kệ trà & syrup", DinhLuong = 1, DVT = "gói", DonGiaQuyDoi = 3200m },
+                new RecipeBOM { MaMon = "TE01", MaNL = "NL025", TenNL = "Đào ngâm Kronos miếng giòn", ViTriKho = "Kệ nguyên liệu Bar", DinhLuong = 2, DVT = "miếng", DonGiaQuyDoi = 2500m },
+                new RecipeBOM { MaMon = "TE01", MaNL = "NL027", TenNL = "Cam vàng Navel tươi mọng nước", ViTriKho = "Tủ mát trái cây", DinhLuong = 2, DVT = "lát", DonGiaQuyDoi = 1800m },
+                new RecipeBOM { MaMon = "TE01", MaNL = "NL028", TenNL = "Hạt chia hữu cơ Úc sấy thăng hoa", ViTriKho = "Kệ topping", DinhLuong = 15, DVT = "gram (g)", DonGiaQuyDoi = 130m },
+                new RecipeBOM { MaMon = "TE01", MaNL = "NL020", TenNL = "Ly giấy / Ly nhựa nắp cầu LTTQ Cafe kèm ống hút", ViTriKho = "Kệ bao bì mang về", DinhLuong = 1, DVT = "cái (set)", DonGiaQuyDoi = 2000m }
             };
 
             // 9. BK01 - Bánh sừng bò Croissant bơ tỏi
-            Mon monBK01 = new Mon
+            Product monBK01 = new Product
             {
                 MaMon = "BK01",
                 TenMon = "Bánh sừng bò Croissant bơ tỏi",
@@ -314,7 +315,7 @@ namespace DoAnLapTrinhTrucQuan.Data
             };
 
             // 10. BK02 - Bánh phô mai việt quất New York (Trạng thái: Tạm ngưng)
-            Mon monBK02 = new Mon
+            Product monBK02 = new Product
             {
                 MaMon = "BK02",
                 TenMon = "Bánh phô mai việt quất New York",
@@ -327,13 +328,13 @@ namespace DoAnLapTrinhTrucQuan.Data
                 CoDinhLuong = true,
                 HinhAnh = imgBK02
             };
-            List<DinhLuongBOM> bomBK02 = new List<DinhLuongBOM>
+            List<RecipeBOM> bomBK02 = new List<RecipeBOM>
             {
-                new DinhLuongBOM { MaMon = "BK02", MaNL = "NL035", TenNL = "Bột phô mai New York Cream Cheese", ViTriKho = "Tủ mát bánh", DinhLuong = 50, DVT = "gram (g)", DonGiaQuyDoi = 300m }
+                new RecipeBOM { MaMon = "BK02", MaNL = "NL035", TenNL = "Bột phô mai New York Cream Cheese", ViTriKho = "Tủ mát bánh", DinhLuong = 50, DVT = "gram (g)", DonGiaQuyDoi = 300m }
             };
 
             // Thêm vào danh sách chính
-            DanhSachMon = new List<Mon>
+            DanhSachMon = new List<Product>
             {
                 monCF01, monCF02, monCF03, monCF04, monCF05, monCF06,
                 monPM01,
@@ -351,12 +352,12 @@ namespace DoAnLapTrinhTrucQuan.Data
             DinhLuongMap["CF01"] = bomCF01;
             DinhLuongMap["CF02"] = bomCF02;
             DinhLuongMap["CF03"] = bomCF03;
-            DinhLuongMap["CF04"] = new List<DinhLuongBOM>();
-            DinhLuongMap["CF05"] = new List<DinhLuongBOM>();
-            DinhLuongMap["CF06"] = new List<DinhLuongBOM>();
+            DinhLuongMap["CF04"] = new List<RecipeBOM>();
+            DinhLuongMap["CF05"] = new List<RecipeBOM>();
+            DinhLuongMap["CF06"] = new List<RecipeBOM>();
             DinhLuongMap["PM01"] = bomPM01;
             DinhLuongMap["TE01"] = bomTE01;
-            DinhLuongMap["BK01"] = new List<DinhLuongBOM>();
+            DinhLuongMap["BK01"] = new List<RecipeBOM>();
             DinhLuongMap["BK02"] = bomBK02;
         }
 
@@ -368,7 +369,7 @@ namespace DoAnLapTrinhTrucQuan.Data
             {
                 string ma = $"PM{2 + i:D2}";
                 Image img = TaoHinhMinhHoa(ma, tenMonPhaMay[i], ColorTranslator.FromHtml("#4A3222"), Color.White);
-                DanhSachMon.Add(new Mon
+                DanhSachMon.Add(new Product
                 {
                     MaMon = ma,
                     TenMon = tenMonPhaMay[i],
@@ -381,7 +382,7 @@ namespace DoAnLapTrinhTrucQuan.Data
                     CoDinhLuong = true,
                     HinhAnh = img
                 });
-                DinhLuongMap[ma] = new List<DinhLuongBOM>();
+                DinhLuongMap[ma] = new List<RecipeBOM>();
             }
 
             // Nhóm Trà trái cây nhiệt đới: TE02 -> TE05
@@ -390,7 +391,7 @@ namespace DoAnLapTrinhTrucQuan.Data
             {
                 string ma = $"TE{2 + i:D2}";
                 Image img = TaoHinhMinhHoa(ma, tenTra[i], ColorTranslator.FromHtml("#E76F51"), Color.White);
-                DanhSachMon.Add(new Mon
+                DanhSachMon.Add(new Product
                 {
                     MaMon = ma,
                     TenMon = tenTra[i],
@@ -403,7 +404,7 @@ namespace DoAnLapTrinhTrucQuan.Data
                     CoDinhLuong = true,
                     HinhAnh = img
                 });
-                DinhLuongMap[ma] = new List<DinhLuongBOM>();
+                DinhLuongMap[ma] = new List<RecipeBOM>();
             }
         }
 
@@ -547,7 +548,7 @@ namespace DoAnLapTrinhTrucQuan.Data
            }
 
         4. Cập nhật thông tin món & Giá vốn BOM (M01):
-           public bool CapNhatThongTinMon(Mon mon)
+           public bool CapNhatThongTinMon(Product mon)
            {
                string query = @"
                    UPDATE Mon 
@@ -572,7 +573,7 @@ namespace DoAnLapTrinhTrucQuan.Data
            }
 
         5. Lưu danh sách Định lượng BOM khi người dùng sửa định lượng:
-           public void LuuDinhLuongBOM(string maMon, List<DinhLuongBOM> bomList)
+           public void LuuDinhLuongBOM(string maMon, List<RecipeBOM> bomList)
            {
                using (SqlConnection conn = new SqlConnection(_connectionString))
                {
