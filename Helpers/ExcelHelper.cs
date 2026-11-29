@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using ClosedXML.Excel;
-using DoAnLapTrinhTrucQuan.Models;
+using DoAnLapTrinhTrucQuan.Models.Inventory;
 
 namespace DoAnLapTrinhTrucQuan.Helpers
 {

@@ -1,6 +1,6 @@
 using System;
 
-namespace DoAnLapTrinhTrucQuan.Models
+namespace DoAnLapTrinhTrucQuan.Models.Catalog
 {
     /// <summary>
     /// Model Chương trình Khuyến mãi / Voucher (singular: Voucher, Table: Vouchers)

@@ -1,6 +1,6 @@
 using System;
 
-namespace DoAnLapTrinhTrucQuan.Models
+namespace DoAnLapTrinhTrucQuan.Models.Inventory
 {
     /// <summary>
     /// Model Định lượng công thức pha chế (singular: RecipeBOM, Table: RecipeBOMs)
@@ -17,7 +17,7 @@ namespace DoAnLapTrinhTrucQuan.Models
 
         public decimal CostPrice => Math.Round(Quantity * UnitPrice, 0);
 
-        // Tương thích ngược với DinhLuongBOM
+        // Tương thích ngược với tên thuộc tính tiếng Việt
         public string MaMon { get => ProductId; set => ProductId = value; }
         public string MaNL { get => IngredientId; set => IngredientId = value; }
         public string TenNL { get => IngredientName; set => IngredientName = value; }

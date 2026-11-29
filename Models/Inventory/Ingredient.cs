@@ -1,4 +1,4 @@
-namespace DoAnLapTrinhTrucQuan.Models
+namespace DoAnLapTrinhTrucQuan.Models.Inventory
 {
     /// <summary>
     /// Model Nguyên vật liệu kho (singular: Ingredient, Table: Ingredients)
@@ -26,7 +26,7 @@ namespace DoAnLapTrinhTrucQuan.Models
             }
         }
 
-        // Tương thích ngược với NguyenLieu
+        // Tương thích ngược với tên thuộc tính tiếng Việt
         public string MaNL { get => IngredientId; set => IngredientId = value; }
         public string TenNL { get => IngredientName; set => IngredientName = value; }
         public string NhomNL { get => GroupName; set => GroupName = value; }

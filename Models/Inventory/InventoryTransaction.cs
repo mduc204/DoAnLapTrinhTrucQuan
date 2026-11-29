@@ -1,6 +1,6 @@
 using System;
 
-namespace DoAnLapTrinhTrucQuan.Models
+namespace DoAnLapTrinhTrucQuan.Models.Inventory
 {
     /// <summary>
     /// Model Lịch sử nhập / xuất kho (Thẻ kho)

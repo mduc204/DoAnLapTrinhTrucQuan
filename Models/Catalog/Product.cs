@@ -1,7 +1,7 @@
 using System;
 using System.Drawing;
 
-namespace DoAnLapTrinhTrucQuan.Models
+namespace DoAnLapTrinhTrucQuan.Models.Catalog
 {
     /// <summary>
     /// Model Sản phẩm / Món ăn / Đồ uống (singular: Product, Table: Products)

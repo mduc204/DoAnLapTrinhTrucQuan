@@ -1,7 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using DoAnLapTrinhTrucQuan.Data;
-using DoAnLapTrinhTrucQuan.Models;
+using DoAnLapTrinhTrucQuan.Models.Catalog;
 
 namespace DoAnLapTrinhTrucQuan.DAL
 {

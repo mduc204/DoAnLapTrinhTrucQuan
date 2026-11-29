@@ -11,7 +11,7 @@ using DoAnLapTrinhTrucQuan.Data;
 using DoAnLapTrinhTrucQuan.Dialogs;
 using DoAnLapTrinhTrucQuan.Forms;
 using DoAnLapTrinhTrucQuan.Helpers;
-using DoAnLapTrinhTrucQuan.Models;
+using DoAnLapTrinhTrucQuan.Models.Inventory;
 
 namespace DoAnLapTrinhTrucQuan.UserControls
 {

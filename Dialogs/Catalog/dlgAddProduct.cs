@@ -6,7 +6,7 @@ using System.Linq;
 using System.Windows.Forms;
 using DoAnLapTrinhTrucQuan.Data;
 using DoAnLapTrinhTrucQuan.Helpers;
-using DoAnLapTrinhTrucQuan.Models;
+using DoAnLapTrinhTrucQuan.Models.Catalog;
 
 namespace DoAnLapTrinhTrucQuan.Dialogs
 {
@@ -16,20 +16,7 @@ namespace DoAnLapTrinhTrucQuan.Dialogs
     public partial class dlgAddProduct : Form
     {
         public Product? NewProduct { get; private set; }
-        public Mon? MonMoi => NewProduct != null ? new Mon
-        {
-            ProductId = NewProduct.ProductId,
-            ProductName = NewProduct.ProductName,
-            CategoryId = NewProduct.CategoryId,
-            CategoryName = NewProduct.CategoryName,
-            Price = NewProduct.Price,
-            CostPrice = NewProduct.CostPrice,
-            Description = NewProduct.Description,
-            Status = NewProduct.Status,
-            HasRecipe = NewProduct.HasRecipe,
-            Image = NewProduct.Image,
-            ImagePath = NewProduct.ImagePath
-        } : null;
+        public Product? MonMoi => NewProduct;
 
         private class CategoryConfig
         {

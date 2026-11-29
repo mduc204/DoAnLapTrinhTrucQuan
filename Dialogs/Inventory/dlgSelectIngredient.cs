@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Windows.Forms;
 using DoAnLapTrinhTrucQuan.Data;
 using DoAnLapTrinhTrucQuan.Helpers;
-using DoAnLapTrinhTrucQuan.Models;
+using DoAnLapTrinhTrucQuan.Models.Inventory;
 
 namespace DoAnLapTrinhTrucQuan.Dialogs
 {
@@ -13,16 +13,7 @@ namespace DoAnLapTrinhTrucQuan.Dialogs
     public partial class dlgSelectIngredient : Form
     {
         public RecipeBOM? SelectedRecipeBOM { get; private set; }
-        public DinhLuongBOM? KetQuaDinhLuong => SelectedRecipeBOM != null ? new DinhLuongBOM
-        {
-            ProductId = SelectedRecipeBOM.ProductId,
-            IngredientId = SelectedRecipeBOM.IngredientId,
-            IngredientName = SelectedRecipeBOM.IngredientName,
-            WarehouseLocation = SelectedRecipeBOM.WarehouseLocation,
-            Quantity = SelectedRecipeBOM.Quantity,
-            Unit = SelectedRecipeBOM.Unit,
-            UnitPrice = SelectedRecipeBOM.UnitPrice
-        } : null;
+        public RecipeBOM? KetQuaDinhLuong => SelectedRecipeBOM;
 
         private readonly string _productId;
         private List<Ingredient> _ingredients;

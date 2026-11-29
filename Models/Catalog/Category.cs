@@ -1,4 +1,4 @@
-namespace DoAnLapTrinhTrucQuan.Models
+namespace DoAnLapTrinhTrucQuan.Models.Catalog
 {
     /// <summary>
     /// Model Danh mục món (singular: Category, Table: Categories)

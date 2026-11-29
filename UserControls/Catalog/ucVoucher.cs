@@ -7,7 +7,7 @@ using System.Windows.Forms;
 using DoAnLapTrinhTrucQuan.BLL;
 using DoAnLapTrinhTrucQuan.Data;
 using DoAnLapTrinhTrucQuan.Helpers;
-using DoAnLapTrinhTrucQuan.Models;
+using DoAnLapTrinhTrucQuan.Models.Catalog;
 
 namespace DoAnLapTrinhTrucQuan.UserControls
 {

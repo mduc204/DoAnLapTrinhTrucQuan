@@ -70,10 +70,10 @@ namespace DoAnLapTrinhTrucQuan
             btnSodoban.Click += (s, e) => LoadControl(new UcS01(), btnSodoban);
 
             // Module M08: Báo cáo thống kê
-            btnBaocao.Click += (_, _) => LoadControl(new UcM08(), btnBaocao);
+            btnBaocao.Click += (_, _) => LoadControl(new ucStatisticReport(), btnBaocao);
 
             // Module M07: Quản lý bàn & khu vực
-            btnQuanlyban.Click += (_, _) => LoadControl(new UcM07(), btnQuanlyban);
+            btnQuanlyban.Click += (_, _) => LoadControl(new ucTable(), btnQuanlyban);
 
             // Mặc định khi mở phần mềm: Tải màn hình Quản lý kho (M02)
             LoadControl(new ucInventory(), btnNguyenlieukho);

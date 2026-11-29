@@ -1,6 +1,6 @@
 namespace DoAnLapTrinhTrucQuan
 {
-    partial class UcM08
+    partial class ucStatisticReport
     {
         private System.ComponentModel.IContainer? components = null;
 

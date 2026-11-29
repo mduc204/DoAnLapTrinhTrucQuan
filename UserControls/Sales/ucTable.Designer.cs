@@ -1,6 +1,6 @@
 namespace DoAnLapTrinhTrucQuan
 {
-    partial class UcM07
+    partial class ucTable
     {
         private System.ComponentModel.IContainer components = null;
 
@@ -158,10 +158,10 @@ namespace DoAnLapTrinhTrucQuan
             pnlToolbar.Controls.Add(btnXuatExcel);
             pnlToolbar.Dock = DockStyle.Top;
             pnlToolbar.Location = new Point(0, 0);
-            pnlToolbar.Margin = new Padding(6);
+            pnlToolbar.Margin = new Padding(4);
             pnlToolbar.Name = "pnlToolbar";
-            pnlToolbar.Padding = new Padding(22, 13, 22, 0);
-            pnlToolbar.Size = new Size(2312, 90);
+            pnlToolbar.Padding = new Padding(14, 8, 14, 0);
+            pnlToolbar.Size = new Size(1423, 56);
             pnlToolbar.TabIndex = 0;
             pnlToolbar.WrapContents = false;
             // 
@@ -175,11 +175,11 @@ namespace DoAnLapTrinhTrucQuan
             btnThemBan.FlatStyle = FlatStyle.Flat;
             btnThemBan.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             btnThemBan.ForeColor = Color.White;
-            btnThemBan.Location = new Point(22, 13);
-            btnThemBan.Margin = new Padding(0, 0, 11, 0);
+            btnThemBan.Location = new Point(14, 8);
+            btnThemBan.Margin = new Padding(0, 0, 7, 0);
             btnThemBan.Name = "btnThemBan";
-            btnThemBan.Padding = new Padding(11, 4, 11, 4);
-            btnThemBan.Size = new Size(247, 52);
+            btnThemBan.Padding = new Padding(7, 2, 7, 2);
+            btnThemBan.Size = new Size(158, 36);
             btnThemBan.TabIndex = 0;
             btnThemBan.Text = "⊕  Thêm bàn mới";
             btnThemBan.UseVisualStyleBackColor = false;
@@ -194,11 +194,11 @@ namespace DoAnLapTrinhTrucQuan
             btnThemKhuVuc.FlatStyle = FlatStyle.Flat;
             btnThemKhuVuc.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             btnThemKhuVuc.ForeColor = Color.FromArgb(44, 29, 22);
-            btnThemKhuVuc.Location = new Point(280, 13);
-            btnThemKhuVuc.Margin = new Padding(0, 0, 11, 0);
+            btnThemKhuVuc.Location = new Point(179, 8);
+            btnThemKhuVuc.Margin = new Padding(0, 0, 7, 0);
             btnThemKhuVuc.Name = "btnThemKhuVuc";
-            btnThemKhuVuc.Padding = new Padding(11, 4, 11, 4);
-            btnThemKhuVuc.Size = new Size(291, 50);
+            btnThemKhuVuc.Padding = new Padding(7, 2, 7, 2);
+            btnThemKhuVuc.Size = new Size(184, 34);
             btnThemKhuVuc.TabIndex = 1;
             btnThemKhuVuc.Text = "⊞  Thêm khu vực mới";
             btnThemKhuVuc.UseVisualStyleBackColor = false;
@@ -206,10 +206,10 @@ namespace DoAnLapTrinhTrucQuan
             // lblToolbarSep
             // 
             lblToolbarSep.BackColor = Color.FromArgb(229, 210, 200);
-            lblToolbarSep.Location = new Point(586, 24);
-            lblToolbarSep.Margin = new Padding(4, 11, 15, 0);
+            lblToolbarSep.Location = new Point(372, 15);
+            lblToolbarSep.Margin = new Padding(2, 7, 9, 0);
             lblToolbarSep.Name = "lblToolbarSep";
-            lblToolbarSep.Size = new Size(2, 47);
+            lblToolbarSep.Size = new Size(1, 29);
             lblToolbarSep.TabIndex = 2;
             // 
             // btnLuuToaDo
@@ -222,11 +222,11 @@ namespace DoAnLapTrinhTrucQuan
             btnLuuToaDo.FlatStyle = FlatStyle.Flat;
             btnLuuToaDo.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             btnLuuToaDo.ForeColor = Color.FromArgb(44, 29, 22);
-            btnLuuToaDo.Location = new Point(603, 13);
-            btnLuuToaDo.Margin = new Padding(0, 0, 11, 0);
+            btnLuuToaDo.Location = new Point(382, 8);
+            btnLuuToaDo.Margin = new Padding(0, 0, 7, 0);
             btnLuuToaDo.Name = "btnLuuToaDo";
-            btnLuuToaDo.Padding = new Padding(11, 4, 11, 4);
-            btnLuuToaDo.Size = new Size(290, 52);
+            btnLuuToaDo.Padding = new Padding(7, 2, 7, 2);
+            btnLuuToaDo.Size = new Size(183, 36);
             btnLuuToaDo.TabIndex = 3;
             btnLuuToaDo.Text = "💾  Lưu tọa độ sơ đồ";
             btnLuuToaDo.UseVisualStyleBackColor = false;
@@ -241,11 +241,11 @@ namespace DoAnLapTrinhTrucQuan
             btnXuatExcel.FlatStyle = FlatStyle.Flat;
             btnXuatExcel.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             btnXuatExcel.ForeColor = Color.FromArgb(44, 29, 22);
-            btnXuatExcel.Location = new Point(904, 13);
+            btnXuatExcel.Location = new Point(572, 8);
             btnXuatExcel.Margin = new Padding(0);
             btnXuatExcel.Name = "btnXuatExcel";
-            btnXuatExcel.Padding = new Padding(11, 4, 11, 4);
-            btnXuatExcel.Size = new Size(247, 52);
+            btnXuatExcel.Padding = new Padding(7, 2, 7, 2);
+            btnXuatExcel.Size = new Size(157, 36);
             btnXuatExcel.TabIndex = 4;
             btnXuatExcel.Text = "⤓  Xuất Excel/CSV";
             btnXuatExcel.UseVisualStyleBackColor = false;
@@ -256,11 +256,11 @@ namespace DoAnLapTrinhTrucQuan
             pnlTitleRow.Controls.Add(lblPageTitle);
             pnlTitleRow.Controls.Add(lblOnlineZones);
             pnlTitleRow.Dock = DockStyle.Top;
-            pnlTitleRow.Location = new Point(0, 90);
-            pnlTitleRow.Margin = new Padding(6);
+            pnlTitleRow.Location = new Point(0, 56);
+            pnlTitleRow.Margin = new Padding(4);
             pnlTitleRow.Name = "pnlTitleRow";
-            pnlTitleRow.Padding = new Padding(30, 9, 30, 4);
-            pnlTitleRow.Size = new Size(2312, 98);
+            pnlTitleRow.Padding = new Padding(18, 6, 18, 2);
+            pnlTitleRow.Size = new Size(1423, 61);
             pnlTitleRow.TabIndex = 1;
             // 
             // lblPageTitle
@@ -268,10 +268,10 @@ namespace DoAnLapTrinhTrucQuan
             lblPageTitle.Dock = DockStyle.Fill;
             lblPageTitle.Font = new Font("Segoe UI", 16F, FontStyle.Bold);
             lblPageTitle.ForeColor = Color.FromArgb(44, 29, 22);
-            lblPageTitle.Location = new Point(30, 9);
-            lblPageTitle.Margin = new Padding(6, 0, 6, 0);
+            lblPageTitle.Location = new Point(18, 6);
+            lblPageTitle.Margin = new Padding(4, 0, 4, 0);
             lblPageTitle.Name = "lblPageTitle";
-            lblPageTitle.Size = new Size(1843, 85);
+            lblPageTitle.Size = new Size(1135, 53);
             lblPageTitle.TabIndex = 0;
             lblPageTitle.Text = "Quản lý khu vực & bàn";
             lblPageTitle.TextAlign = ContentAlignment.MiddleLeft;
@@ -282,10 +282,10 @@ namespace DoAnLapTrinhTrucQuan
             lblOnlineZones.Dock = DockStyle.Right;
             lblOnlineZones.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             lblOnlineZones.ForeColor = Color.FromArgb(44, 29, 22);
-            lblOnlineZones.Location = new Point(1873, 9);
-            lblOnlineZones.Margin = new Padding(6, 0, 6, 0);
+            lblOnlineZones.Location = new Point(1153, 6);
+            lblOnlineZones.Margin = new Padding(4, 0, 4, 0);
             lblOnlineZones.Name = "lblOnlineZones";
-            lblOnlineZones.Size = new Size(409, 85);
+            lblOnlineZones.Size = new Size(252, 53);
             lblOnlineZones.TabIndex = 1;
             lblOnlineZones.Text = "❖  3 Khu vực trực tuyến";
             lblOnlineZones.TextAlign = ContentAlignment.MiddleRight;
@@ -295,11 +295,11 @@ namespace DoAnLapTrinhTrucQuan
             pnlStats.BackColor = Color.FromArgb(252, 245, 241);
             pnlStats.Controls.Add(tlpStats);
             pnlStats.Dock = DockStyle.Top;
-            pnlStats.Location = new Point(0, 188);
-            pnlStats.Margin = new Padding(6);
+            pnlStats.Location = new Point(0, 117);
+            pnlStats.Margin = new Padding(4);
             pnlStats.Name = "pnlStats";
-            pnlStats.Padding = new Padding(30, 0, 30, 21);
-            pnlStats.Size = new Size(2312, 158);
+            pnlStats.Padding = new Padding(18, 0, 18, 13);
+            pnlStats.Size = new Size(1423, 99);
             pnlStats.TabIndex = 2;
             // 
             // tlpStats
@@ -316,12 +316,12 @@ namespace DoAnLapTrinhTrucQuan
             tlpStats.Controls.Add(pnlStatSV, 3, 0);
             tlpStats.Controls.Add(pnlStatTamNgung, 4, 0);
             tlpStats.Dock = DockStyle.Fill;
-            tlpStats.Location = new Point(30, 0);
-            tlpStats.Margin = new Padding(6);
+            tlpStats.Location = new Point(18, 0);
+            tlpStats.Margin = new Padding(4);
             tlpStats.Name = "tlpStats";
             tlpStats.RowCount = 1;
             tlpStats.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-            tlpStats.Size = new Size(2252, 137);
+            tlpStats.Size = new Size(1387, 86);
             tlpStats.TabIndex = 0;
             // 
             // pnlStatTotal
@@ -332,10 +332,10 @@ namespace DoAnLapTrinhTrucQuan
             pnlStatTotal.Controls.Add(lblStatTotalTitle);
             pnlStatTotal.Dock = DockStyle.Fill;
             pnlStatTotal.Location = new Point(0, 0);
-            pnlStatTotal.Margin = new Padding(0, 0, 19, 0);
+            pnlStatTotal.Margin = new Padding(0, 0, 12, 0);
             pnlStatTotal.Name = "pnlStatTotal";
-            pnlStatTotal.Padding = new Padding(22, 19, 97, 9);
-            pnlStatTotal.Size = new Size(431, 137);
+            pnlStatTotal.Padding = new Padding(14, 12, 60, 6);
+            pnlStatTotal.Size = new Size(265, 86);
             pnlStatTotal.TabIndex = 0;
             // 
             // lblStatTotalIcon
@@ -344,10 +344,10 @@ namespace DoAnLapTrinhTrucQuan
             lblStatTotalIcon.BackColor = Color.FromArgb(247, 240, 236);
             lblStatTotalIcon.Font = new Font("Segoe UI", 11F);
             lblStatTotalIcon.ForeColor = Color.FromArgb(92, 56, 36);
-            lblStatTotalIcon.Location = new Point(353, 41);
-            lblStatTotalIcon.Margin = new Padding(6, 0, 6, 0);
+            lblStatTotalIcon.Location = new Point(217, 26);
+            lblStatTotalIcon.Margin = new Padding(4, 0, 4, 0);
             lblStatTotalIcon.Name = "lblStatTotalIcon";
-            lblStatTotalIcon.Size = new Size(59, 68);
+            lblStatTotalIcon.Size = new Size(36, 42);
             lblStatTotalIcon.TabIndex = 2;
             lblStatTotalIcon.Text = "\U0001fa91";
             lblStatTotalIcon.TextAlign = ContentAlignment.MiddleCenter;
@@ -357,10 +357,10 @@ namespace DoAnLapTrinhTrucQuan
             flpStatTotal.Controls.Add(lblStatTotal);
             flpStatTotal.Controls.Add(lblStatTotalSub);
             flpStatTotal.Dock = DockStyle.Fill;
-            flpStatTotal.Location = new Point(22, 57);
-            flpStatTotal.Margin = new Padding(6);
+            flpStatTotal.Location = new Point(14, 36);
+            flpStatTotal.Margin = new Padding(4);
             flpStatTotal.Name = "flpStatTotal";
-            flpStatTotal.Size = new Size(312, 71);
+            flpStatTotal.Size = new Size(191, 44);
             flpStatTotal.TabIndex = 1;
             flpStatTotal.WrapContents = false;
             // 
@@ -372,7 +372,7 @@ namespace DoAnLapTrinhTrucQuan
             lblStatTotal.Location = new Point(0, 0);
             lblStatTotal.Margin = new Padding(0);
             lblStatTotal.Name = "lblStatTotal";
-            lblStatTotal.Size = new Size(63, 54);
+            lblStatTotal.Size = new Size(40, 35);
             lblStatTotal.TabIndex = 0;
             lblStatTotal.Text = "—";
             // 
@@ -380,10 +380,10 @@ namespace DoAnLapTrinhTrucQuan
             // 
             lblStatTotalSub.AutoSize = true;
             lblStatTotalSub.ForeColor = Color.FromArgb(110, 90, 80);
-            lblStatTotalSub.Location = new Point(67, 21);
-            lblStatTotalSub.Margin = new Padding(4, 21, 0, 0);
+            lblStatTotalSub.Location = new Point(42, 13);
+            lblStatTotalSub.Margin = new Padding(2, 13, 0, 0);
             lblStatTotalSub.Name = "lblStatTotalSub";
-            lblStatTotalSub.Size = new Size(54, 32);
+            lblStatTotalSub.Size = new Size(34, 20);
             lblStatTotalSub.TabIndex = 1;
             lblStatTotalSub.Text = "bàn";
             // 
@@ -392,10 +392,10 @@ namespace DoAnLapTrinhTrucQuan
             lblStatTotalTitle.Dock = DockStyle.Top;
             lblStatTotalTitle.Font = new Font("Segoe UI", 7.5F, FontStyle.Bold);
             lblStatTotalTitle.ForeColor = Color.FromArgb(110, 90, 80);
-            lblStatTotalTitle.Location = new Point(22, 19);
-            lblStatTotalTitle.Margin = new Padding(6, 0, 6, 0);
+            lblStatTotalTitle.Location = new Point(14, 12);
+            lblStatTotalTitle.Margin = new Padding(4, 0, 4, 0);
             lblStatTotalTitle.Name = "lblStatTotalTitle";
-            lblStatTotalTitle.Size = new Size(312, 38);
+            lblStatTotalTitle.Size = new Size(191, 24);
             lblStatTotalTitle.TabIndex = 0;
             lblStatTotalTitle.Text = "TỔNG SỐ BÀN";
             // 
@@ -406,11 +406,11 @@ namespace DoAnLapTrinhTrucQuan
             pnlStatT1.Controls.Add(flpStatT1);
             pnlStatT1.Controls.Add(lblStatT1Title);
             pnlStatT1.Dock = DockStyle.Fill;
-            pnlStatT1.Location = new Point(450, 0);
-            pnlStatT1.Margin = new Padding(0, 0, 19, 0);
+            pnlStatT1.Location = new Point(277, 0);
+            pnlStatT1.Margin = new Padding(0, 0, 12, 0);
             pnlStatT1.Name = "pnlStatT1";
-            pnlStatT1.Padding = new Padding(22, 19, 97, 9);
-            pnlStatT1.Size = new Size(431, 137);
+            pnlStatT1.Padding = new Padding(14, 12, 60, 6);
+            pnlStatT1.Size = new Size(265, 86);
             pnlStatT1.TabIndex = 1;
             // 
             // lblStatT1Icon
@@ -419,10 +419,10 @@ namespace DoAnLapTrinhTrucQuan
             lblStatT1Icon.BackColor = Color.FromArgb(255, 241, 232);
             lblStatT1Icon.Font = new Font("Segoe UI", 11F);
             lblStatT1Icon.ForeColor = Color.FromArgb(194, 96, 32);
-            lblStatT1Icon.Location = new Point(353, 41);
-            lblStatT1Icon.Margin = new Padding(6, 0, 6, 0);
+            lblStatT1Icon.Location = new Point(217, 26);
+            lblStatT1Icon.Margin = new Padding(4, 0, 4, 0);
             lblStatT1Icon.Name = "lblStatT1Icon";
-            lblStatT1Icon.Size = new Size(59, 68);
+            lblStatT1Icon.Size = new Size(36, 42);
             lblStatT1Icon.TabIndex = 2;
             lblStatT1Icon.Text = "❄";
             lblStatT1Icon.TextAlign = ContentAlignment.MiddleCenter;
@@ -432,10 +432,10 @@ namespace DoAnLapTrinhTrucQuan
             flpStatT1.Controls.Add(lblStatT1);
             flpStatT1.Controls.Add(lblStatT1Sub);
             flpStatT1.Dock = DockStyle.Fill;
-            flpStatT1.Location = new Point(22, 57);
-            flpStatT1.Margin = new Padding(6);
+            flpStatT1.Location = new Point(14, 36);
+            flpStatT1.Margin = new Padding(4);
             flpStatT1.Name = "flpStatT1";
-            flpStatT1.Size = new Size(312, 71);
+            flpStatT1.Size = new Size(191, 44);
             flpStatT1.TabIndex = 1;
             flpStatT1.WrapContents = false;
             // 
@@ -447,7 +447,7 @@ namespace DoAnLapTrinhTrucQuan
             lblStatT1.Location = new Point(0, 0);
             lblStatT1.Margin = new Padding(0);
             lblStatT1.Name = "lblStatT1";
-            lblStatT1.Size = new Size(63, 54);
+            lblStatT1.Size = new Size(40, 35);
             lblStatT1.TabIndex = 0;
             lblStatT1.Text = "—";
             // 
@@ -455,10 +455,10 @@ namespace DoAnLapTrinhTrucQuan
             // 
             lblStatT1Sub.AutoSize = true;
             lblStatT1Sub.ForeColor = Color.FromArgb(110, 90, 80);
-            lblStatT1Sub.Location = new Point(67, 21);
-            lblStatT1Sub.Margin = new Padding(4, 21, 0, 0);
+            lblStatT1Sub.Location = new Point(42, 13);
+            lblStatT1Sub.Margin = new Padding(2, 13, 0, 0);
             lblStatT1Sub.Name = "lblStatT1Sub";
-            lblStatT1Sub.Size = new Size(0, 32);
+            lblStatT1Sub.Size = new Size(0, 20);
             lblStatT1Sub.TabIndex = 1;
             // 
             // lblStatT1Title
@@ -466,10 +466,10 @@ namespace DoAnLapTrinhTrucQuan
             lblStatT1Title.Dock = DockStyle.Top;
             lblStatT1Title.Font = new Font("Segoe UI", 7.5F, FontStyle.Bold);
             lblStatT1Title.ForeColor = Color.FromArgb(110, 90, 80);
-            lblStatT1Title.Location = new Point(22, 19);
-            lblStatT1Title.Margin = new Padding(6, 0, 6, 0);
+            lblStatT1Title.Location = new Point(14, 12);
+            lblStatT1Title.Margin = new Padding(4, 0, 4, 0);
             lblStatT1Title.Name = "lblStatT1Title";
-            lblStatT1Title.Size = new Size(312, 38);
+            lblStatT1Title.Size = new Size(191, 24);
             lblStatT1Title.TabIndex = 0;
             lblStatT1Title.Text = "TẦNG 1 (MÁY LẠNH)";
             // 
@@ -480,11 +480,11 @@ namespace DoAnLapTrinhTrucQuan
             pnlStatT2.Controls.Add(flpStatT2);
             pnlStatT2.Controls.Add(lblStatT2Title);
             pnlStatT2.Dock = DockStyle.Fill;
-            pnlStatT2.Location = new Point(900, 0);
-            pnlStatT2.Margin = new Padding(0, 0, 19, 0);
+            pnlStatT2.Location = new Point(554, 0);
+            pnlStatT2.Margin = new Padding(0, 0, 12, 0);
             pnlStatT2.Name = "pnlStatT2";
-            pnlStatT2.Padding = new Padding(22, 19, 97, 9);
-            pnlStatT2.Size = new Size(431, 137);
+            pnlStatT2.Padding = new Padding(14, 12, 60, 6);
+            pnlStatT2.Size = new Size(265, 86);
             pnlStatT2.TabIndex = 2;
             // 
             // lblStatT2Icon
@@ -493,10 +493,10 @@ namespace DoAnLapTrinhTrucQuan
             lblStatT2Icon.BackColor = Color.FromArgb(247, 240, 236);
             lblStatT2Icon.Font = new Font("Segoe UI", 11F);
             lblStatT2Icon.ForeColor = Color.FromArgb(92, 56, 36);
-            lblStatT2Icon.Location = new Point(353, 41);
-            lblStatT2Icon.Margin = new Padding(6, 0, 6, 0);
+            lblStatT2Icon.Location = new Point(217, 26);
+            lblStatT2Icon.Margin = new Padding(4, 0, 4, 0);
             lblStatT2Icon.Name = "lblStatT2Icon";
-            lblStatT2Icon.Size = new Size(59, 68);
+            lblStatT2Icon.Size = new Size(36, 42);
             lblStatT2Icon.TabIndex = 2;
             lblStatT2Icon.Text = "🏛";
             lblStatT2Icon.TextAlign = ContentAlignment.MiddleCenter;
@@ -506,10 +506,10 @@ namespace DoAnLapTrinhTrucQuan
             flpStatT2.Controls.Add(lblStatT2);
             flpStatT2.Controls.Add(lblStatT2Sub);
             flpStatT2.Dock = DockStyle.Fill;
-            flpStatT2.Location = new Point(22, 57);
-            flpStatT2.Margin = new Padding(6);
+            flpStatT2.Location = new Point(14, 36);
+            flpStatT2.Margin = new Padding(4);
             flpStatT2.Name = "flpStatT2";
-            flpStatT2.Size = new Size(312, 71);
+            flpStatT2.Size = new Size(191, 44);
             flpStatT2.TabIndex = 1;
             flpStatT2.WrapContents = false;
             // 
@@ -521,7 +521,7 @@ namespace DoAnLapTrinhTrucQuan
             lblStatT2.Location = new Point(0, 0);
             lblStatT2.Margin = new Padding(0);
             lblStatT2.Name = "lblStatT2";
-            lblStatT2.Size = new Size(63, 54);
+            lblStatT2.Size = new Size(40, 35);
             lblStatT2.TabIndex = 0;
             lblStatT2.Text = "—";
             // 
@@ -529,10 +529,10 @@ namespace DoAnLapTrinhTrucQuan
             // 
             lblStatT2Sub.AutoSize = true;
             lblStatT2Sub.ForeColor = Color.FromArgb(110, 90, 80);
-            lblStatT2Sub.Location = new Point(67, 21);
-            lblStatT2Sub.Margin = new Padding(4, 21, 0, 0);
+            lblStatT2Sub.Location = new Point(42, 13);
+            lblStatT2Sub.Margin = new Padding(2, 13, 0, 0);
             lblStatT2Sub.Name = "lblStatT2Sub";
-            lblStatT2Sub.Size = new Size(0, 32);
+            lblStatT2Sub.Size = new Size(0, 20);
             lblStatT2Sub.TabIndex = 1;
             // 
             // lblStatT2Title
@@ -540,10 +540,10 @@ namespace DoAnLapTrinhTrucQuan
             lblStatT2Title.Dock = DockStyle.Top;
             lblStatT2Title.Font = new Font("Segoe UI", 7.5F, FontStyle.Bold);
             lblStatT2Title.ForeColor = Color.FromArgb(110, 90, 80);
-            lblStatT2Title.Location = new Point(22, 19);
-            lblStatT2Title.Margin = new Padding(6, 0, 6, 0);
+            lblStatT2Title.Location = new Point(14, 12);
+            lblStatT2Title.Margin = new Padding(4, 0, 4, 0);
             lblStatT2Title.Name = "lblStatT2Title";
-            lblStatT2Title.Size = new Size(312, 38);
+            lblStatT2Title.Size = new Size(191, 24);
             lblStatT2Title.TabIndex = 0;
             lblStatT2Title.Text = "TẦNG 2 (BAN CÔNG)";
             // 
@@ -554,11 +554,11 @@ namespace DoAnLapTrinhTrucQuan
             pnlStatSV.Controls.Add(flpStatSV);
             pnlStatSV.Controls.Add(lblStatSVTitle);
             pnlStatSV.Dock = DockStyle.Fill;
-            pnlStatSV.Location = new Point(1350, 0);
-            pnlStatSV.Margin = new Padding(0, 0, 19, 0);
+            pnlStatSV.Location = new Point(831, 0);
+            pnlStatSV.Margin = new Padding(0, 0, 12, 0);
             pnlStatSV.Name = "pnlStatSV";
-            pnlStatSV.Padding = new Padding(22, 19, 97, 9);
-            pnlStatSV.Size = new Size(431, 137);
+            pnlStatSV.Padding = new Padding(14, 12, 60, 6);
+            pnlStatSV.Size = new Size(265, 86);
             pnlStatSV.TabIndex = 3;
             // 
             // lblStatSVIcon
@@ -567,10 +567,10 @@ namespace DoAnLapTrinhTrucQuan
             lblStatSVIcon.BackColor = Color.FromArgb(247, 240, 236);
             lblStatSVIcon.Font = new Font("Segoe UI", 11F);
             lblStatSVIcon.ForeColor = Color.FromArgb(92, 56, 36);
-            lblStatSVIcon.Location = new Point(353, 41);
-            lblStatSVIcon.Margin = new Padding(6, 0, 6, 0);
+            lblStatSVIcon.Location = new Point(217, 26);
+            lblStatSVIcon.Margin = new Padding(4, 0, 4, 0);
             lblStatSVIcon.Name = "lblStatSVIcon";
-            lblStatSVIcon.Size = new Size(59, 68);
+            lblStatSVIcon.Size = new Size(36, 42);
             lblStatSVIcon.TabIndex = 2;
             lblStatSVIcon.Text = "🌿";
             lblStatSVIcon.TextAlign = ContentAlignment.MiddleCenter;
@@ -580,10 +580,10 @@ namespace DoAnLapTrinhTrucQuan
             flpStatSV.Controls.Add(lblStatSV);
             flpStatSV.Controls.Add(lblStatSVSub);
             flpStatSV.Dock = DockStyle.Fill;
-            flpStatSV.Location = new Point(22, 57);
-            flpStatSV.Margin = new Padding(6);
+            flpStatSV.Location = new Point(14, 36);
+            flpStatSV.Margin = new Padding(4);
             flpStatSV.Name = "flpStatSV";
-            flpStatSV.Size = new Size(312, 71);
+            flpStatSV.Size = new Size(191, 44);
             flpStatSV.TabIndex = 1;
             flpStatSV.WrapContents = false;
             // 
@@ -595,7 +595,7 @@ namespace DoAnLapTrinhTrucQuan
             lblStatSV.Location = new Point(0, 0);
             lblStatSV.Margin = new Padding(0);
             lblStatSV.Name = "lblStatSV";
-            lblStatSV.Size = new Size(63, 54);
+            lblStatSV.Size = new Size(40, 35);
             lblStatSV.TabIndex = 0;
             lblStatSV.Text = "—";
             // 
@@ -603,10 +603,10 @@ namespace DoAnLapTrinhTrucQuan
             // 
             lblStatSVSub.AutoSize = true;
             lblStatSVSub.ForeColor = Color.FromArgb(110, 90, 80);
-            lblStatSVSub.Location = new Point(67, 21);
-            lblStatSVSub.Margin = new Padding(4, 21, 0, 0);
+            lblStatSVSub.Location = new Point(42, 13);
+            lblStatSVSub.Margin = new Padding(2, 13, 0, 0);
             lblStatSVSub.Name = "lblStatSVSub";
-            lblStatSVSub.Size = new Size(0, 32);
+            lblStatSVSub.Size = new Size(0, 20);
             lblStatSVSub.TabIndex = 1;
             // 
             // lblStatSVTitle
@@ -614,10 +614,10 @@ namespace DoAnLapTrinhTrucQuan
             lblStatSVTitle.Dock = DockStyle.Top;
             lblStatSVTitle.Font = new Font("Segoe UI", 7.5F, FontStyle.Bold);
             lblStatSVTitle.ForeColor = Color.FromArgb(110, 90, 80);
-            lblStatSVTitle.Location = new Point(22, 19);
-            lblStatSVTitle.Margin = new Padding(6, 0, 6, 0);
+            lblStatSVTitle.Location = new Point(14, 12);
+            lblStatSVTitle.Margin = new Padding(4, 0, 4, 0);
             lblStatSVTitle.Name = "lblStatSVTitle";
-            lblStatSVTitle.Size = new Size(312, 38);
+            lblStatSVTitle.Size = new Size(191, 24);
             lblStatSVTitle.TabIndex = 0;
             lblStatSVTitle.Text = "SÂN VƯỜN NGOÀI TRỜI";
             // 
@@ -628,11 +628,11 @@ namespace DoAnLapTrinhTrucQuan
             pnlStatTamNgung.Controls.Add(flpStatTamNgung);
             pnlStatTamNgung.Controls.Add(lblStatTamNgungTitle);
             pnlStatTamNgung.Dock = DockStyle.Fill;
-            pnlStatTamNgung.Location = new Point(1800, 0);
+            pnlStatTamNgung.Location = new Point(1108, 0);
             pnlStatTamNgung.Margin = new Padding(0);
             pnlStatTamNgung.Name = "pnlStatTamNgung";
-            pnlStatTamNgung.Padding = new Padding(22, 19, 97, 9);
-            pnlStatTamNgung.Size = new Size(452, 137);
+            pnlStatTamNgung.Padding = new Padding(14, 12, 60, 6);
+            pnlStatTamNgung.Size = new Size(279, 86);
             pnlStatTamNgung.TabIndex = 4;
             // 
             // lblStatTamNgungIcon
@@ -641,10 +641,10 @@ namespace DoAnLapTrinhTrucQuan
             lblStatTamNgungIcon.BackColor = Color.White;
             lblStatTamNgungIcon.Font = new Font("Segoe UI", 11F);
             lblStatTamNgungIcon.ForeColor = Color.FromArgb(185, 28, 28);
-            lblStatTamNgungIcon.Location = new Point(374, 41);
-            lblStatTamNgungIcon.Margin = new Padding(6, 0, 6, 0);
+            lblStatTamNgungIcon.Location = new Point(231, 26);
+            lblStatTamNgungIcon.Margin = new Padding(4, 0, 4, 0);
             lblStatTamNgungIcon.Name = "lblStatTamNgungIcon";
-            lblStatTamNgungIcon.Size = new Size(59, 68);
+            lblStatTamNgungIcon.Size = new Size(36, 42);
             lblStatTamNgungIcon.TabIndex = 2;
             lblStatTamNgungIcon.Text = "🔧";
             lblStatTamNgungIcon.TextAlign = ContentAlignment.MiddleCenter;
@@ -654,10 +654,10 @@ namespace DoAnLapTrinhTrucQuan
             flpStatTamNgung.Controls.Add(lblStatTamNgung);
             flpStatTamNgung.Controls.Add(lblStatTamNgungSub);
             flpStatTamNgung.Dock = DockStyle.Fill;
-            flpStatTamNgung.Location = new Point(22, 57);
-            flpStatTamNgung.Margin = new Padding(6);
+            flpStatTamNgung.Location = new Point(14, 36);
+            flpStatTamNgung.Margin = new Padding(4);
             flpStatTamNgung.Name = "flpStatTamNgung";
-            flpStatTamNgung.Size = new Size(333, 71);
+            flpStatTamNgung.Size = new Size(205, 44);
             flpStatTamNgung.TabIndex = 1;
             flpStatTamNgung.WrapContents = false;
             // 
@@ -669,7 +669,7 @@ namespace DoAnLapTrinhTrucQuan
             lblStatTamNgung.Location = new Point(0, 0);
             lblStatTamNgung.Margin = new Padding(0);
             lblStatTamNgung.Name = "lblStatTamNgung";
-            lblStatTamNgung.Size = new Size(63, 54);
+            lblStatTamNgung.Size = new Size(40, 35);
             lblStatTamNgung.TabIndex = 0;
             lblStatTamNgung.Text = "—";
             // 
@@ -677,10 +677,10 @@ namespace DoAnLapTrinhTrucQuan
             // 
             lblStatTamNgungSub.AutoSize = true;
             lblStatTamNgungSub.ForeColor = Color.FromArgb(110, 90, 80);
-            lblStatTamNgungSub.Location = new Point(67, 21);
-            lblStatTamNgungSub.Margin = new Padding(4, 21, 0, 0);
+            lblStatTamNgungSub.Location = new Point(42, 13);
+            lblStatTamNgungSub.Margin = new Padding(2, 13, 0, 0);
             lblStatTamNgungSub.Name = "lblStatTamNgungSub";
-            lblStatTamNgungSub.Size = new Size(0, 32);
+            lblStatTamNgungSub.Size = new Size(0, 20);
             lblStatTamNgungSub.TabIndex = 1;
             // 
             // lblStatTamNgungTitle
@@ -688,10 +688,10 @@ namespace DoAnLapTrinhTrucQuan
             lblStatTamNgungTitle.Dock = DockStyle.Top;
             lblStatTamNgungTitle.Font = new Font("Segoe UI", 7.5F, FontStyle.Bold);
             lblStatTamNgungTitle.ForeColor = Color.FromArgb(185, 28, 28);
-            lblStatTamNgungTitle.Location = new Point(22, 19);
-            lblStatTamNgungTitle.Margin = new Padding(6, 0, 6, 0);
+            lblStatTamNgungTitle.Location = new Point(14, 12);
+            lblStatTamNgungTitle.Margin = new Padding(4, 0, 4, 0);
             lblStatTamNgungTitle.Name = "lblStatTamNgungTitle";
-            lblStatTamNgungTitle.Size = new Size(333, 38);
+            lblStatTamNgungTitle.Size = new Size(205, 24);
             lblStatTamNgungTitle.TabIndex = 0;
             lblStatTamNgungTitle.Text = "TẠM NGƯNG / HỎNG";
             // 
@@ -702,11 +702,11 @@ namespace DoAnLapTrinhTrucQuan
             pnlMain.Controls.Add(pnlGap);
             pnlMain.Controls.Add(pnlDetail);
             pnlMain.Dock = DockStyle.Fill;
-            pnlMain.Location = new Point(0, 346);
-            pnlMain.Margin = new Padding(6);
+            pnlMain.Location = new Point(0, 216);
+            pnlMain.Margin = new Padding(4);
             pnlMain.Name = "pnlMain";
-            pnlMain.Padding = new Padding(30, 0, 30, 34);
-            pnlMain.Size = new Size(2312, 1339);
+            pnlMain.Padding = new Padding(18, 0, 18, 21);
+            pnlMain.Size = new Size(1423, 837);
             pnlMain.TabIndex = 3;
             // 
             // pnlLeft
@@ -716,11 +716,11 @@ namespace DoAnLapTrinhTrucQuan
             pnlLeft.Controls.Add(pnlPager);
             pnlLeft.Controls.Add(pnlFilterRow);
             pnlLeft.Dock = DockStyle.Fill;
-            pnlLeft.Location = new Point(30, 0);
-            pnlLeft.Margin = new Padding(6);
+            pnlLeft.Location = new Point(18, 0);
+            pnlLeft.Margin = new Padding(4);
             pnlLeft.Name = "pnlLeft";
-            pnlLeft.Padding = new Padding(22, 21, 22, 13);
-            pnlLeft.Size = new Size(1427, 1305);
+            pnlLeft.Padding = new Padding(14, 13, 14, 8);
+            pnlLeft.Size = new Size(879, 816);
             pnlLeft.TabIndex = 0;
             // 
             // dgvBan
@@ -757,8 +757,8 @@ namespace DoAnLapTrinhTrucQuan
             dgvBan.Dock = DockStyle.Fill;
             dgvBan.EnableHeadersVisualStyles = false;
             dgvBan.GridColor = Color.FromArgb(244, 235, 230);
-            dgvBan.Location = new Point(22, 115);
-            dgvBan.Margin = new Padding(6);
+            dgvBan.Location = new Point(14, 72);
+            dgvBan.Margin = new Padding(4);
             dgvBan.MultiSelect = false;
             dgvBan.Name = "dgvBan";
             dgvBan.ReadOnly = true;
@@ -767,7 +767,7 @@ namespace DoAnLapTrinhTrucQuan
             dgvBan.RowTemplate.Height = 56;
             dgvBan.ScrollBars = ScrollBars.Vertical;
             dgvBan.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgvBan.Size = new Size(1383, 1083);
+            dgvBan.Size = new Size(851, 677);
             dgvBan.TabIndex = 1;
             // 
             // colMa
@@ -852,11 +852,11 @@ namespace DoAnLapTrinhTrucQuan
             pnlPager.Controls.Add(lblPager);
             pnlPager.Controls.Add(flpPager);
             pnlPager.Dock = DockStyle.Bottom;
-            pnlPager.Location = new Point(22, 1198);
-            pnlPager.Margin = new Padding(6);
+            pnlPager.Location = new Point(14, 749);
+            pnlPager.Margin = new Padding(4);
             pnlPager.Name = "pnlPager";
-            pnlPager.Padding = new Padding(0, 17, 0, 0);
-            pnlPager.Size = new Size(1383, 94);
+            pnlPager.Padding = new Padding(0, 11, 0, 0);
+            pnlPager.Size = new Size(851, 59);
             pnlPager.TabIndex = 2;
             // 
             // lblPager
@@ -864,10 +864,10 @@ namespace DoAnLapTrinhTrucQuan
             lblPager.Dock = DockStyle.Fill;
             lblPager.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
             lblPager.ForeColor = Color.FromArgb(80, 65, 58);
-            lblPager.Location = new Point(0, 17);
-            lblPager.Margin = new Padding(6, 0, 6, 0);
+            lblPager.Location = new Point(0, 11);
+            lblPager.Margin = new Padding(4, 0, 4, 0);
             lblPager.Name = "lblPager";
-            lblPager.Size = new Size(1140, 77);
+            lblPager.Size = new Size(689, 48);
             lblPager.TabIndex = 0;
             lblPager.Text = "Hiển thị 0 / 0 bàn";
             lblPager.TextAlign = ContentAlignment.MiddleLeft;
@@ -881,10 +881,10 @@ namespace DoAnLapTrinhTrucQuan
             flpPager.Controls.Add(btnPrevPage);
             flpPager.Dock = DockStyle.Right;
             flpPager.FlowDirection = FlowDirection.RightToLeft;
-            flpPager.Location = new Point(1140, 17);
-            flpPager.Margin = new Padding(6);
+            flpPager.Location = new Point(689, 11);
+            flpPager.Margin = new Padding(4);
             flpPager.Name = "flpPager";
-            flpPager.Size = new Size(243, 77);
+            flpPager.Size = new Size(162, 48);
             flpPager.TabIndex = 1;
             flpPager.WrapContents = false;
             // 
@@ -898,11 +898,11 @@ namespace DoAnLapTrinhTrucQuan
             btnNextPage.FlatStyle = FlatStyle.Flat;
             btnNextPage.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
             btnNextPage.ForeColor = Color.FromArgb(44, 29, 22);
-            btnNextPage.Location = new Point(164, 0);
+            btnNextPage.Location = new Point(108, 0);
             btnNextPage.Margin = new Padding(0);
             btnNextPage.Name = "btnNextPage";
-            btnNextPage.Padding = new Padding(7, 0, 7, 0);
-            btnNextPage.Size = new Size(79, 43);
+            btnNextPage.Padding = new Padding(4, 0, 4, 0);
+            btnNextPage.Size = new Size(54, 32);
             btnNextPage.TabIndex = 0;
             btnNextPage.Text = "Sau";
             btnNextPage.UseVisualStyleBackColor = false;
@@ -912,10 +912,10 @@ namespace DoAnLapTrinhTrucQuan
             lblPageNum.BackColor = Color.FromArgb(44, 29, 22);
             lblPageNum.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
             lblPageNum.ForeColor = Color.White;
-            lblPageNum.Location = new Point(108, 0);
-            lblPageNum.Margin = new Padding(11, 0, 11, 0);
+            lblPageNum.Location = new Point(73, 0);
+            lblPageNum.Margin = new Padding(7, 0, 7, 0);
             lblPageNum.Name = "lblPageNum";
-            lblPageNum.Size = new Size(45, 51);
+            lblPageNum.Size = new Size(28, 32);
             lblPageNum.TabIndex = 1;
             lblPageNum.Text = "1";
             lblPageNum.TextAlign = ContentAlignment.MiddleCenter;
@@ -933,8 +933,8 @@ namespace DoAnLapTrinhTrucQuan
             btnPrevPage.Location = new Point(0, 0);
             btnPrevPage.Margin = new Padding(0);
             btnPrevPage.Name = "btnPrevPage";
-            btnPrevPage.Padding = new Padding(7, 0, 7, 0);
-            btnPrevPage.Size = new Size(97, 43);
+            btnPrevPage.Padding = new Padding(4, 0, 4, 0);
+            btnPrevPage.Size = new Size(66, 32);
             btnPrevPage.TabIndex = 2;
             btnPrevPage.Text = "Trước";
             btnPrevPage.UseVisualStyleBackColor = false;
@@ -946,22 +946,22 @@ namespace DoAnLapTrinhTrucQuan
             pnlFilterRow.Controls.Add(btnFilterIcon);
             pnlFilterRow.Controls.Add(pnlFilterTabs);
             pnlFilterRow.Dock = DockStyle.Top;
-            pnlFilterRow.Location = new Point(22, 21);
-            pnlFilterRow.Margin = new Padding(6);
+            pnlFilterRow.Location = new Point(14, 13);
+            pnlFilterRow.Margin = new Padding(4);
             pnlFilterRow.Name = "pnlFilterRow";
-            pnlFilterRow.Padding = new Padding(0, 0, 0, 21);
-            pnlFilterRow.Size = new Size(1383, 94);
+            pnlFilterRow.Padding = new Padding(0, 0, 0, 13);
+            pnlFilterRow.Size = new Size(851, 59);
             pnlFilterRow.TabIndex = 0;
             // 
             // pnlSearch
             // 
             pnlSearch.Controls.Add(boxSearch);
             pnlSearch.Dock = DockStyle.Right;
-            pnlSearch.Location = new Point(874, 0);
-            pnlSearch.Margin = new Padding(6);
+            pnlSearch.Location = new Point(538, 0);
+            pnlSearch.Margin = new Padding(4);
             pnlSearch.Name = "pnlSearch";
-            pnlSearch.Padding = new Padding(15, 0, 15, 0);
-            pnlSearch.Size = new Size(446, 73);
+            pnlSearch.Padding = new Padding(9, 0, 9, 0);
+            pnlSearch.Size = new Size(274, 46);
             pnlSearch.TabIndex = 1;
             // 
             // boxSearch
@@ -970,11 +970,11 @@ namespace DoAnLapTrinhTrucQuan
             boxSearch.Controls.Add(txtSearch);
             boxSearch.Controls.Add(lblSearchIcon);
             boxSearch.Dock = DockStyle.Fill;
-            boxSearch.Location = new Point(15, 0);
-            boxSearch.Margin = new Padding(6);
+            boxSearch.Location = new Point(9, 0);
+            boxSearch.Margin = new Padding(4);
             boxSearch.Name = "boxSearch";
-            boxSearch.Padding = new Padding(7, 17, 11, 0);
-            boxSearch.Size = new Size(416, 73);
+            boxSearch.Padding = new Padding(4, 11, 7, 0);
+            boxSearch.Size = new Size(256, 46);
             boxSearch.TabIndex = 0;
             // 
             // txtSearch
@@ -984,21 +984,21 @@ namespace DoAnLapTrinhTrucQuan
             txtSearch.Dock = DockStyle.Fill;
             txtSearch.Font = new Font("Segoe UI", 9F);
             txtSearch.ForeColor = Color.FromArgb(44, 29, 22);
-            txtSearch.Location = new Point(48, 17);
-            txtSearch.Margin = new Padding(6);
+            txtSearch.Location = new Point(29, 11);
+            txtSearch.Margin = new Padding(4);
             txtSearch.Name = "txtSearch";
             txtSearch.PlaceholderText = "Tìm mã bàn, tên bàn...";
-            txtSearch.Size = new Size(357, 32);
+            txtSearch.Size = new Size(220, 20);
             txtSearch.TabIndex = 1;
             // 
             // lblSearchIcon
             // 
             lblSearchIcon.Dock = DockStyle.Left;
             lblSearchIcon.ForeColor = Color.FromArgb(120, 100, 90);
-            lblSearchIcon.Location = new Point(7, 17);
-            lblSearchIcon.Margin = new Padding(6, 0, 6, 0);
+            lblSearchIcon.Location = new Point(4, 11);
+            lblSearchIcon.Margin = new Padding(4, 0, 4, 0);
             lblSearchIcon.Name = "lblSearchIcon";
-            lblSearchIcon.Size = new Size(41, 56);
+            lblSearchIcon.Size = new Size(25, 35);
             lblSearchIcon.TabIndex = 0;
             lblSearchIcon.Text = "🔍";
             lblSearchIcon.TextAlign = ContentAlignment.TopCenter;
@@ -1012,10 +1012,10 @@ namespace DoAnLapTrinhTrucQuan
             btnFilterIcon.FlatStyle = FlatStyle.Flat;
             btnFilterIcon.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
             btnFilterIcon.ForeColor = Color.FromArgb(44, 29, 22);
-            btnFilterIcon.Location = new Point(1320, 0);
-            btnFilterIcon.Margin = new Padding(6);
+            btnFilterIcon.Location = new Point(812, 0);
+            btnFilterIcon.Margin = new Padding(4);
             btnFilterIcon.Name = "btnFilterIcon";
-            btnFilterIcon.Size = new Size(63, 73);
+            btnFilterIcon.Size = new Size(39, 46);
             btnFilterIcon.TabIndex = 2;
             btnFilterIcon.Text = "☰";
             btnFilterIcon.UseVisualStyleBackColor = false;
@@ -1027,20 +1027,20 @@ namespace DoAnLapTrinhTrucQuan
             pnlFilterTabs.BackColor = Color.FromArgb(250, 245, 242);
             pnlFilterTabs.Dock = DockStyle.Left;
             pnlFilterTabs.Location = new Point(0, 0);
-            pnlFilterTabs.Margin = new Padding(6);
+            pnlFilterTabs.Margin = new Padding(4);
             pnlFilterTabs.Name = "pnlFilterTabs";
-            pnlFilterTabs.Padding = new Padding(6);
-            pnlFilterTabs.Size = new Size(12, 73);
+            pnlFilterTabs.Padding = new Padding(4);
+            pnlFilterTabs.Size = new Size(8, 46);
             pnlFilterTabs.TabIndex = 0;
             pnlFilterTabs.WrapContents = false;
             // 
             // pnlGap
             // 
             pnlGap.Dock = DockStyle.Right;
-            pnlGap.Location = new Point(1457, 0);
-            pnlGap.Margin = new Padding(6);
+            pnlGap.Location = new Point(897, 0);
+            pnlGap.Margin = new Padding(4);
             pnlGap.Name = "pnlGap";
-            pnlGap.Size = new Size(26, 1305);
+            pnlGap.Size = new Size(16, 816);
             pnlGap.TabIndex = 1;
             // 
             // pnlDetail
@@ -1049,10 +1049,10 @@ namespace DoAnLapTrinhTrucQuan
             pnlDetail.Controls.Add(pnlDetailBody);
             pnlDetail.Controls.Add(pnlDetailHeader);
             pnlDetail.Dock = DockStyle.Right;
-            pnlDetail.Location = new Point(1483, 0);
-            pnlDetail.Margin = new Padding(6);
+            pnlDetail.Location = new Point(913, 0);
+            pnlDetail.Margin = new Padding(4);
             pnlDetail.Name = "pnlDetail";
-            pnlDetail.Size = new Size(799, 1305);
+            pnlDetail.Size = new Size(492, 816);
             pnlDetail.TabIndex = 2;
             // 
             // pnlDetailBody
@@ -1064,11 +1064,11 @@ namespace DoAnLapTrinhTrucQuan
             pnlDetailBody.Controls.Add(row2);
             pnlDetailBody.Controls.Add(row1);
             pnlDetailBody.Dock = DockStyle.Fill;
-            pnlDetailBody.Location = new Point(0, 94);
-            pnlDetailBody.Margin = new Padding(6);
+            pnlDetailBody.Location = new Point(0, 59);
+            pnlDetailBody.Margin = new Padding(4);
             pnlDetailBody.Name = "pnlDetailBody";
-            pnlDetailBody.Padding = new Padding(26, 21, 26, 13);
-            pnlDetailBody.Size = new Size(799, 1211);
+            pnlDetailBody.Padding = new Padding(16, 13, 16, 8);
+            pnlDetailBody.Size = new Size(492, 757);
             pnlDetailBody.TabIndex = 0;
             // 
             // pnlDetailButtons
@@ -1076,10 +1076,10 @@ namespace DoAnLapTrinhTrucQuan
             pnlDetailButtons.Controls.Add(btnHuyDetail);
             pnlDetailButtons.Controls.Add(btnLuuDetail);
             pnlDetailButtons.Dock = DockStyle.Top;
-            pnlDetailButtons.Location = new Point(26, 972);
-            pnlDetailButtons.Margin = new Padding(6);
+            pnlDetailButtons.Location = new Point(16, 228);
+            pnlDetailButtons.Margin = new Padding(4);
             pnlDetailButtons.Name = "pnlDetailButtons";
-            pnlDetailButtons.Size = new Size(747, 85);
+            pnlDetailButtons.Size = new Size(460, 53);
             pnlDetailButtons.TabIndex = 8;
             pnlDetailButtons.WrapContents = false;
             // 
@@ -1094,10 +1094,10 @@ namespace DoAnLapTrinhTrucQuan
             btnHuyDetail.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             btnHuyDetail.ForeColor = Color.FromArgb(44, 29, 22);
             btnHuyDetail.Location = new Point(0, 0);
-            btnHuyDetail.Margin = new Padding(0, 0, 15, 0);
+            btnHuyDetail.Margin = new Padding(0, 0, 9, 0);
             btnHuyDetail.Name = "btnHuyDetail";
-            btnHuyDetail.Padding = new Padding(15, 6, 15, 6);
-            btnHuyDetail.Size = new Size(200, 54);
+            btnHuyDetail.Padding = new Padding(9, 4, 9, 4);
+            btnHuyDetail.Size = new Size(126, 38);
             btnHuyDetail.TabIndex = 0;
             btnHuyDetail.Text = "Hủy thay đổi";
             btnHuyDetail.UseVisualStyleBackColor = false;
@@ -1112,11 +1112,11 @@ namespace DoAnLapTrinhTrucQuan
             btnLuuDetail.FlatStyle = FlatStyle.Flat;
             btnLuuDetail.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             btnLuuDetail.ForeColor = Color.White;
-            btnLuuDetail.Location = new Point(215, 0);
+            btnLuuDetail.Location = new Point(135, 0);
             btnLuuDetail.Margin = new Padding(0);
             btnLuuDetail.Name = "btnLuuDetail";
-            btnLuuDetail.Padding = new Padding(15, 6, 15, 6);
-            btnLuuDetail.Size = new Size(293, 54);
+            btnLuuDetail.Padding = new Padding(9, 4, 9, 4);
+            btnLuuDetail.Size = new Size(183, 38);
             btnLuuDetail.TabIndex = 1;
             btnLuuDetail.Text = "✓  Lưu thông tin bàn";
             btnLuuDetail.UseVisualStyleBackColor = false;
@@ -1126,11 +1126,11 @@ namespace DoAnLapTrinhTrucQuan
             pnlDangerBtns.Controls.Add(btnTamNgung);
             pnlDangerBtns.Controls.Add(btnXoaBan);
             pnlDangerBtns.Dock = DockStyle.Top;
-            pnlDangerBtns.Location = new Point(26, 891);
-            pnlDangerBtns.Margin = new Padding(6);
+            pnlDangerBtns.Location = new Point(16, 177);
+            pnlDangerBtns.Margin = new Padding(4);
             pnlDangerBtns.Name = "pnlDangerBtns";
-            pnlDangerBtns.Padding = new Padding(0, 16, 0, 0);
-            pnlDangerBtns.Size = new Size(747, 81);
+            pnlDangerBtns.Padding = new Padding(0, 10, 0, 0);
+            pnlDangerBtns.Size = new Size(460, 51);
             pnlDangerBtns.TabIndex = 7;
             pnlDangerBtns.WrapContents = false;
             // 
@@ -1144,11 +1144,11 @@ namespace DoAnLapTrinhTrucQuan
             btnTamNgung.FlatStyle = FlatStyle.Flat;
             btnTamNgung.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             btnTamNgung.ForeColor = Color.FromArgb(185, 28, 28);
-            btnTamNgung.Location = new Point(0, 0);
-            btnTamNgung.Margin = new Padding(0, 0, 15, 0);
+            btnTamNgung.Location = new Point(0, 10);
+            btnTamNgung.Margin = new Padding(0, 0, 9, 0);
             btnTamNgung.Name = "btnTamNgung";
-            btnTamNgung.Padding = new Padding(7, 2, 7, 2);
-            btnTamNgung.Size = new Size(318, 48);
+            btnTamNgung.Padding = new Padding(4, 1, 4, 1);
+            btnTamNgung.Size = new Size(199, 34);
             btnTamNgung.TabIndex = 0;
             btnTamNgung.Text = "⏸  Tạm ngưng phục vụ";
             btnTamNgung.UseVisualStyleBackColor = false;
@@ -1163,11 +1163,11 @@ namespace DoAnLapTrinhTrucQuan
             btnXoaBan.FlatStyle = FlatStyle.Flat;
             btnXoaBan.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             btnXoaBan.ForeColor = Color.FromArgb(185, 28, 28);
-            btnXoaBan.Location = new Point(333, 0);
+            btnXoaBan.Location = new Point(208, 10);
             btnXoaBan.Margin = new Padding(0);
             btnXoaBan.Name = "btnXoaBan";
-            btnXoaBan.Padding = new Padding(7, 2, 7, 2);
-            btnXoaBan.Size = new Size(182, 48);
+            btnXoaBan.Padding = new Padding(4, 1, 4, 1);
+            btnXoaBan.Size = new Size(116, 34);
             btnXoaBan.TabIndex = 1;
             btnXoaBan.Text = "🗑  Xóa bàn";
             btnXoaBan.UseVisualStyleBackColor = false;
@@ -1182,14 +1182,14 @@ namespace DoAnLapTrinhTrucQuan
             row2.Controls.Add(boxKhuVuc, 0, 1);
             row2.Controls.Add(tlpLoaiSC, 1, 1);
             row2.Dock = DockStyle.Top;
-            row2.Location = new Point(26, 153);
-            row2.Margin = new Padding(6);
+            row2.Location = new Point(16, 95);
+            row2.Margin = new Padding(4);
             row2.Name = "row2";
             row2.RowCount = 3;
-            row2.RowStyles.Add(new RowStyle(SizeType.Absolute, 47F));
-            row2.RowStyles.Add(new RowStyle(SizeType.Absolute, 77F));
+            row2.RowStyles.Add(new RowStyle(SizeType.Absolute, 29F));
+            row2.RowStyles.Add(new RowStyle(SizeType.Absolute, 48F));
             row2.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-            row2.Size = new Size(747, 132);
+            row2.Size = new Size(460, 82);
             row2.TabIndex = 1;
             // 
             // lblKhuVuc
@@ -1198,9 +1198,9 @@ namespace DoAnLapTrinhTrucQuan
             lblKhuVuc.Font = new Font("Segoe UI", 7.5F, FontStyle.Bold);
             lblKhuVuc.ForeColor = Color.FromArgb(110, 90, 80);
             lblKhuVuc.Location = new Point(0, 0);
-            lblKhuVuc.Margin = new Padding(0, 0, 11, 0);
+            lblKhuVuc.Margin = new Padding(0, 0, 7, 0);
             lblKhuVuc.Name = "lblKhuVuc";
-            lblKhuVuc.Size = new Size(362, 47);
+            lblKhuVuc.Size = new Size(223, 29);
             lblKhuVuc.TabIndex = 0;
             lblKhuVuc.Text = "KHU VỰC MẶT BẰNG";
             lblKhuVuc.TextAlign = ContentAlignment.MiddleLeft;
@@ -1210,10 +1210,10 @@ namespace DoAnLapTrinhTrucQuan
             lblLoaiBan.Dock = DockStyle.Fill;
             lblLoaiBan.Font = new Font("Segoe UI", 7.5F, FontStyle.Bold);
             lblLoaiBan.ForeColor = Color.FromArgb(110, 90, 80);
-            lblLoaiBan.Location = new Point(384, 0);
-            lblLoaiBan.Margin = new Padding(11, 0, 0, 0);
+            lblLoaiBan.Location = new Point(237, 0);
+            lblLoaiBan.Margin = new Padding(7, 0, 0, 0);
             lblLoaiBan.Name = "lblLoaiBan";
-            lblLoaiBan.Size = new Size(363, 47);
+            lblLoaiBan.Size = new Size(223, 29);
             lblLoaiBan.TabIndex = 1;
             lblLoaiBan.Text = "LOẠI BÀN & SỨC CHỨA";
             lblLoaiBan.TextAlign = ContentAlignment.MiddleLeft;
@@ -1224,11 +1224,11 @@ namespace DoAnLapTrinhTrucQuan
             boxKhuVuc.BackColor = Color.FromArgb(250, 247, 245);
             boxKhuVuc.Controls.Add(txtDetailKhuVuc);
             boxKhuVuc.Dock = DockStyle.Fill;
-            boxKhuVuc.Location = new Point(0, 47);
-            boxKhuVuc.Margin = new Padding(0, 0, 11, 0);
+            boxKhuVuc.Location = new Point(0, 29);
+            boxKhuVuc.Margin = new Padding(0, 0, 7, 0);
             boxKhuVuc.Name = "boxKhuVuc";
-            boxKhuVuc.Padding = new Padding(15, 19, 15, 0);
-            boxKhuVuc.Size = new Size(362, 77);
+            boxKhuVuc.Padding = new Padding(9, 12, 9, 0);
+            boxKhuVuc.Size = new Size(223, 48);
             boxKhuVuc.TabIndex = 2;
             // 
             // txtDetailKhuVuc
@@ -1238,10 +1238,10 @@ namespace DoAnLapTrinhTrucQuan
             txtDetailKhuVuc.Dock = DockStyle.Fill;
             txtDetailKhuVuc.Font = new Font("Segoe UI", 9.5F);
             txtDetailKhuVuc.ForeColor = Color.FromArgb(44, 29, 22);
-            txtDetailKhuVuc.Location = new Point(15, 19);
-            txtDetailKhuVuc.Margin = new Padding(6);
+            txtDetailKhuVuc.Location = new Point(9, 12);
+            txtDetailKhuVuc.Margin = new Padding(4);
             txtDetailKhuVuc.Name = "txtDetailKhuVuc";
-            txtDetailKhuVuc.Size = new Size(332, 34);
+            txtDetailKhuVuc.Size = new Size(205, 22);
             txtDetailKhuVuc.TabIndex = 0;
             // 
             // tlpLoaiSC
@@ -1252,12 +1252,12 @@ namespace DoAnLapTrinhTrucQuan
             tlpLoaiSC.Controls.Add(boxLoaiBan, 0, 0);
             tlpLoaiSC.Controls.Add(boxSucChua, 1, 0);
             tlpLoaiSC.Dock = DockStyle.Fill;
-            tlpLoaiSC.Location = new Point(384, 47);
-            tlpLoaiSC.Margin = new Padding(11, 0, 0, 0);
+            tlpLoaiSC.Location = new Point(237, 29);
+            tlpLoaiSC.Margin = new Padding(7, 0, 0, 0);
             tlpLoaiSC.Name = "tlpLoaiSC";
             tlpLoaiSC.RowCount = 1;
             tlpLoaiSC.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-            tlpLoaiSC.Size = new Size(363, 77);
+            tlpLoaiSC.Size = new Size(223, 48);
             tlpLoaiSC.TabIndex = 3;
             // 
             // boxLoaiBan
@@ -1266,10 +1266,10 @@ namespace DoAnLapTrinhTrucQuan
             boxLoaiBan.Controls.Add(txtDetailLoaiBan);
             boxLoaiBan.Dock = DockStyle.Fill;
             boxLoaiBan.Location = new Point(0, 0);
-            boxLoaiBan.Margin = new Padding(0, 0, 7, 0);
+            boxLoaiBan.Margin = new Padding(0, 0, 4, 0);
             boxLoaiBan.Name = "boxLoaiBan";
-            boxLoaiBan.Padding = new Padding(15, 19, 11, 0);
-            boxLoaiBan.Size = new Size(156, 77);
+            boxLoaiBan.Padding = new Padding(9, 12, 7, 0);
+            boxLoaiBan.Size = new Size(96, 48);
             boxLoaiBan.TabIndex = 0;
             // 
             // txtDetailLoaiBan
@@ -1279,10 +1279,10 @@ namespace DoAnLapTrinhTrucQuan
             txtDetailLoaiBan.Dock = DockStyle.Fill;
             txtDetailLoaiBan.Font = new Font("Segoe UI", 9.5F);
             txtDetailLoaiBan.ForeColor = Color.FromArgb(44, 29, 22);
-            txtDetailLoaiBan.Location = new Point(15, 19);
-            txtDetailLoaiBan.Margin = new Padding(6);
+            txtDetailLoaiBan.Location = new Point(9, 12);
+            txtDetailLoaiBan.Margin = new Padding(4);
             txtDetailLoaiBan.Name = "txtDetailLoaiBan";
-            txtDetailLoaiBan.Size = new Size(130, 34);
+            txtDetailLoaiBan.Size = new Size(80, 22);
             txtDetailLoaiBan.TabIndex = 0;
             // 
             // boxSucChua
@@ -1292,11 +1292,11 @@ namespace DoAnLapTrinhTrucQuan
             boxSucChua.Controls.Add(lblSucChuaSlash);
             boxSucChua.Controls.Add(txtDetailSucChua);
             boxSucChua.Dock = DockStyle.Fill;
-            boxSucChua.Location = new Point(170, 0);
-            boxSucChua.Margin = new Padding(7, 0, 0, 0);
+            boxSucChua.Location = new Point(104, 0);
+            boxSucChua.Margin = new Padding(4, 0, 0, 0);
             boxSucChua.Name = "boxSucChua";
-            boxSucChua.Padding = new Padding(15, 19, 7, 0);
-            boxSucChua.Size = new Size(193, 77);
+            boxSucChua.Padding = new Padding(9, 12, 4, 0);
+            boxSucChua.Size = new Size(119, 48);
             boxSucChua.TabIndex = 1;
             // 
             // txtDetailSucChuaMax
@@ -1306,10 +1306,10 @@ namespace DoAnLapTrinhTrucQuan
             txtDetailSucChuaMax.Dock = DockStyle.Fill;
             txtDetailSucChuaMax.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
             txtDetailSucChuaMax.ForeColor = Color.FromArgb(44, 29, 22);
-            txtDetailSucChuaMax.Location = new Point(174, 19);
-            txtDetailSucChuaMax.Margin = new Padding(6);
+            txtDetailSucChuaMax.Location = new Point(108, 12);
+            txtDetailSucChuaMax.Margin = new Padding(4);
             txtDetailSucChuaMax.Name = "txtDetailSucChuaMax";
-            txtDetailSucChuaMax.Size = new Size(12, 34);
+            txtDetailSucChuaMax.Size = new Size(7, 22);
             txtDetailSucChuaMax.TabIndex = 2;
             // 
             // lblSucChuaSlash
@@ -1317,10 +1317,10 @@ namespace DoAnLapTrinhTrucQuan
             lblSucChuaSlash.AutoSize = true;
             lblSucChuaSlash.Dock = DockStyle.Left;
             lblSucChuaSlash.ForeColor = Color.FromArgb(110, 90, 80);
-            lblSucChuaSlash.Location = new Point(52, 19);
-            lblSucChuaSlash.Margin = new Padding(6, 0, 6, 0);
+            lblSucChuaSlash.Location = new Point(32, 12);
+            lblSucChuaSlash.Margin = new Padding(4, 0, 4, 0);
             lblSucChuaSlash.Name = "lblSucChuaSlash";
-            lblSucChuaSlash.Size = new Size(122, 32);
+            lblSucChuaSlash.Size = new Size(76, 20);
             lblSucChuaSlash.TabIndex = 1;
             lblSucChuaSlash.Text = "ghế / max";
             // 
@@ -1331,10 +1331,10 @@ namespace DoAnLapTrinhTrucQuan
             txtDetailSucChua.Dock = DockStyle.Left;
             txtDetailSucChua.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
             txtDetailSucChua.ForeColor = Color.FromArgb(44, 29, 22);
-            txtDetailSucChua.Location = new Point(15, 19);
-            txtDetailSucChua.Margin = new Padding(6);
+            txtDetailSucChua.Location = new Point(9, 12);
+            txtDetailSucChua.Margin = new Padding(4);
             txtDetailSucChua.Name = "txtDetailSucChua";
-            txtDetailSucChua.Size = new Size(37, 34);
+            txtDetailSucChua.Size = new Size(23, 22);
             txtDetailSucChua.TabIndex = 0;
             // 
             // row1
@@ -1347,14 +1347,14 @@ namespace DoAnLapTrinhTrucQuan
             row1.Controls.Add(boxMa, 0, 1);
             row1.Controls.Add(boxTen, 1, 1);
             row1.Dock = DockStyle.Top;
-            row1.Location = new Point(26, 21);
-            row1.Margin = new Padding(6);
+            row1.Location = new Point(16, 13);
+            row1.Margin = new Padding(4);
             row1.Name = "row1";
             row1.RowCount = 3;
-            row1.RowStyles.Add(new RowStyle(SizeType.Absolute, 47F));
-            row1.RowStyles.Add(new RowStyle(SizeType.Absolute, 77F));
+            row1.RowStyles.Add(new RowStyle(SizeType.Absolute, 29F));
+            row1.RowStyles.Add(new RowStyle(SizeType.Absolute, 48F));
             row1.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-            row1.Size = new Size(747, 132);
+            row1.Size = new Size(460, 82);
             row1.TabIndex = 0;
             // 
             // lblMaDinhDanh
@@ -1363,9 +1363,9 @@ namespace DoAnLapTrinhTrucQuan
             lblMaDinhDanh.Font = new Font("Segoe UI", 7.5F, FontStyle.Bold);
             lblMaDinhDanh.ForeColor = Color.FromArgb(110, 90, 80);
             lblMaDinhDanh.Location = new Point(0, 0);
-            lblMaDinhDanh.Margin = new Padding(0, 0, 11, 0);
+            lblMaDinhDanh.Margin = new Padding(0, 0, 7, 0);
             lblMaDinhDanh.Name = "lblMaDinhDanh";
-            lblMaDinhDanh.Size = new Size(272, 47);
+            lblMaDinhDanh.Size = new Size(167, 29);
             lblMaDinhDanh.TabIndex = 0;
             lblMaDinhDanh.Text = "MÃ ĐỊNH DANH BÀN *";
             lblMaDinhDanh.TextAlign = ContentAlignment.MiddleLeft;
@@ -1375,10 +1375,10 @@ namespace DoAnLapTrinhTrucQuan
             lblTenHienThi.Dock = DockStyle.Fill;
             lblTenHienThi.Font = new Font("Segoe UI", 7.5F, FontStyle.Bold);
             lblTenHienThi.ForeColor = Color.FromArgb(110, 90, 80);
-            lblTenHienThi.Location = new Point(294, 0);
-            lblTenHienThi.Margin = new Padding(11, 0, 0, 0);
+            lblTenHienThi.Location = new Point(181, 0);
+            lblTenHienThi.Margin = new Padding(7, 0, 0, 0);
             lblTenHienThi.Name = "lblTenHienThi";
-            lblTenHienThi.Size = new Size(453, 47);
+            lblTenHienThi.Size = new Size(279, 29);
             lblTenHienThi.TabIndex = 1;
             lblTenHienThi.Text = "TÊN HIỂN THỊ TRÊN SƠ ĐỒ POS *";
             lblTenHienThi.TextAlign = ContentAlignment.MiddleLeft;
@@ -1388,11 +1388,11 @@ namespace DoAnLapTrinhTrucQuan
             boxMa.BackColor = Color.White;
             boxMa.Controls.Add(txtDetailMa);
             boxMa.Dock = DockStyle.Fill;
-            boxMa.Location = new Point(0, 47);
-            boxMa.Margin = new Padding(0, 0, 11, 0);
+            boxMa.Location = new Point(0, 29);
+            boxMa.Margin = new Padding(0, 0, 7, 0);
             boxMa.Name = "boxMa";
-            boxMa.Padding = new Padding(15, 15, 15, 0);
-            boxMa.Size = new Size(272, 77);
+            boxMa.Padding = new Padding(9, 9, 9, 0);
+            boxMa.Size = new Size(167, 48);
             boxMa.TabIndex = 2;
             // 
             // txtDetailMa
@@ -1402,11 +1402,11 @@ namespace DoAnLapTrinhTrucQuan
             txtDetailMa.Dock = DockStyle.Fill;
             txtDetailMa.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
             txtDetailMa.ForeColor = Color.FromArgb(44, 29, 22);
-            txtDetailMa.Location = new Point(15, 15);
-            txtDetailMa.Margin = new Padding(6);
+            txtDetailMa.Location = new Point(9, 9);
+            txtDetailMa.Margin = new Padding(4);
             txtDetailMa.Name = "txtDetailMa";
             txtDetailMa.ReadOnly = true;
-            txtDetailMa.Size = new Size(242, 40);
+            txtDetailMa.Size = new Size(149, 25);
             txtDetailMa.TabIndex = 0;
             // 
             // boxTen
@@ -1414,11 +1414,11 @@ namespace DoAnLapTrinhTrucQuan
             boxTen.BackColor = Color.FromArgb(250, 247, 245);
             boxTen.Controls.Add(txtDetailTen);
             boxTen.Dock = DockStyle.Fill;
-            boxTen.Location = new Point(294, 47);
-            boxTen.Margin = new Padding(11, 0, 0, 0);
+            boxTen.Location = new Point(181, 29);
+            boxTen.Margin = new Padding(7, 0, 0, 0);
             boxTen.Name = "boxTen";
-            boxTen.Padding = new Padding(15, 19, 15, 0);
-            boxTen.Size = new Size(453, 77);
+            boxTen.Padding = new Padding(9, 12, 9, 0);
+            boxTen.Size = new Size(279, 48);
             boxTen.TabIndex = 3;
             // 
             // txtDetailTen
@@ -1428,10 +1428,10 @@ namespace DoAnLapTrinhTrucQuan
             txtDetailTen.Dock = DockStyle.Fill;
             txtDetailTen.Font = new Font("Segoe UI", 9.5F);
             txtDetailTen.ForeColor = Color.FromArgb(44, 29, 22);
-            txtDetailTen.Location = new Point(15, 19);
-            txtDetailTen.Margin = new Padding(6);
+            txtDetailTen.Location = new Point(9, 12);
+            txtDetailTen.Margin = new Padding(4);
             txtDetailTen.Name = "txtDetailTen";
-            txtDetailTen.Size = new Size(423, 34);
+            txtDetailTen.Size = new Size(261, 22);
             txtDetailTen.TabIndex = 0;
             // 
             // pnlDetailHeader
@@ -1441,10 +1441,10 @@ namespace DoAnLapTrinhTrucQuan
             pnlDetailHeader.Controls.Add(lblDetailStatus);
             pnlDetailHeader.Dock = DockStyle.Top;
             pnlDetailHeader.Location = new Point(0, 0);
-            pnlDetailHeader.Margin = new Padding(6);
+            pnlDetailHeader.Margin = new Padding(4);
             pnlDetailHeader.Name = "pnlDetailHeader";
-            pnlDetailHeader.Padding = new Padding(26, 0, 26, 0);
-            pnlDetailHeader.Size = new Size(799, 94);
+            pnlDetailHeader.Padding = new Padding(16, 0, 16, 0);
+            pnlDetailHeader.Size = new Size(492, 59);
             pnlDetailHeader.TabIndex = 1;
             // 
             // lblDetailTitle
@@ -1452,10 +1452,10 @@ namespace DoAnLapTrinhTrucQuan
             lblDetailTitle.Dock = DockStyle.Fill;
             lblDetailTitle.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
             lblDetailTitle.ForeColor = Color.White;
-            lblDetailTitle.Location = new Point(26, 0);
-            lblDetailTitle.Margin = new Padding(6, 0, 6, 0);
+            lblDetailTitle.Location = new Point(16, 0);
+            lblDetailTitle.Margin = new Padding(4, 0, 4, 0);
             lblDetailTitle.Name = "lblDetailTitle";
-            lblDetailTitle.Size = new Size(481, 94);
+            lblDetailTitle.Size = new Size(288, 59);
             lblDetailTitle.TabIndex = 0;
             lblDetailTitle.Text = "☷  Thông tin bàn B03";
             lblDetailTitle.TextAlign = ContentAlignment.MiddleLeft;
@@ -1466,17 +1466,17 @@ namespace DoAnLapTrinhTrucQuan
             lblDetailStatus.Dock = DockStyle.Right;
             lblDetailStatus.Font = new Font("Segoe UI", 8F, FontStyle.Bold);
             lblDetailStatus.ForeColor = Color.FromArgb(134, 239, 172);
-            lblDetailStatus.Location = new Point(507, 0);
-            lblDetailStatus.Margin = new Padding(6, 0, 6, 0);
+            lblDetailStatus.Location = new Point(304, 0);
+            lblDetailStatus.Margin = new Padding(4, 0, 4, 0);
             lblDetailStatus.Name = "lblDetailStatus";
-            lblDetailStatus.Padding = new Padding(0, 30, 0, 0);
-            lblDetailStatus.Size = new Size(266, 60);
+            lblDetailStatus.Padding = new Padding(0, 19, 0, 0);
+            lblDetailStatus.Size = new Size(172, 38);
             lblDetailStatus.TabIndex = 1;
             lblDetailStatus.Text = "● Đồng bộ POS sẵn sàng";
             // 
-            // UcM07
+            // ucTable
             // 
-            AutoScaleDimensions = new SizeF(13F, 32F);
+            AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(252, 245, 241);
             Controls.Add(pnlMain);
@@ -1484,9 +1484,9 @@ namespace DoAnLapTrinhTrucQuan
             Controls.Add(pnlTitleRow);
             Controls.Add(pnlToolbar);
             Font = new Font("Segoe UI", 9F);
-            Margin = new Padding(6);
-            Name = "UcM07";
-            Size = new Size(2312, 1685);
+            Margin = new Padding(4);
+            Name = "ucTable";
+            Size = new Size(1423, 1053);
             pnlToolbar.ResumeLayout(false);
             pnlToolbar.PerformLayout();
             pnlTitleRow.ResumeLayout(false);

@@ -7,7 +7,7 @@ using System.Windows.Forms;
 
 namespace DoAnLapTrinhTrucQuan
 {
-    public partial class UcM07 : UserControl
+    public partial class ucTable : UserControl
     {
         // ─── Data model ──────────────────────────────────────────────────────
         private class TableInfo
@@ -51,7 +51,7 @@ namespace DoAnLapTrinhTrucQuan
         private static readonly Font FontPill = new("Segoe UI", 7.5f, FontStyle.Bold);
         private static readonly Font FontIcon = new("Segoe UI", 10f, FontStyle.Regular);
 
-        public UcM07()
+        public ucTable()
         {
             InitializeComponent();
             SeedData();

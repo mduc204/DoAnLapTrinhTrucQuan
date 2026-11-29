@@ -7,7 +7,7 @@ using System.Windows.Forms;
 
 namespace DoAnLapTrinhTrucQuan
 {
-    public partial class UcM08 : UserControl
+    public partial class ucStatisticReport : UserControl
     {
         private static readonly Color BrownDark = Color.FromArgb(74, 48, 32);
         private static readonly Color BrownPeak = Color.FromArgb(145, 95, 58);
@@ -47,7 +47,7 @@ namespace DoAnLapTrinhTrucQuan
 
         private readonly string[] hourLabels = { "07h", "08h", "09h", "10h", "11h", "12h", "13h", "14h", "15h", "16h", "17h", "18h", "19h", "20h", "21h" };
 
-        public UcM08()
+        public ucStatisticReport()
         {
             InitializeComponent();
             SetupKpiCard(pnlKpi1, lblKpi1Title, lblKpi1Val, lblKpi1Sub, lblKpi1Badge,

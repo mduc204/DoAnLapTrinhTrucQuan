@@ -9,6 +9,7 @@ using System.Windows.Forms;
 using DoAnLapTrinhTrucQuan.Data;
 using DoAnLapTrinhTrucQuan.Helpers;
 using DoAnLapTrinhTrucQuan.Models;
+using DoAnLapTrinhTrucQuan.Models.Inventory;
 
 namespace DoAnLapTrinhTrucQuan.Forms
 {
@@ -209,7 +210,7 @@ namespace DoAnLapTrinhTrucQuan.Forms
                 return;
             }
 
-            var ing = new NguyenLieu
+            var ing = new Ingredient
             {
                 MaNL = maNL,
                 TenNL = tenNL,
@@ -359,7 +360,7 @@ namespace DoAnLapTrinhTrucQuan.Forms
                 else
                 {
                     string maMoi = string.IsNullOrEmpty(item.IngredientId) ? SinhMaNguyenLieuTiepTheo() : item.IngredientId;
-                    var newNL = new NguyenLieu
+                    var newNL = new Ingredient
                     {
                         MaNL = maMoi,
                         TenNL = item.IngredientName,
