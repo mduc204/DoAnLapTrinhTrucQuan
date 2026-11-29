@@ -20,17 +20,6 @@ namespace DoAnLapTrinhTrucQuan
         {
             InitializeComponent();
 
-            currentUsername = username;
-            WindowState = FormWindowState.Maximized;
-
-            // Show username in topbar
-            lbTentopbar.Text = username;
-
-            // Layout helpers
-            flowLayoutPanel1.Dock = DockStyle.None;
-            flowLayoutPanel1.AutoScroll = true;
-            flowLayoutPanel1.Anchor = AnchorStyles.Top | AnchorStyles.Bottom |
-                                          AnchorStyles.Left | AnchorStyles.Right;
             currentUsername = string.IsNullOrWhiteSpace(username) ? "Quản lý ca" : username;
             WindowState = FormWindowState.Maximized;
 
@@ -52,9 +41,6 @@ namespace DoAnLapTrinhTrucQuan
             LayoutTopbar();
 
             // Sidebar navigation
-            btnThongtincanhan.Click += (_, _) => ShowProfile();
-            btnDangxuatsidebar.Click += (_, _) => ConfirmLogout();
-            btnQuanlynhanvien.Click += btnQuanlynhanvien_Click;
             KhoiTaoSuKien();
             KhoiTaoDongHo();
         }
@@ -65,8 +51,7 @@ namespace DoAnLapTrinhTrucQuan
             btnThongtincanhan.Click += (_, _) => ShowProfile();
             btnDangxuatsidebar.Click += (_, _) => ConfirmLogout();
 
-            // Module M05: Quản lý nhân viên
-            btnQuanlynhanvien.Click += btnQuanlynhanvien_Click;
+            // Module M05: Quản lý nhân viên (Click đã gắn trong Designer)
 
             // Module M01: Quản lý món
             btnQuanlymon.Click += (s, e) => LoadControl(new ucProduct(), btnQuanlymon);
@@ -84,6 +69,12 @@ namespace DoAnLapTrinhTrucQuan
             btnBanhang.Click += (s, e) => LoadControl(new UcS01(), btnBanhang);
             btnSodoban.Click += (s, e) => LoadControl(new UcS01(), btnSodoban);
 
+            // Module M08: Báo cáo thống kê
+            btnBaocao.Click += (_, _) => LoadControl(new UcM08(), btnBaocao);
+
+            // Module M07: Quản lý bàn & khu vực
+            btnQuanlyban.Click += (_, _) => LoadControl(new UcM07(), btnQuanlyban);
+
             // Mặc định khi mở phần mềm: Tải màn hình Quản lý kho (M02)
             LoadControl(new ucInventory(), btnNguyenlieukho);
         }
@@ -96,7 +87,6 @@ namespace DoAnLapTrinhTrucQuan
                 profileControl = new ucPersonalInfo();
                 profileControl.ProfileUpdated += (name, _) =>
                 {
-                    lbTentopbar.Text = name;
                     if (lbTentopbar != null) lbTentopbar.Text = name;
                     currentUsername = name;
                 };
@@ -219,7 +209,7 @@ namespace DoAnLapTrinhTrucQuan
 
         private void btnXepca_Click(object sender, EventArgs e)
         {
-            LoadControl(new ucShiftSchedule());
+            LoadControl(new ucShiftSchedule(), btnXepca);
         }
     }
 }
