@@ -344,6 +344,7 @@
             btnLichlam.TextAlign = ContentAlignment.MiddleLeft;
             btnLichlam.TextImageRelation = TextImageRelation.ImageBeforeText;
             btnLichlam.UseVisualStyleBackColor = true;
+            btnLichlam.Click += btnLichlam_Click;
             // 
             // btnQuanlyban
             // 

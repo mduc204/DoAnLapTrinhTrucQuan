@@ -29,7 +29,7 @@
         private void InitializeComponent()
         {
             label47 = new Label();
-            lbQuanlynhanvien = new Label();
+            lHeader = new Label();
             btnCongbo = new Button();
             btnXuatexcelnhanvien = new Button();
             btnSaochep = new Button();
@@ -254,16 +254,16 @@
             label47.Text = "   Đã công bố";
             label47.TextAlign = ContentAlignment.MiddleCenter;
             // 
-            // lbQuanlynhanvien
+            // lHeader
             // 
-            lbQuanlynhanvien.AutoSize = true;
-            lbQuanlynhanvien.Font = new Font("Segoe UI", 16F, FontStyle.Bold);
-            lbQuanlynhanvien.ForeColor = Color.FromArgb(39, 19, 16);
-            lbQuanlynhanvien.Location = new Point(18, 25);
-            lbQuanlynhanvien.Name = "lbQuanlynhanvien";
-            lbQuanlynhanvien.Size = new Size(245, 37);
-            lbQuanlynhanvien.TabIndex = 5;
-            lbQuanlynhanvien.Text = "Quản lý nhân viên";
+            lHeader.AutoSize = true;
+            lHeader.Font = new Font("Segoe UI", 16F, FontStyle.Bold);
+            lHeader.ForeColor = Color.FromArgb(39, 19, 16);
+            lHeader.Location = new Point(18, 25);
+            lHeader.Name = "lHeader";
+            lHeader.Size = new Size(267, 37);
+            lHeader.TabIndex = 5;
+            lHeader.Text = "Xếp lịch ca làm việc";
             // 
             // btnCongbo
             // 
@@ -2460,7 +2460,7 @@
             lbSangt2.TabIndex = 0;
             lbSangt2.Text = "Ca sáng";
             // 
-            // UcM06
+            // ucShiftSchedule
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
@@ -2469,10 +2469,10 @@
             Controls.Add(btnSaochep);
             Controls.Add(btnXuatexcelnhanvien);
             Controls.Add(btnCongbo);
-            Controls.Add(lbQuanlynhanvien);
+            Controls.Add(lHeader);
             Controls.Add(pnlHeader);
             Controls.Add(pnlToolbar);
-            Name = "UcM06";
+            Name = "ucShiftSchedule";
             Size = new Size(1662, 963);
             pnlHeader.ResumeLayout(false);
             flowLayoutPanel1.ResumeLayout(false);
@@ -2539,7 +2539,7 @@
 
         #endregion
 
-        private Label lbQuanlynhanvien;
+        private Label lHeader;
         private Button btnCongbo;
         private Button btnXuatexcelnhanvien;
         private Button btnSaochep;
