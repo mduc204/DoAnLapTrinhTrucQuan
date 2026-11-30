@@ -11,6 +11,9 @@ namespace DoAnLapTrinhTrucQuan
         {
             ApplicationConfiguration.Initialize();
 
+            // Mở Form chạy thử kết nối DB: bỏ comment dòng dưới nếu muốn test nhanh CSDL
+            // Application.Run(new Dialogs.FrmTestDatabase()); return;
+
             // Run login dialog; A01Login must set DialogResult = OK and
             // expose LoggedInUsername when login succeeds.
             var login = new dlgLogin();
