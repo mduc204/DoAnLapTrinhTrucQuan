@@ -1,4 +1,4 @@
-USE master;
+﻿USE master;
 GO
 
 -- Xóa database cũ nếu đã tồn tại để chạy lại không bị trùng dữ liệu

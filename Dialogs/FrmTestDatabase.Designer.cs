@@ -63,6 +63,7 @@ namespace DoAnLapTrinhTrucQuan.Dialogs
             lblTitle.ForeColor = Color.FromArgb(111, 78, 55);
             lblTitle.Location = new Point(16, 12);
             lblTitle.Text = "Kiểm tra kết nối & Dữ liệu MocCafeDB";
+            lblTitle.UseMnemonic = false;
 
             lblConn.AutoSize = true;
             lblConn.Location = new Point(16, 48);
