@@ -118,7 +118,7 @@ public partial class ucOrders : UserControl
     {
         if (Selected is not { Cancelled: false } record || dgvItems.CurrentRow?.Tag is not KitchenBatch batch || batch.Stage >= 3) return;
         var batches = _batches[record.Order.Code];
-        int index = batches.IndexOf(batch);
+        int index = dgvItems.CurrentRow.Index;
         batches[index] = batch with { Stage = batch.Stage + 1 };
         RenderOrders();
         if (Selected?.Order.Code == record.Order.Code) dgvItems.CurrentCell = dgvItems.Rows[index].Cells[0];

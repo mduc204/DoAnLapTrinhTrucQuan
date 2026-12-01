@@ -1,5 +1,4 @@
 using DoAnLapTrinhTrucQuan.Models;
-using System.Globalization;
 
 namespace DoAnLapTrinhTrucQuan.UserControls.Sales
 {
@@ -11,7 +10,6 @@ namespace DoAnLapTrinhTrucQuan.UserControls.Sales
         private static readonly Color Peach = Color.FromArgb(253, 229, 220);
         private static readonly Color Coffee = Color.FromArgb(44, 22, 15);
         private static readonly Color Orange = Color.FromArgb(255, 141, 39);
-        private static readonly CultureInfo CurrencyCulture = CultureInfo.GetCultureInfo("vi-VN");
 
         private readonly List<DiningTable> _tables = CreateDemoTables();
         private DiningTable? _selectedTable;
@@ -178,7 +176,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls.Sales
             AddSpanningControl(layout, CreateLabel(AreaName(table.Area), color: Muted), 1);
 
             string note = table.Order is { } order
-                ? $"Đơn:  #{order.Code}\nGiờ vào:  {order.OpenedAt}\nTạm tính:  {FormatMoney(order.Total)}"
+                ? $"Đơn:  #{order.Code}\nGiờ vào:  {order.OpenedAt}\nTạm tính:  {Invoice.Money(order.Total)}"
                 : table.Note;
             var lblDescription = CreateLabel(note, Cream, table.Order is null ? Muted : Ink);
             lblDescription.TextAlign = table.Order is null ? ContentAlignment.MiddleCenter : ContentAlignment.MiddleLeft;
@@ -288,13 +286,13 @@ namespace DoAnLapTrinhTrucQuan.UserControls.Sales
                 AddDetailControl(CreateLabel($"DANH SÁCH MÓN ({order.Lines.Sum(line => line.Quantity)} PHẦN)", bold: true), 32);
 
                 foreach (var line in order.Lines)
-                    AddDetailControl(CreateDetailRow($"{line.Quantity}x  {line.Name}", FormatMoney(line.Amount), Cream, true), 31);
+                    AddDetailControl(CreateDetailRow($"{line.Quantity}x  {line.Name}", Invoice.Money(line.Amount), Cream, true), 31);
 
-                AddDetailControl(CreateDetailRow("Tiền hàng", FormatMoney(order.Subtotal), Color.White), 28);
+                AddDetailControl(CreateDetailRow("Tiền hàng", Invoice.Money(order.Subtotal), Color.White), 28);
                 AddDetailControl(CreateDetailRow("Thuế & phí dịch vụ", "0 đ", Color.White), 24);
                 if (order.Discount > 0)
-                    AddDetailControl(CreateDetailRow(order.Voucher, "−" + FormatMoney(order.Discount), Cream), 24);
-                var totals = CreateDetailRow("Tổng thanh toán", FormatMoney(order.Total), Color.White, true);
+                    AddDetailControl(CreateDetailRow(order.Voucher, "−" + Invoice.Money(order.Discount), Cream), 24);
+                var totals = CreateDetailRow("Tổng thanh toán", Invoice.Money(order.Total), Color.White, true);
                 totals.GetControlFromPosition(1, 0)!.ForeColor = Color.FromArgb(146, 72, 0);
                 AddDetailControl(totals, 37);
                 var actions = CreateDetailRow("", "", Color.White);
@@ -302,7 +300,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls.Sales
                 actions.Controls.Add(CreateButton("btnMergeTables", "Đổi / Gộp bàn", () => ShowPendingScreen("Đổi / Gộp bàn"), Peach, Ink), 0, 0);
                 actions.Controls.Add(CreateButton("btnAddOrderItems", "Thêm món (POS)", () => SaleRequested?.Invoke(table, false), Peach, Ink), 1, 0);
                 AddDetailControl(actions, 32);
-                AddDetailControl(CreateButton("btnPayOrder", $"Thanh toán · {FormatMoney(order.Total)}", () => SaleRequested?.Invoke(table, true), Coffee, Color.White), 40);
+                AddDetailControl(CreateButton("btnPayOrder", $"Thanh toán · {Invoice.Money(order.Total)}", () => SaleRequested?.Invoke(table, true), Coffee, Color.White), 40);
             }
             else
             {
@@ -391,8 +389,6 @@ namespace DoAnLapTrinhTrucQuan.UserControls.Sales
         {
             MessageBox.Show(this, $"Màn hình {screen} chưa được tích hợp vào bản S01.", "Mộc Café", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
-
-        private static string FormatMoney(decimal amount) => amount.ToString("N0", CurrencyCulture) + " đ";
 
         private static string AreaName(Area area) => area switch
         {

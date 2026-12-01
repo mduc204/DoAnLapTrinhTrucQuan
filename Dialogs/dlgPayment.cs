@@ -37,15 +37,14 @@ public partial class dlgPayment : Form
         lblTable.Text = tableName;
         lblOrder.Text = $"{order.Code}    ·    Giờ vào {order.OpenedAt}";
         foreach (var line in order.Lines)
-            dgvBill.Rows.Add(line.Name, line.Quantity, Money(line.UnitPrice), Money(line.Amount));
-        lblDue.Text = $"Tiền hàng   {Money(order.Subtotal)}    ·    Giảm   {Money(order.Discount)}\nKhách phải trả     {Money(_due)}";
+            dgvBill.Rows.Add(line.Name, line.Quantity, Invoice.Money(line.UnitPrice), Invoice.Money(line.Amount));
+        lblDue.Text = $"Tiền hàng   {Invoice.Money(order.Subtotal)}    ·    Giảm   {Invoice.Money(order.Discount)}\nKhách phải trả     {Invoice.Money(_due)}";
         SelectMethod(btnCash);
     }
 
     internal bool PrintReceipt => chkPrintReceipt.Checked;
     internal string PaymentMethod => _method.Text;
     internal decimal Received => _method == btnCash ? ReadAmount() : _due;
-    private static string Money(decimal value) => value.ToString("N0", CultureInfo.GetCultureInfo("vi-VN")) + " đ";
     private void SetAmount(decimal amount) => txtTender.Text = amount.ToString("0", CultureInfo.InvariantCulture);
 
     private decimal ReadAmount() =>
@@ -80,9 +79,9 @@ public partial class dlgPayment : Form
         bool cash = _method == btnCash;
         btnConfirm.Enabled = _due > 0 && (cash ? received >= _due : chkReceived.Checked);
         lblChange.BackColor = btnConfirm.Enabled ? Color.Honeydew : Color.SeaShell;
-        lblChange.Text = !cash ? $"Thanh toán qua {_method.Text}: {Money(_due)}"
+        lblChange.Text = !cash ? $"Thanh toán qua {_method.Text}: {Invoice.Money(_due)}"
             : received < 0 ? "Nhập số tiền bằng chữ số."
-            : received < _due ? $"Còn thiếu     {Money(_due - received)}"
-            : $"Tiền thừa trả khách     {Money(received - _due)}";
+            : received < _due ? $"Còn thiếu     {Invoice.Money(_due - received)}"
+            : $"Tiền thừa trả khách     {Invoice.Money(received - _due)}";
     }
 }

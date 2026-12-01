@@ -1,6 +1,4 @@
-using System.Globalization;
-using System.IO.Compression;
-using System.Xml.Linq;
+using ClosedXML.Excel;
 using DoAnLapTrinhTrucQuan.Models;
 using DoAnLapTrinhTrucQuan.Dialogs;
 
@@ -89,33 +87,26 @@ public partial class ucInvoices : UserControl
 
     internal static void SaveWorkbook(string path, IEnumerable<Invoice> invoices)
     {
-        XNamespace sheet = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
-        XNamespace rel = "http://schemas.openxmlformats.org/package/2006/relationships";
-        XNamespace doc = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
-        XNamespace types = "http://schemas.openxmlformats.org/package/2006/content-types";
-        XElement TextCell(string value) => new(sheet + "c", new XAttribute("t", "inlineStr"), new XElement(sheet + "is", new XElement(sheet + "t", value)));
-        var rows = new XElement(sheet + "sheetData", new XElement(sheet + "row", Headers.Select(TextCell)));
+        using var workbook = new XLWorkbook();
+        var sheet = workbook.Worksheets.Add("Hóa đơn");
+        for (int column = 0; column < Headers.Length; column++)
+            sheet.Cell(1, column + 1).Value = Headers[column];
+
+        int row = 2;
         foreach (var invoice in invoices)
-            rows.Add(new XElement(sheet + "row", new[] { invoice.Code, invoice.Order.Code, invoice.PaidAt.ToString("dd/MM/yyyy HH:mm:ss"), invoice.Table, invoice.Cashier, invoice.Method }.Select(TextCell),
-                new XElement(sheet + "c", new XElement(sheet + "v", invoice.Order.Total.ToString(CultureInfo.InvariantCulture)))));
-        using var buffer = new MemoryStream();
-        using (var zip = new ZipArchive(buffer, ZipArchiveMode.Create, true))
         {
-            void Add(string name, XElement xml)
-            {
-                using var stream = zip.CreateEntry(name).Open();
-                xml.Save(stream);
-            }
-            XElement Relation(string type, string target) => new(rel + "Relationship", new XAttribute("Id", "rId1"), new XAttribute("Type", doc.NamespaceName + "/" + type), new XAttribute("Target", target));
-            Add("[Content_Types].xml", new XElement(types + "Types",
-                new XElement(types + "Default", new XAttribute("Extension", "rels"), new XAttribute("ContentType", "application/vnd.openxmlformats-package.relationships+xml")),
-                new XElement(types + "Override", new XAttribute("PartName", "/xl/workbook.xml"), new XAttribute("ContentType", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml")),
-                new XElement(types + "Override", new XAttribute("PartName", "/xl/worksheets/sheet1.xml"), new XAttribute("ContentType", "application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"))));
-            Add("_rels/.rels", new XElement(rel + "Relationships", Relation("officeDocument", "xl/workbook.xml")));
-            Add("xl/workbook.xml", new XElement(sheet + "workbook", new XElement(sheet + "sheets", new XElement(sheet + "sheet", new XAttribute("name", "Hóa đơn"), new XAttribute("sheetId", 1), new XAttribute(doc + "id", "rId1")))));
-            Add("xl/_rels/workbook.xml.rels", new XElement(rel + "Relationships", Relation("worksheet", "worksheets/sheet1.xml")));
-            Add("xl/worksheets/sheet1.xml", new XElement(sheet + "worksheet", new XElement(sheet + "cols", new XElement(sheet + "col", new XAttribute("min", 1), new XAttribute("max", 7), new XAttribute("width", 23), new XAttribute("customWidth", 1))), rows));
+            sheet.Cell(row, 1).Value = invoice.Code;
+            sheet.Cell(row, 2).Value = invoice.Order.Code;
+            sheet.Cell(row, 3).Value = invoice.PaidAt.ToString("dd/MM/yyyy HH:mm:ss");
+            sheet.Cell(row, 4).Value = invoice.Table;
+            sheet.Cell(row, 5).Value = invoice.Cashier;
+            sheet.Cell(row, 6).Value = invoice.Method;
+            sheet.Cell(row, 7).Value = invoice.Order.Total;
+            row++;
         }
+        sheet.Columns(1, Headers.Length).Width = 23;
+        using var buffer = new MemoryStream();
+        workbook.SaveAs(buffer);
         File.WriteAllBytes(path, buffer.ToArray());
     }
 }

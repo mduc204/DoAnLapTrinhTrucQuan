@@ -1,4 +1,3 @@
-using System.Globalization;
 using DoAnLapTrinhTrucQuan.Dialogs;
 using DoAnLapTrinhTrucQuan.Models;
 
@@ -101,7 +100,6 @@ public partial class ucPos : UserControl
     }
 
     private string TableName(DiningTable table) => table == _takeaway ? "Mang về" : $"Tại quán · Bàn {table.Id}";
-    private static string Money(decimal value) => value.ToString("N0", CultureInfo.GetCultureInfo("vi-VN")) + " đ";
 
     internal void OpenSale(IReadOnlyList<DiningTable> tables, DiningTable? requested)
     {
@@ -147,7 +145,7 @@ public partial class ucPos : UserControl
             if (!(product.Name + " " + product.Code).Contains(query, StringComparison.CurrentCultureIgnoreCase)) continue;
 
             var card = new Panel { Name = "pnlProduct_" + product.Code, Size = new Size(142, 143), BackColor = Color.White, Padding = new Padding(5) };
-            var add = new Button { Name = "btnAddProduct_" + product.Code, Tag = product, Text = $"{Money(product.Price)}     ＋", FlatStyle = FlatStyle.Flat,
+            var add = new Button { Name = "btnAddProduct_" + product.Code, Tag = product, Text = $"{Invoice.Money(product.Price)}     ＋", FlatStyle = FlatStyle.Flat,
                 BackColor = Color.SeaShell, Dock = DockStyle.Bottom, Height = 29, Enabled = product.Available };
             add.FlatAppearance.BorderSize = 0;
             var title = new Label { Text = product.Name, Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft };
@@ -219,12 +217,12 @@ public partial class ucPos : UserControl
         {
             int sent = SentQuantity(line);
             string state = sent == 0 ? "Mới thêm" : sent == line.Quantity ? "Đã gửi bếp" : $"{sent} đã gửi · {line.Quantity - sent} mới";
-            dgvCart.Rows.Add(line.Name + "\n" + state, line.Quantity, Money(line.Amount));
+            dgvCart.Rows.Add(line.Name + "\n" + state, line.Quantity, Invoice.Money(line.Amount));
         }
         if (dgvCart.Rows.Count > 0)
             dgvCart.CurrentCell = dgvCart.Rows[Math.Min(selection, dgvCart.Rows.Count - 1)].Cells[0];
         txtVoucher.Text = order.Voucher;
-        lblTotal.Text = $"Tạm tính {Money(order.Subtotal)}   ·   Giảm {Money(order.Discount)}\nTổng thanh toán    {Money(order.Total)}";
+        lblTotal.Text = $"Tạm tính {Invoice.Money(order.Subtotal)}   ·   Giảm {Invoice.Money(order.Discount)}\nTổng thanh toán    {Invoice.Money(order.Total)}";
         btnPrintEstimate.Enabled = btnSaveOrder.Enabled = btnPayOrder.Enabled = order.Lines.Length > 0;
     }
 
