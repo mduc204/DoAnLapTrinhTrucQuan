@@ -2,6 +2,8 @@ using System;
 using System.Drawing;
 using System.Windows.Forms;
 using DoAnLapTrinhTrucQuan.UserControls;
+using DoAnLapTrinhTrucQuan.UserControls.Sales;
+using DoAnLapTrinhTrucQuan.Models;
 
 namespace DoAnLapTrinhTrucQuan
 {
@@ -45,12 +47,29 @@ namespace DoAnLapTrinhTrucQuan
             KhoiTaoDongHo();
         }
 
-        private void ShowSales()
+        private readonly ucTableMap tableMap = new();
+        private readonly ucPos pos = new();
+        private readonly ucOrders orders = new();
+        private readonly ucInvoices invoices = new();
+
+        private void ShowTables()
         {
-            using var sales = new Forms.FrmMain();
-            sales.ShowDialog(this);
+            tableMap.RefreshOrders();
+            LoadControl(tableMap, btnSodoban);
         }
 
+        private void OpenSale(DiningTable? table, bool pay)
+        {
+            pos.OpenSale(tableMap.Tables, table);
+            LoadControl(pos, btnBanhang);
+            if (pay) pos.PayOrder();
+        }
+
+        private void ShowOrders()
+        {
+            orders.LoadOrders(pos.GetOrders(tableMap.Tables));
+            LoadControl(orders, btnDonhang);
+        }
         private void KhoiTaoSuKien()
         {
             // Hồ sơ cá nhân & Đăng xuất
@@ -72,8 +91,26 @@ namespace DoAnLapTrinhTrucQuan
             btnNguyenlieukho.Click += (s, e) => LoadControl(new ucInventory(), btnNguyenlieukho);
 
             // Module Bán hàng & Sơ đồ bàn (UcS01 của thành viên cùng nhóm)
-            btnBanhang.Click += (s, e) => ShowSales();
-            btnSodoban.Click += (s, e) => ShowSales();
+            components ??= new System.ComponentModel.Container();
+            foreach (var screen in new UserControl[] { tableMap, pos, orders, invoices })
+                components.Add(screen);
+
+            tableMap.SaleRequested += OpenSale;
+            pos.ReturnRequested += ShowTables;
+            orders.SaleRequested += table => OpenSale(table, false);
+            orders.CancelRequested += record =>
+            {
+                pos.CancelOrder(record);
+                ShowOrders();
+            };
+            btnSodoban.Click += (_, _) => ShowTables();
+            btnBanhang.Click += (_, _) => OpenSale(null, false);
+            btnDonhang.Click += (_, _) => ShowOrders();
+            btnHoadon.Click += (_, _) =>
+            {
+                invoices.LoadInvoices(pos.Invoices);
+                LoadControl(invoices, btnHoadon);
+            };
 
             // Module M08: Báo cáo thống kê
             btnBaocao.Click += (_, _) => LoadControl(new ucStatisticReport(), btnBaocao);
