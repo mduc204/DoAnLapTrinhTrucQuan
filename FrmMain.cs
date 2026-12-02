@@ -4,6 +4,7 @@ using System.Windows.Forms;
 using DoAnLapTrinhTrucQuan.UserControls;
 using DoAnLapTrinhTrucQuan.UserControls.Sales;
 using DoAnLapTrinhTrucQuan.Models;
+using DoAnLapTrinhTrucQuan.UserControls.Staff;
 
 namespace DoAnLapTrinhTrucQuan
 {
@@ -253,6 +254,11 @@ namespace DoAnLapTrinhTrucQuan
         private void btnXepca_Click(object sender, EventArgs e)
         {
             LoadControl(new ucShiftSchedule(), btnXepca);
+        }
+
+        private void btnLichlam_Click(object sender, EventArgs e)
+        {
+            LoadControl(new ucMySchedule(), btnLichlam);
         }
     }
 }
