@@ -398,7 +398,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls
             dgvNguyenLieu.ReadOnly = true;
             dgvNguyenLieu.RowHeadersVisible = false;
             dgvNguyenLieu.RowHeadersWidth = 51;
-            dgvNguyenLieu.RowTemplate.Height = 46;
+            dgvNguyenLieu.RowTemplate.Height = 60;
             dgvNguyenLieu.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             dgvNguyenLieu.Size = new Size(750, 359);
             dgvNguyenLieu.TabIndex = 0;

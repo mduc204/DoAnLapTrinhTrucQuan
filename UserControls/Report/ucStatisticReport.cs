@@ -4,6 +4,7 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Linq;
 using System.Windows.Forms;
+using DoAnLapTrinhTrucQuan.Helpers;
 
 namespace DoAnLapTrinhTrucQuan
 {
@@ -50,6 +51,9 @@ namespace DoAnLapTrinhTrucQuan
         public ucStatisticReport()
         {
             InitializeComponent();
+            UIHelper.StyleDataGridView(dgvTop5);
+            dgvTop5.ColumnHeadersHeight = 30;
+            dgvTop5.RowTemplate.Height = 34;
             SetupKpiCard(pnlKpi1, lblKpi1Title, lblKpi1Val, lblKpi1Sub, lblKpi1Badge,
                 "Doanh thu thuần", BrownDark, Color.FromArgb(232, 244, 234), Color.FromArgb(46, 125, 50));
             SetupKpiCard(pnlKpi2, lblKpi2Title, lblKpi2Val, lblKpi2Sub, lblKpi2Badge,

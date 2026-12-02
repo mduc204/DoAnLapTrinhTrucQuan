@@ -48,7 +48,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls
 
             // Tùy chỉnh chi tiết DataGridView Nguyên liệu
             dgvNguyenLieu.ColumnHeadersHeight = 44;
-            dgvNguyenLieu.RowTemplate.Height = 48;
+            dgvNguyenLieu.RowTemplate.Height = 60;
             dgvNguyenLieu.ColumnHeadersDefaultCellStyle.SelectionBackColor = UIHelper.HeaderBg;
             dgvNguyenLieu.ColumnHeadersDefaultCellStyle.SelectionForeColor = UIHelper.TextMain;
 
@@ -557,15 +557,6 @@ namespace DoAnLapTrinhTrucQuan.UserControls
             using (var pen = new Pen(Color.FromArgb(242, 236, 230), 1f))
             {
                 e.Graphics.DrawLine(pen, e.CellBounds.Left, e.CellBounds.Bottom - 1, e.CellBounds.Right, e.CellBounds.Bottom - 1);
-            }
-
-            // Vạch cam bên trái cho dòng đang được chọn (chuẩn thiết kế Mộc Café)
-            if (isSelected && e.ColumnIndex == 0)
-            {
-                using (var barBrush = new SolidBrush(UIHelper.AccentOrange))
-                {
-                    e.Graphics.FillRectangle(barBrush, e.CellBounds.Left, e.CellBounds.Top, 4, e.CellBounds.Height);
-                }
             }
 
             string colName = dgvNguyenLieu.Columns[e.ColumnIndex].Name;

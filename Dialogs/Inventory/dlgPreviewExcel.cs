@@ -24,6 +24,7 @@ namespace DoAnLapTrinhTrucQuan.Forms
         private void SetupGrid(List<Ingredient> ingredients)
         {
             UIHelper.StyleDataGridView(dgvPreview);
+            dgvPreview.CellPainting += DgvPreview_CellPainting;
 
             dgvPreview.Columns.Clear();
             dgvPreview.Columns.Add("colMa", "MÃ NL");
@@ -70,6 +71,32 @@ namespace DoAnLapTrinhTrucQuan.Forms
                     ing.StockStatus
                 );
             }
+        }
+
+        private void DgvPreview_CellPainting(object? sender, DataGridViewCellPaintingEventArgs e)
+        {
+            if (e.RowIndex < 0 || e.ColumnIndex < 0 || dgvPreview.Columns[e.ColumnIndex].Name != "colTrangThai")
+                return;
+
+            string status = e.FormattedValue?.ToString() ?? string.Empty;
+            Color background = status switch
+            {
+                "An toàn" => UIHelper.BadgeGreenBg,
+                "Sắp hết" => UIHelper.BadgeOrangeBg,
+                "Hết hàng" => UIHelper.BadgeRedBg,
+                _ => UIHelper.BadgeGrayBg
+            };
+            Color foreground = status switch
+            {
+                "An toàn" => UIHelper.BadgeGreenText,
+                "Sắp hết" => UIHelper.BadgeOrangeText,
+                "Hết hàng" => UIHelper.BadgeRedText,
+                _ => UIHelper.BadgeGrayText
+            };
+
+            e.PaintBackground(e.CellBounds, true);
+            UIHelper.DrawStatusBadge(e.Graphics, e.CellBounds, status, background, foreground, foreground);
+            e.Handled = true;
         }
     }
 }

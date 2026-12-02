@@ -20,12 +20,18 @@ namespace DoAnLapTrinhTrucQuan.UserControls
         private List<Voucher> _displayedVouchers = new List<Voucher>();
         private Voucher? _selectedVoucher = null;
 
-        private string _currentTabKey = "TatCa"; // "TatCa", "DangHieuLuc", "SapToi", "HetHan"
+        private string _currentTabKey = "TatCa";
+        private bool _updatingStatusFilter;
         private bool _isCreatingNew = false;
 
         public ucVoucher()
         {
             InitializeComponent();
+            pnlTopArea.BringToFront();
+            pnlTopActions.BringToFront();
+            UIHelper.StyleDataGridView(dgvVoucher);
+            dgvVoucher.RowTemplate.Height = 64;
+            dgvVoucher.Columns["colTrangThai"].HeaderCell.Style.Alignment = DataGridViewContentAlignment.MiddleCenter;
             _voucherBLL = new VoucherBLL();
 
             InitializeEvents();
@@ -35,13 +41,20 @@ namespace DoAnLapTrinhTrucQuan.UserControls
         #region 1. Khởi tạo sự kiện giao diện
         private void InitializeEvents()
         {
-            btnTabAll.Click += (s, e) => SelectFilterTab("TatCa", btnTabAll);
-            btnTabActive.Click += (s, e) => SelectFilterTab("DangHieuLuc", btnTabActive);
-            btnTabUpcoming.Click += (s, e) => SelectFilterTab("SapToi", btnTabUpcoming);
-            btnTabExpired.Click += (s, e) => SelectFilterTab("HetHan", btnTabExpired);
-
             txtSearch.TextChanged += (s, e) => ApplyFilter();
-            cboFilterScope.SelectedIndexChanged += (s, e) => ApplyFilter();
+            cboFilterStatus.SelectedIndexChanged += (s, e) =>
+            {
+                if (_updatingStatusFilter || cboFilterStatus.SelectedIndex < 0) return;
+
+                _currentTabKey = cboFilterStatus.SelectedIndex switch
+                {
+                    1 => "DangHieuLuc",
+                    2 => "SapToi",
+                    3 => "HetHan",
+                    _ => "TatCa"
+                };
+                ApplyFilter();
+            };
 
             dgvVoucher.SelectionChanged += DgvVoucher_SelectionChanged;
             dgvVoucher.CellPainting += DgvVoucher_CellPainting;
@@ -73,25 +86,6 @@ namespace DoAnLapTrinhTrucQuan.UserControls
             UpdateStats();
         }
 
-        private void SelectFilterTab(string tabKey, Button activeBtn)
-        {
-            _currentTabKey = tabKey;
-
-            Button[] tabs = { btnTabAll, btnTabActive, btnTabUpcoming, btnTabExpired };
-            foreach (var b in tabs)
-            {
-                b.BackColor = Color.White;
-                b.ForeColor = Color.FromArgb(93, 74, 61);
-                b.Font = new Font("Segoe UI", 9F, FontStyle.Regular);
-            }
-
-            activeBtn.BackColor = Color.FromArgb(44, 30, 20);
-            activeBtn.ForeColor = Color.White;
-            activeBtn.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-
-            ApplyFilter();
-        }
-
         private void ApplyFilter(string? preserveVoucherCode = null)
         {
             if (string.IsNullOrEmpty(preserveVoucherCode) && _selectedVoucher != null && !_isCreatingNew)
@@ -100,7 +94,6 @@ namespace DoAnLapTrinhTrucQuan.UserControls
             }
 
             string keyword = (txtSearch.Text ?? "").Trim().ToLower();
-            int scopeIdx = cboFilterScope.SelectedIndex;
 
             _displayedVouchers = _voucherBLL.LoadVouchers().Where(v =>
             {
@@ -113,11 +106,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls
                 else if (_currentTabKey == "SapToi") matchTab = v.Status == "Sắp diễn ra";
                 else if (_currentTabKey == "HetHan") matchTab = v.Status == "Hết hạn" || v.Status == "Hết lượt" || v.Status == "Tạm dừng";
 
-                bool matchScope = true;
-                if (scopeIdx == 1) matchScope = v.Scope == "Tại quán" || v.Scope == "Tất cả";
-                else if (scopeIdx == 2) matchScope = v.Scope == "Mang về" || v.Scope == "Tất cả";
-
-                return matchKeyword && matchTab && matchScope;
+                return matchKeyword && matchTab;
             }).ToList();
 
             RenderVoucherGrid(preserveVoucherCode);
@@ -176,10 +165,23 @@ namespace DoAnLapTrinhTrucQuan.UserControls
 
             lblQuickStats.Text = $"{total} voucher • {active} đang hiệu lực • {upcoming} sắp diễn ra • {expired} hết hạn / tạm dừng   |   Đã giảm tháng này: 4.820.000 đ - 215 hóa đơn";
 
-            btnTabAll.Text = $"Tất cả ({total})";
-            btnTabActive.Text = $"Đang hiệu lực ({active})";
-            btnTabUpcoming.Text = $"Sắp tới ({upcoming})";
-            btnTabExpired.Text = $"Hết hạn ({expired})";
+            _updatingStatusFilter = true;
+            cboFilterStatus.Items.Clear();
+            cboFilterStatus.Items.AddRange(new object[]
+            {
+                $"Tất cả ({total})",
+                $"Đang hiệu lực ({active})",
+                $"Sắp tới ({upcoming})",
+                $"Hết hạn ({expired})"
+            });
+            cboFilterStatus.SelectedIndex = _currentTabKey switch
+            {
+                "DangHieuLuc" => 1,
+                "SapToi" => 2,
+                "HetHan" => 3,
+                _ => 0
+            };
+            _updatingStatusFilter = false;
         }
         #endregion
 
@@ -299,14 +301,6 @@ namespace DoAnLapTrinhTrucQuan.UserControls
                 g.DrawLine(linePen, cellBounds.Left, cellBounds.Bottom - 1, cellBounds.Right, cellBounds.Bottom - 1);
             }
 
-            if (isSelected && e.ColumnIndex == 0)
-            {
-                using (SolidBrush orangeBrush = new SolidBrush(UIHelper.AccentOrange))
-                {
-                    g.FillRectangle(orangeBrush, cellBounds.Left, cellBounds.Top, 4, cellBounds.Height);
-                }
-            }
-
             if (dgvVoucher.Rows[e.RowIndex].Tag is not Voucher v) return;
 
             string colName = dgvVoucher.Columns[e.ColumnIndex].Name;
@@ -347,8 +341,8 @@ namespace DoAnLapTrinhTrucQuan.UserControls
 
             if (colName == "colTenChuongTrinh")
             {
-                Rectangle titleRect = new Rectangle(cellBounds.Left + 8, cellBounds.Top + 6, cellBounds.Width - 16, 20);
-                Rectangle subRect = new Rectangle(cellBounds.Left + 8, cellBounds.Top + 26, cellBounds.Width - 16, 16);
+                Rectangle titleRect = new Rectangle(cellBounds.Left + 8, cellBounds.Top + 5, cellBounds.Width - 16, 22);
+                Rectangle subRect = new Rectangle(cellBounds.Left + 8, cellBounds.Top + 29, cellBounds.Width - 16, 22);
 
                 TextRenderer.DrawText(g, v.ProgramName, UIHelper.FontBold, titleRect, UIHelper.TextMain,
                     TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);

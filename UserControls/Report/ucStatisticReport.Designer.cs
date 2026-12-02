@@ -1,3 +1,5 @@
+using DoAnLapTrinhTrucQuan.Helpers;
+
 namespace DoAnLapTrinhTrucQuan
 {
     partial class ucStatisticReport
@@ -18,9 +20,9 @@ namespace DoAnLapTrinhTrucQuan
             pnlContainer = new Panel();
             pnlHeader = new Panel();
             lblTitle = new Label();
-            btnXuatExcel = new Button();
-            btnXuatPdf = new Button();
-            btnInBaoCao = new Button();
+            btnXuatExcel = new RoundedButton();
+            btnXuatPdf = new RoundedButton();
+            btnInBaoCao = new RoundedButton();
             pnlFilterCard = new Panel();
             pnlTimeTabs = new Panel();
             pnlFilterControls = new Panel();
@@ -29,7 +31,7 @@ namespace DoAnLapTrinhTrucQuan
             cboCa = new ComboBox();
             lblThuNganLabel = new Label();
             cboThuNgan = new ComboBox();
-            btnApDung = new Button();
+            btnApDung = new RoundedButton();
             pnlKpiRow = new Panel();
             pnlKpi1 = new Panel();
             pnlKpi2 = new Panel();
@@ -62,7 +64,7 @@ namespace DoAnLapTrinhTrucQuan
             lblCashierAvatar = new Label();
             lblCashierName = new Label();
             lblCashierRole = new Label();
-            btnXacNhanKetCa = new Button();
+            btnXacNhanKetCa = new RoundedButton();
             lblKpi1Title = new Label();
             lblKpi1Val = new Label();
             lblKpi1Sub = new Label();
@@ -167,27 +169,75 @@ namespace DoAnLapTrinhTrucQuan
             // 
             // btnXuatExcel
             // 
+            btnXuatExcel.BackColor = Color.Transparent;
+            btnXuatExcel.BorderColor = Color.FromArgb(208, 197, 184);
+            btnXuatExcel.BorderRadius = 8;
+            btnXuatExcel.BorderWidth = 1;
+            btnXuatExcel.Cursor = Cursors.Hand;
+            btnXuatExcel.CustomIcon = null;
+            btnXuatExcel.DownBackColor = Color.FromArgb(239, 229, 219);
+            btnXuatExcel.FlatAppearance.BorderSize = 0;
+            btnXuatExcel.FlatStyle = FlatStyle.Flat;
+            btnXuatExcel.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnXuatExcel.ForeColor = Color.FromArgb(44, 30, 20);
+            btnXuatExcel.HoverBackColor = Color.FromArgb(247, 239, 231);
+            btnXuatExcel.IsOutlined = true;
             btnXuatExcel.Location = new Point(0, 0);
             btnXuatExcel.Margin = new Padding(6, 6, 6, 6);
             btnXuatExcel.Name = "btnXuatExcel";
+            btnXuatExcel.NormalBackColor = Color.White;
             btnXuatExcel.Size = new Size(208, 64);
             btnXuatExcel.TabIndex = 1;
+            btnXuatExcel.Text = "⭳ Xuất Excel";
+            btnXuatExcel.UseVisualStyleBackColor = true;
             // 
             // btnXuatPdf
             // 
+            btnXuatPdf.BackColor = Color.Transparent;
+            btnXuatPdf.BorderColor = Color.FromArgb(208, 197, 184);
+            btnXuatPdf.BorderRadius = 8;
+            btnXuatPdf.BorderWidth = 1;
+            btnXuatPdf.Cursor = Cursors.Hand;
+            btnXuatPdf.CustomIcon = null;
+            btnXuatPdf.DownBackColor = Color.FromArgb(239, 229, 219);
+            btnXuatPdf.FlatAppearance.BorderSize = 0;
+            btnXuatPdf.FlatStyle = FlatStyle.Flat;
+            btnXuatPdf.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnXuatPdf.ForeColor = Color.FromArgb(44, 30, 20);
+            btnXuatPdf.HoverBackColor = Color.FromArgb(247, 239, 231);
+            btnXuatPdf.IsOutlined = true;
             btnXuatPdf.Location = new Point(0, 0);
             btnXuatPdf.Margin = new Padding(6, 6, 6, 6);
             btnXuatPdf.Name = "btnXuatPdf";
+            btnXuatPdf.NormalBackColor = Color.White;
             btnXuatPdf.Size = new Size(193, 64);
             btnXuatPdf.TabIndex = 2;
+            btnXuatPdf.Text = "▧ Xuất PDF";
+            btnXuatPdf.UseVisualStyleBackColor = true;
             // 
             // btnInBaoCao
             // 
+            btnInBaoCao.BackColor = Color.Transparent;
+            btnInBaoCao.BorderColor = Color.FromArgb(208, 197, 184);
+            btnInBaoCao.BorderRadius = 8;
+            btnInBaoCao.BorderWidth = 1;
+            btnInBaoCao.Cursor = Cursors.Hand;
+            btnInBaoCao.CustomIcon = null;
+            btnInBaoCao.DownBackColor = Color.FromArgb(239, 229, 219);
+            btnInBaoCao.FlatAppearance.BorderSize = 0;
+            btnInBaoCao.FlatStyle = FlatStyle.Flat;
+            btnInBaoCao.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnInBaoCao.ForeColor = Color.FromArgb(44, 30, 20);
+            btnInBaoCao.HoverBackColor = Color.FromArgb(247, 239, 231);
+            btnInBaoCao.IsOutlined = true;
             btnInBaoCao.Location = new Point(0, 0);
             btnInBaoCao.Margin = new Padding(6, 6, 6, 6);
             btnInBaoCao.Name = "btnInBaoCao";
+            btnInBaoCao.NormalBackColor = Color.White;
             btnInBaoCao.Size = new Size(249, 68);
             btnInBaoCao.TabIndex = 3;
+            btnInBaoCao.Text = "▣ In báo cáo";
+            btnInBaoCao.UseVisualStyleBackColor = true;
             // 
             // pnlFilterCard
             // 
@@ -285,11 +335,27 @@ namespace DoAnLapTrinhTrucQuan
             // 
             // btnApDung
             // 
+            btnApDung.BackColor = Color.Transparent;
+            btnApDung.BorderColor = Color.Transparent;
+            btnApDung.BorderRadius = 8;
+            btnApDung.BorderWidth = 0;
+            btnApDung.Cursor = Cursors.Hand;
+            btnApDung.CustomIcon = null;
+            btnApDung.DownBackColor = Color.FromArgb(74, 50, 34);
+            btnApDung.FlatAppearance.BorderSize = 0;
+            btnApDung.FlatStyle = FlatStyle.Flat;
+            btnApDung.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnApDung.ForeColor = Color.White;
+            btnApDung.HoverBackColor = Color.FromArgb(91, 63, 43);
+            btnApDung.IsOutlined = false;
             btnApDung.Location = new Point(1894, 2);
             btnApDung.Margin = new Padding(6, 6, 6, 6);
             btnApDung.Name = "btnApDung";
+            btnApDung.NormalBackColor = Color.FromArgb(111, 78, 55);
             btnApDung.Size = new Size(195, 60);
             btnApDung.TabIndex = 5;
+            btnApDung.Text = "Áp dụng";
+            btnApDung.UseVisualStyleBackColor = true;
             // 
             // pnlKpiRow
             // 
@@ -671,12 +737,27 @@ namespace DoAnLapTrinhTrucQuan
             // 
             // btnXacNhanKetCa
             // 
+            btnXacNhanKetCa.BackColor = Color.Transparent;
+            btnXacNhanKetCa.BorderColor = Color.Transparent;
+            btnXacNhanKetCa.BorderRadius = 8;
+            btnXacNhanKetCa.BorderWidth = 0;
+            btnXacNhanKetCa.Cursor = Cursors.Hand;
+            btnXacNhanKetCa.CustomIcon = null;
+            btnXacNhanKetCa.DownBackColor = Color.FromArgb(74, 50, 34);
+            btnXacNhanKetCa.FlatAppearance.BorderSize = 0;
+            btnXacNhanKetCa.FlatStyle = FlatStyle.Flat;
             btnXacNhanKetCa.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+            btnXacNhanKetCa.ForeColor = Color.White;
+            btnXacNhanKetCa.HoverBackColor = Color.FromArgb(91, 63, 43);
+            btnXacNhanKetCa.IsOutlined = false;
             btnXacNhanKetCa.Location = new Point(0, 0);
             btnXacNhanKetCa.Margin = new Padding(6, 6, 6, 6);
             btnXacNhanKetCa.Name = "btnXacNhanKetCa";
+            btnXacNhanKetCa.NormalBackColor = Color.FromArgb(111, 78, 55);
             btnXacNhanKetCa.Size = new Size(230, 64);
             btnXacNhanKetCa.TabIndex = 3;
+            btnXacNhanKetCa.Text = "✓ Xác nhận bàn giao";
+            btnXacNhanKetCa.UseVisualStyleBackColor = true;
             // 
             // lblKpi1Title
             // 
@@ -1091,9 +1172,9 @@ namespace DoAnLapTrinhTrucQuan
         private Panel pnlContainer = null!;
         private Panel pnlHeader = null!;
         private Label lblTitle = null!;
-        private Button btnXuatExcel = null!;
-        private Button btnXuatPdf = null!;
-        private Button btnInBaoCao = null!;
+        private RoundedButton btnXuatExcel = null!;
+        private RoundedButton btnXuatPdf = null!;
+        private RoundedButton btnInBaoCao = null!;
 
         private Panel pnlFilterCard = null!;
         private Panel pnlTimeTabs = null!;
@@ -1103,7 +1184,7 @@ namespace DoAnLapTrinhTrucQuan
         private ComboBox cboCa = null!;
         private Label lblThuNganLabel = null!;
         private ComboBox cboThuNgan = null!;
-        private Button btnApDung = null!;
+        private RoundedButton btnApDung = null!;
 
         private Panel pnlKpiRow = null!;
         private Panel pnlKpi1 = null!, pnlKpi2 = null!, pnlKpi3 = null!, pnlKpi4 = null!, pnlKpi5 = null!;
@@ -1145,7 +1226,7 @@ namespace DoAnLapTrinhTrucQuan
         private Label lblCashDiffVal = null!;
         private Panel pnlCashFooter = null!;
         private Label lblCashierAvatar = null!, lblCashierName = null!, lblCashierRole = null!;
-        private Button btnXacNhanKetCa = null!;
+        private RoundedButton btnXacNhanKetCa = null!;
         private DataGridViewTextBoxColumn dataGridViewTextBoxColumn1;
         private DataGridViewTextBoxColumn dataGridViewTextBoxColumn2;
         private DataGridViewTextBoxColumn dataGridViewTextBoxColumn3;

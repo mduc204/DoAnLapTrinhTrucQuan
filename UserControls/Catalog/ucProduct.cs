@@ -366,14 +366,6 @@ namespace DoAnLapTrinhTrucQuan.UserControls
                 g.DrawLine(linePen, cellBounds.Left, cellBounds.Bottom - 1, cellBounds.Right, cellBounds.Bottom - 1);
             }
 
-            if (isSelected && e.ColumnIndex == 0)
-            {
-                using (SolidBrush orangeBrush = new SolidBrush(UIHelper.AccentOrange))
-                {
-                    g.FillRectangle(orangeBrush, cellBounds.Left, cellBounds.Top, 4, cellBounds.Height);
-                }
-            }
-
             if (dgvProduct.Columns[e.ColumnIndex].Name == "colTenMon")
             {
                 if (dgvProduct.Rows[e.RowIndex].Tag is Product product)
@@ -408,7 +400,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls
                 Rectangle badgeRect = new Rectangle(cellBounds.Left + (cellBounds.Width - 100) / 2, cellBounds.Top + (cellBounds.Height - 24) / 2, 100, 24);
 
                 Color bColor = isDangBan ? UIHelper.BadgeGreenBg : UIHelper.BadgeRedBg;
-                Color tColor = isDangBan ? UIHelper.BadgeGreenText : ColorTranslator.FromHtml("#C0392B");
+                Color tColor = isDangBan ? UIHelper.BadgeGreenText : UIHelper.BadgeRedText;
 
                 using (GraphicsPath path = UIHelper.GetCapsulePath(badgeRect))
                 using (SolidBrush bgB = new SolidBrush(bColor))

@@ -69,17 +69,15 @@ namespace DoAnLapTrinhTrucQuan
             colThaoTac = new DataGridViewTextBoxColumn();
             pnlPager = new Panel();
             lblPager = new Label();
-            flpPager = new FlowLayoutPanel();
-            btnNextPage = new Button();
-            lblPageNum = new Label();
-            btnPrevPage = new Button();
             pnlFilterRow = new Panel();
+            tlpFilterControls = new TableLayoutPanel();
             pnlSearch = new Panel();
             boxSearch = new Panel();
             txtSearch = new TextBox();
             lblSearchIcon = new Label();
-            btnFilterIcon = new Button();
-            pnlFilterTabs = new FlowLayoutPanel();
+            pnlFilterCombo = new Panel();
+            lblPrefixPosition = new Label();
+            cboFilterZone = new ComboBox();
             pnlGap = new Panel();
             pnlDetail = new Panel();
             pnlDetailBody = new Panel();
@@ -129,10 +127,11 @@ namespace DoAnLapTrinhTrucQuan
             pnlLeft.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)dgvBan).BeginInit();
             pnlPager.SuspendLayout();
-            flpPager.SuspendLayout();
             pnlFilterRow.SuspendLayout();
+            tlpFilterControls.SuspendLayout();
             pnlSearch.SuspendLayout();
             boxSearch.SuspendLayout();
+            pnlFilterCombo.SuspendLayout();
             pnlDetail.SuspendLayout();
             pnlDetailBody.SuspendLayout();
             pnlDetailButtons.SuspendLayout();
@@ -850,7 +849,6 @@ namespace DoAnLapTrinhTrucQuan
             // 
             pnlPager.BackColor = Color.White;
             pnlPager.Controls.Add(lblPager);
-            pnlPager.Controls.Add(flpPager);
             pnlPager.Dock = DockStyle.Bottom;
             pnlPager.Location = new Point(14, 749);
             pnlPager.Margin = new Padding(4);
@@ -872,79 +870,10 @@ namespace DoAnLapTrinhTrucQuan
             lblPager.Text = "Hiển thị 0 / 0 bàn";
             lblPager.TextAlign = ContentAlignment.MiddleLeft;
             // 
-            // flpPager
-            // 
-            flpPager.AutoSize = true;
-            flpPager.AutoSizeMode = AutoSizeMode.GrowAndShrink;
-            flpPager.Controls.Add(btnNextPage);
-            flpPager.Controls.Add(lblPageNum);
-            flpPager.Controls.Add(btnPrevPage);
-            flpPager.Dock = DockStyle.Right;
-            flpPager.FlowDirection = FlowDirection.RightToLeft;
-            flpPager.Location = new Point(689, 11);
-            flpPager.Margin = new Padding(4);
-            flpPager.Name = "flpPager";
-            flpPager.Size = new Size(162, 48);
-            flpPager.TabIndex = 1;
-            flpPager.WrapContents = false;
-            // 
-            // btnNextPage
-            // 
-            btnNextPage.AutoSize = true;
-            btnNextPage.AutoSizeMode = AutoSizeMode.GrowAndShrink;
-            btnNextPage.BackColor = Color.White;
-            btnNextPage.Cursor = Cursors.Hand;
-            btnNextPage.FlatAppearance.BorderColor = Color.FromArgb(232, 218, 210);
-            btnNextPage.FlatStyle = FlatStyle.Flat;
-            btnNextPage.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
-            btnNextPage.ForeColor = Color.FromArgb(44, 29, 22);
-            btnNextPage.Location = new Point(108, 0);
-            btnNextPage.Margin = new Padding(0);
-            btnNextPage.Name = "btnNextPage";
-            btnNextPage.Padding = new Padding(4, 0, 4, 0);
-            btnNextPage.Size = new Size(54, 32);
-            btnNextPage.TabIndex = 0;
-            btnNextPage.Text = "Sau";
-            btnNextPage.UseVisualStyleBackColor = false;
-            // 
-            // lblPageNum
-            // 
-            lblPageNum.BackColor = Color.FromArgb(44, 29, 22);
-            lblPageNum.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
-            lblPageNum.ForeColor = Color.White;
-            lblPageNum.Location = new Point(73, 0);
-            lblPageNum.Margin = new Padding(7, 0, 7, 0);
-            lblPageNum.Name = "lblPageNum";
-            lblPageNum.Size = new Size(28, 32);
-            lblPageNum.TabIndex = 1;
-            lblPageNum.Text = "1";
-            lblPageNum.TextAlign = ContentAlignment.MiddleCenter;
-            // 
-            // btnPrevPage
-            // 
-            btnPrevPage.AutoSize = true;
-            btnPrevPage.AutoSizeMode = AutoSizeMode.GrowAndShrink;
-            btnPrevPage.BackColor = Color.White;
-            btnPrevPage.Cursor = Cursors.Hand;
-            btnPrevPage.FlatAppearance.BorderColor = Color.FromArgb(232, 218, 210);
-            btnPrevPage.FlatStyle = FlatStyle.Flat;
-            btnPrevPage.Font = new Font("Segoe UI", 8.5F);
-            btnPrevPage.ForeColor = Color.FromArgb(120, 100, 90);
-            btnPrevPage.Location = new Point(0, 0);
-            btnPrevPage.Margin = new Padding(0);
-            btnPrevPage.Name = "btnPrevPage";
-            btnPrevPage.Padding = new Padding(4, 0, 4, 0);
-            btnPrevPage.Size = new Size(66, 32);
-            btnPrevPage.TabIndex = 2;
-            btnPrevPage.Text = "Trước";
-            btnPrevPage.UseVisualStyleBackColor = false;
-            // 
             // pnlFilterRow
             // 
             pnlFilterRow.BackColor = Color.White;
-            pnlFilterRow.Controls.Add(pnlSearch);
-            pnlFilterRow.Controls.Add(btnFilterIcon);
-            pnlFilterRow.Controls.Add(pnlFilterTabs);
+            pnlFilterRow.Controls.Add(tlpFilterControls);
             pnlFilterRow.Dock = DockStyle.Top;
             pnlFilterRow.Location = new Point(14, 13);
             pnlFilterRow.Margin = new Padding(4);
@@ -953,15 +882,30 @@ namespace DoAnLapTrinhTrucQuan
             pnlFilterRow.Size = new Size(851, 59);
             pnlFilterRow.TabIndex = 0;
             // 
+            // tlpFilterControls
+            // 
+            tlpFilterControls.ColumnCount = 2;
+            tlpFilterControls.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 69F));
+            tlpFilterControls.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 31F));
+            tlpFilterControls.Controls.Add(pnlSearch, 0, 0);
+            tlpFilterControls.Controls.Add(pnlFilterCombo, 1, 0);
+            tlpFilterControls.Dock = DockStyle.Fill;
+            tlpFilterControls.Location = new Point(0, 0);
+            tlpFilterControls.Name = "tlpFilterControls";
+            tlpFilterControls.RowCount = 1;
+            tlpFilterControls.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            tlpFilterControls.Size = new Size(851, 46);
+            tlpFilterControls.TabIndex = 0;
+            // 
             // pnlSearch
             // 
             pnlSearch.Controls.Add(boxSearch);
-            pnlSearch.Dock = DockStyle.Right;
-            pnlSearch.Location = new Point(538, 0);
-            pnlSearch.Margin = new Padding(4);
+            pnlSearch.Dock = DockStyle.Fill;
+            pnlSearch.Location = new Point(0, 0);
+            pnlSearch.Margin = new Padding(0, 0, 8, 0);
             pnlSearch.Name = "pnlSearch";
             pnlSearch.Padding = new Padding(9, 0, 9, 0);
-            pnlSearch.Size = new Size(274, 46);
+            pnlSearch.Size = new Size(553, 46);
             pnlSearch.TabIndex = 1;
             // 
             // boxSearch
@@ -1003,36 +947,43 @@ namespace DoAnLapTrinhTrucQuan
             lblSearchIcon.Text = "🔍";
             lblSearchIcon.TextAlign = ContentAlignment.TopCenter;
             // 
-            // btnFilterIcon
+            // pnlFilterCombo
             // 
-            btnFilterIcon.BackColor = Color.White;
-            btnFilterIcon.Cursor = Cursors.Hand;
-            btnFilterIcon.Dock = DockStyle.Right;
-            btnFilterIcon.FlatAppearance.BorderColor = Color.FromArgb(232, 218, 210);
-            btnFilterIcon.FlatStyle = FlatStyle.Flat;
-            btnFilterIcon.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-            btnFilterIcon.ForeColor = Color.FromArgb(44, 29, 22);
-            btnFilterIcon.Location = new Point(812, 0);
-            btnFilterIcon.Margin = new Padding(4);
-            btnFilterIcon.Name = "btnFilterIcon";
-            btnFilterIcon.Size = new Size(39, 46);
-            btnFilterIcon.TabIndex = 2;
-            btnFilterIcon.Text = "☰";
-            btnFilterIcon.UseVisualStyleBackColor = false;
+            pnlFilterCombo.BackColor = Color.White;
+            pnlFilterCombo.Controls.Add(lblPrefixPosition);
+            pnlFilterCombo.Controls.Add(cboFilterZone);
+            pnlFilterCombo.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            pnlFilterCombo.Location = new Point(561, 0);
+            pnlFilterCombo.Margin = new Padding(0, 0, 8, 0);
+            pnlFilterCombo.Name = "pnlFilterCombo";
+            pnlFilterCombo.Padding = new Padding(8, 5, 6, 5);
+            pnlFilterCombo.Size = new Size(247, 46);
+            pnlFilterCombo.TabIndex = 1;
             // 
-            // pnlFilterTabs
+            // lblPrefixPosition
             // 
-            pnlFilterTabs.AutoSize = true;
-            pnlFilterTabs.AutoSizeMode = AutoSizeMode.GrowAndShrink;
-            pnlFilterTabs.BackColor = Color.FromArgb(250, 245, 242);
-            pnlFilterTabs.Dock = DockStyle.Left;
-            pnlFilterTabs.Location = new Point(0, 0);
-            pnlFilterTabs.Margin = new Padding(4);
-            pnlFilterTabs.Name = "pnlFilterTabs";
-            pnlFilterTabs.Padding = new Padding(4);
-            pnlFilterTabs.Size = new Size(8, 46);
-            pnlFilterTabs.TabIndex = 0;
-            pnlFilterTabs.WrapContents = false;
+            lblPrefixPosition.AutoSize = true;
+            lblPrefixPosition.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
+            lblPrefixPosition.ForeColor = Color.FromArgb(141, 131, 123);
+            lblPrefixPosition.Location = new Point(8, 13);
+            lblPrefixPosition.Name = "lblPrefixPosition";
+            lblPrefixPosition.Size = new Size(58, 20);
+            lblPrefixPosition.TabIndex = 1;
+            lblPrefixPosition.Text = "VỊ TRÍ: ";
+            // 
+            // cboFilterZone
+            // 
+            cboFilterZone.BackColor = Color.White;
+            cboFilterZone.DropDownStyle = ComboBoxStyle.DropDownList;
+            cboFilterZone.FlatStyle = FlatStyle.Flat;
+            cboFilterZone.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+            cboFilterZone.ForeColor = Color.FromArgb(44, 29, 22);
+            cboFilterZone.FormattingEnabled = true;
+            cboFilterZone.Location = new Point(67, 8);
+            cboFilterZone.Margin = new Padding(0);
+            cboFilterZone.Name = "cboFilterZone";
+            cboFilterZone.Size = new Size(174, 28);
+            cboFilterZone.TabIndex = 2;
             // 
             // pnlGap
             // 
@@ -1512,13 +1463,13 @@ namespace DoAnLapTrinhTrucQuan
             ((System.ComponentModel.ISupportInitialize)dgvBan).EndInit();
             pnlPager.ResumeLayout(false);
             pnlPager.PerformLayout();
-            flpPager.ResumeLayout(false);
-            flpPager.PerformLayout();
             pnlFilterRow.ResumeLayout(false);
             pnlFilterRow.PerformLayout();
+            tlpFilterControls.ResumeLayout(false);
             pnlSearch.ResumeLayout(false);
             boxSearch.ResumeLayout(false);
             boxSearch.PerformLayout();
+            pnlFilterCombo.ResumeLayout(false);
             pnlDetail.ResumeLayout(false);
             pnlDetailBody.ResumeLayout(false);
             pnlDetailButtons.ResumeLayout(false);
@@ -1589,12 +1540,14 @@ namespace DoAnLapTrinhTrucQuan
         private Panel pnlLeft;
         private Panel pnlGap;
         private Panel pnlFilterRow;
-        private FlowLayoutPanel pnlFilterTabs;
+        private TableLayoutPanel tlpFilterControls;
         private Panel pnlSearch;
         private Panel boxSearch;
         private Label lblSearchIcon;
         private TextBox txtSearch;
-        private Button btnFilterIcon;
+        private Panel pnlFilterCombo;
+        private Label lblPrefixPosition;
+        private ComboBox cboFilterZone;
         private DataGridView dgvBan;
         private DataGridViewTextBoxColumn colMa;
         private DataGridViewTextBoxColumn colTenHienThi;
@@ -1606,10 +1559,6 @@ namespace DoAnLapTrinhTrucQuan
         private DataGridViewTextBoxColumn colThaoTac;
         private Panel pnlPager;
         private Label lblPager;
-        private FlowLayoutPanel flpPager;
-        private Button btnPrevPage;
-        private Label lblPageNum;
-        private Button btnNextPage;
         private Panel pnlDetail;
         private Panel pnlDetailHeader;
         private Label lblDetailTitle;

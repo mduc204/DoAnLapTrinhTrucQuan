@@ -8,6 +8,7 @@ using System.Globalization;
 using System.Text;
 using System.Windows.Forms;
 using DoAnLapTrinhTrucQuan.Forms;
+using DoAnLapTrinhTrucQuan.Helpers;
 
 namespace DoAnLapTrinhTrucQuan
 {
@@ -18,6 +19,22 @@ namespace DoAnLapTrinhTrucQuan
         public ucEmployee()
         {
             InitializeComponent();
+            UIHelper.StyleDataGridView(dgvNhanvien);
+            dgvNhanvien.DefaultCellStyle.BackColor = Color.White;
+            dgvNhanvien.DefaultCellStyle.SelectionBackColor = UIHelper.RowSelected;
+            dgvNhanvien.DefaultCellStyle.SelectionForeColor = UIHelper.TextMain;
+            dgvNhanvien.AlternatingRowsDefaultCellStyle.BackColor = Color.White;
+            dgvNhanvien.AlternatingRowsDefaultCellStyle.SelectionBackColor = UIHelper.RowSelected;
+            dgvNhanvien.AlternatingRowsDefaultCellStyle.SelectionForeColor = UIHelper.TextMain;
+            dgvNhanvien.ColumnHeadersHeight = 42;
+            dgvNhanvien.ColumnHeadersDefaultCellStyle.BackColor = UIHelper.HeaderBg;
+            dgvNhanvien.ColumnHeadersDefaultCellStyle.ForeColor = UIHelper.TextMain;
+            dgvNhanvien.ColumnHeadersDefaultCellStyle.Font = UIHelper.FontBold;
+            dgvNhanvien.ColumnHeadersDefaultCellStyle.SelectionBackColor = UIHelper.HeaderBg;
+            dgvNhanvien.ColumnHeadersDefaultCellStyle.SelectionForeColor = UIHelper.TextMain;
+            dgvNhanvien.DefaultCellStyle.Font = dgvNhanvien.AlternatingRowsDefaultCellStyle.Font ?? UIHelper.FontBold;
+            dgvNhanvien.AlternatingRowsDefaultCellStyle.Font = dgvNhanvien.DefaultCellStyle.Font;
+            MaNV.DefaultCellStyle.Font = new Font(dgvNhanvien.DefaultCellStyle.Font, FontStyle.Regular);
             ApplyRoundedCorners();
             dgvNhanvien.CellPainting += dgvNhanvien_CellPainting;
 
@@ -51,7 +68,7 @@ namespace DoAnLapTrinhTrucQuan
 
             var row = dgvNhanvien.SelectedRows[0];
             selectedEmployeeRow = row;
-            tbManhanvien.Text = row.Cells[MaNV.Index].Value?.ToString() ?? string.Empty;
+            tbManhanvien.Text = (row.Cells[MaNV.Index].Value?.ToString() ?? string.Empty).ToLowerInvariant();
             tbHoten.Text = row.Cells[HoTen.Index].Value?.ToString() ?? string.Empty;
             textBox2.Text = row.Cells[SDT.Index].Value?.ToString() ?? string.Empty;
             var role = row.Cells[VaiTro.Index].Value?.ToString();
@@ -165,6 +182,29 @@ namespace DoAnLapTrinhTrucQuan
 
         private void dgvNhanvien_CellPainting(object? sender, DataGridViewCellPaintingEventArgs e)
         {
+            if (e.RowIndex >= 0 && e.ColumnIndex == MaNV.Index)
+            {
+                e.PaintBackground(e.CellBounds, true);
+
+                var code = (e.FormattedValue?.ToString() ?? string.Empty).ToLowerInvariant();
+                var regularFont = e.CellStyle.Font ?? UIHelper.FontRegular;
+                using var zeroFont = new Font(regularFont, FontStyle.Bold);
+                var x = e.CellBounds.Left + 8;
+                foreach (var character in code)
+                {
+                    var text = character.ToString();
+                    var codeFont = character == '0' ? zeroFont : regularFont;
+                    var glyphSize = TextRenderer.MeasureText(text, codeFont, Size.Empty, TextFormatFlags.NoPadding);
+                    var glyphBounds = new Rectangle(x, e.CellBounds.Top, glyphSize.Width, e.CellBounds.Height);
+                    TextRenderer.DrawText(e.Graphics, text, codeFont, glyphBounds, e.CellStyle.ForeColor,
+                        TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix | TextFormatFlags.VerticalCenter);
+                    x += glyphSize.Width;
+                }
+
+                e.Handled = true;
+                return;
+            }
+
             if (e.RowIndex < 0 || (e.ColumnIndex != VaiTro.Index && e.ColumnIndex != TrangThai.Index))
                 return;
 
@@ -172,19 +212,29 @@ namespace DoAnLapTrinhTrucQuan
             var isRole = e.ColumnIndex == VaiTro.Index;
             var background = isRole
                 ? value is "Quản lý" or "Admin" ? Color.FromArgb(62, 39, 35) : Color.FromArgb(255, 220, 196)
-                : value == "Đang làm việc" ? Color.FromArgb(151, 244, 148)
-                : value == "Tạm khóa" ? Color.FromArgb(255, 205, 205)
-                : Color.FromArgb(235, 229, 226);
+                : value == "Đang làm việc" ? UIHelper.BadgeGreenBg
+                : value == "Tạm khóa" ? UIHelper.BadgeRedBg
+                : UIHelper.BadgeGrayBg;
             var foreground = isRole && value is "Quản lý" or "Admin" ? Color.White
-                : value == "Tạm khóa" ? Color.FromArgb(155, 25, 25)
-                : Color.FromArgb(44, 22, 14);
+                : value == "Đang làm việc" ? UIHelper.BadgeGreenText
+                : value == "Tạm khóa" ? UIHelper.BadgeRedText
+                : UIHelper.BadgeGrayText;
 
             e.PaintBackground(e.CellBounds, true);
 
-            using var font = new Font("Segoe UI", 10, FontStyle.Bold);
+            if (!isRole)
+            {
+                var dotColor = value == "Đang làm việc" ? UIHelper.BadgeGreenText
+                    : value == "Tạm khóa" ? UIHelper.BadgeRedText
+                    : UIHelper.BadgeGrayText;
+                UIHelper.DrawStatusBadge(e.Graphics, e.CellBounds, value, background, foreground, dotColor);
+                e.Handled = true;
+                return;
+            }
+
+            var font = UIHelper.FontStatusBadge;
             var textSize = TextRenderer.MeasureText(value, font, Size.Empty, TextFormatFlags.NoPadding);
-            var dotSpace = !isRole ? 14 : 0;
-            var pillWidth = Math.Min(e.CellBounds.Width - 16, textSize.Width + dotSpace + 18);
+            var pillWidth = Math.Min(e.CellBounds.Width - 16, textSize.Width + 18);
             var pillHeight = Math.Min(28, e.CellBounds.Height - 12);
             var pillBounds = new Rectangle(
                 e.CellBounds.Left + 8,
@@ -197,19 +247,7 @@ namespace DoAnLapTrinhTrucQuan
             e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
             e.Graphics.FillPath(backgroundBrush, pillPath);
 
-            var textX = pillBounds.Left + 9;
-            if (!isRole)
-            {
-                var dotColor = value == "Đang làm việc" ? Color.FromArgb(0, 100, 25)
-                    : value == "Tạm khóa" ? Color.FromArgb(155, 25, 25)
-                    : Color.FromArgb(128, 77, 33);
-                using var dotBrush = new SolidBrush(dotColor);
-                var dotSize = 7;
-                e.Graphics.FillEllipse(dotBrush, pillBounds.Left + 9, pillBounds.Top + (pillBounds.Height - dotSize) / 2, dotSize, dotSize);
-                textX = pillBounds.Left + 21;
-            }
-
-            var textBounds = new Rectangle(textX, pillBounds.Top, pillBounds.Right - textX - 6, pillBounds.Height);
+            var textBounds = new Rectangle(pillBounds.Left + 9, pillBounds.Top, pillBounds.Width - 18, pillBounds.Height);
             TextRenderer.DrawText(e.Graphics, value, font, textBounds,
                 foreground, TextFormatFlags.NoPadding | TextFormatFlags.VerticalCenter | TextFormatFlags.Left);
             e.Handled = true;
