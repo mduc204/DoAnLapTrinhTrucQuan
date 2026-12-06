@@ -1,3 +1,5 @@
+using DoAnLapTrinhTrucQuan.DAL;
+using DoAnLapTrinhTrucQuan.BLL;
 using DoAnLapTrinhTrucQuan.Dialogs;
 using DoAnLapTrinhTrucQuan.Models;
 
@@ -6,19 +8,17 @@ namespace DoAnLapTrinhTrucQuan.UserControls.Sales;
 public partial class ucPos : UserControl
 {
     private sealed record Product(string Code, string Name, string Category, decimal Price, string Icon, bool Available = true);
-    private static readonly Product[] Products =
-    [
-        new("CF01", "Cà phê đen phin", "Cà phê truyền thống", 29000, "☕"),
-        new("CF02", "Cà phê sữa phin", "Cà phê truyền thống", 35000, "☕"),
-        new("CF03", "Bạc xỉu Mộc đặc biệt", "Cà phê pha máy", 39000, "🥛"),
-        new("CF04", "Cà phê trứng Hà Nội", "Cà phê truyền thống", 45000, "☕"),
-        new("TE01", "Trà đào cam sả", "Trà trái cây", 42000, "🍑"),
-        new("TE02", "Trà sen vàng", "Trà trái cây", 45000, "🍵"),
-        new("CF05", "Espresso đúp", "Cà phê pha máy", 35000, "☕"),
-        new("BK01", "Croissant bơ tỏi", "Bánh & ăn nhẹ", 32000, "🥐"),
-        new("BK02", "Bánh phô mai", "Bánh & ăn nhẹ", 42000, "🍰", false),
-        new("IC01", "Matcha đá xay", "Thức uống đá xay", 49000, "🍵")
-    ];
+    private Product[] Products = [];
+    internal string Cashier { get; set; } = Environment.UserName;
+    internal void Reload(IReadOnlyList<DiningTable> tables)
+    {
+        SalesDAL.LoadOrders(tables, _takeaway, _payments, _cancelled);
+        foreach (var table in _drafts.Keys.ToArray())
+            if ((!tables.Contains(table) && table != _takeaway) ||
+                _drafts[table].Revision != (table.Order?.Revision ?? 0) ||
+                (table.Order != null && table.Order.Code != _drafts[table].Code))
+                _drafts.Remove(table);
+    }
 
     private readonly DiningTable _takeaway = new("Mang về", 0, Area.Indoor, TableState.Empty);
     private readonly Dictionary<DiningTable, Order> _drafts = [];
@@ -41,6 +41,7 @@ public partial class ucPos : UserControl
     {
         var table = record.ActiveTable;
         if (table is null || table.Order?.Code != record.Order.Code) return;
+        if (!SalesDAL.Run(() => SalesDAL.Save(record.Order, table == _takeaway ? null : table.Id, 1))) return;
         _cancelled.Add(record with { ActiveTable = null, PaymentStatus = "Đã hủy", Cancelled = true });
         _drafts.Remove(table);
         table.Order = null;
@@ -48,7 +49,7 @@ public partial class ucPos : UserControl
         table.Note = "Đơn đã hủy";
     }
     private DiningTable? _table;
-    private int _nextNumber = 127;
+
     private bool _loading;
     internal event Action? ReturnRequested;
 
@@ -65,6 +66,27 @@ public partial class ucPos : UserControl
         dgvCart.Columns.Add("colProduct", "Món / Pha chế");
         dgvCart.Columns.Add("colQuantity", "SL");
         dgvCart.Columns.Add("colAmount", "Thành tiền");
+        dgvCart.Columns.Add("colNote", "Ghi chú (nhấp đúp)");
+        dgvCart.CellDoubleClick += (_, e) =>
+        {
+            if (_table == null || e.RowIndex < 0 || e.ColumnIndex != 3) return;
+            var order = _drafts[_table];
+            var lines = order.Lines.ToArray();
+            var line = lines[e.RowIndex];
+            int sent = SentQuantity(line);
+            if (sent >= line.Quantity) { MessageBox.Show("Món đã gửi bếp. Thêm dòng mới để ghi yêu cầu khác."); return; }
+            var note = Microsoft.VisualBasic.Interaction.InputBox("Ghi chú món", line.Name, line.Note);
+            if (note.Length > 500) { MessageBox.Show("Ghi chú tối đa 500 ký tự."); return; }
+            if (note == line.Note) return;
+            if (sent > 0)
+            {
+                lines[e.RowIndex] = line with { Quantity = sent };
+                lines = [..lines, line with { Quantity = line.Quantity - sent, Note = note }];
+            }
+            else lines[e.RowIndex] = line with { Note = note };
+            _drafts[_table] = order with { Lines = lines.GroupBy(l => (l.ProductId,l.UnitPrice,l.Note)).Select(g => g.First() with { Quantity = g.Sum(l => l.Quantity) }).ToArray() };
+            RenderCart(e.RowIndex);
+        };
         dgvCart.Columns[0].FillWeight = 165;
         dgvCart.Columns[1].FillWeight = 38;
         dgvCart.RowTemplate.Height = 50;
@@ -73,7 +95,7 @@ public partial class ucPos : UserControl
         cboService.FormattingEnabled = true;
         cboService.SelectedIndexChanged += (_, _) =>
         {
-            if (!_loading && cboService.SelectedItem is DiningTable t) LoadOrder(t);
+            if (!_loading && cboService.SelectedItem is DiningTable t) SalesDAL.Run(() => LoadOrder(t));
         };
         lstCategories.SelectedIndexChanged += (_, _) => RenderProducts();
         cboStock.SelectedIndexChanged += (_, _) => RenderProducts();
@@ -103,6 +125,13 @@ public partial class ucPos : UserControl
 
     internal void OpenSale(IReadOnlyList<DiningTable> tables, DiningTable? requested)
     {
+        Products = new ProductBLL().LoadProducts().Where(p => p.Status == "Đang bán")
+            .Select(p => new Product(p.ProductId,p.ProductName,p.CategoryName,p.Price,"☕")).ToArray();
+        lstCategories.Items.Clear();
+        lstCategories.Items.Add("Tất cả món");
+        lstCategories.Items.AddRange(Products.Select(p => p.Category).Distinct().ToArray());
+        lstCategories.SelectedIndex = 0;
+        RenderProducts();
         var choices = tables.Where(t => t.State is TableState.Serving or TableState.Empty).Append(_takeaway).ToArray();
         _loading = true;
         cboService.Items.Clear();
@@ -118,7 +147,7 @@ public partial class ucPos : UserControl
     {
         _table = table;
         if (!_drafts.ContainsKey(table))
-            _drafts[table] = table.Order ?? new Order($"DH{_nextNumber++:000000}", DateTime.Now.ToString("HH:mm"), table == _takeaway ? 0 : 1, []);
+            _drafts[table] = table.Order ?? new Order(SalesDAL.NextCode(), DateTime.Now.ToString("HH:mm"), table == _takeaway ? 0 : 1, []);
         RenderCart();
     }
 
@@ -169,15 +198,15 @@ public partial class ucPos : UserControl
         if (_table is null) return;
         var order = _drafts[_table];
         var lines = order.Lines.ToList();
-        int index = lines.FindIndex(l => l.Name == product.Name && l.UnitPrice == product.Price);
-        if (index < 0) lines.Add(new OrderLine(product.Name, 1, product.Price));
+        int index = lines.FindIndex(l => l.ProductId == product.Code && l.Note == "" && l.UnitPrice == product.Price);
+        if (index < 0) lines.Add(new OrderLine(product.Name, 1, product.Price, product.Code));
         else lines[index] = lines[index] with { Quantity = lines[index].Quantity + 1 };
         _drafts[_table] = order with { Lines = lines.ToArray() };
         RenderCart(index < 0 ? lines.Count - 1 : index);
     }
 
     private int SentQuantity(OrderLine line) => _table?.Order?.Lines
-        .Where(l => l.Name == line.Name && l.UnitPrice == line.UnitPrice).Sum(l => l.Quantity) ?? 0;
+        .Where(l => l.ProductId == line.ProductId && l.Note == line.Note && l.UnitPrice == line.UnitPrice).Sum(l => l.Quantity) ?? 0;
 
     private void ChangeQuantity(int delta)
     {
@@ -217,7 +246,7 @@ public partial class ucPos : UserControl
         {
             int sent = SentQuantity(line);
             string state = sent == 0 ? "Mới thêm" : sent == line.Quantity ? "Đã gửi bếp" : $"{sent} đã gửi · {line.Quantity - sent} mới";
-            dgvCart.Rows.Add(line.Name + "\n" + state, line.Quantity, Invoice.Money(line.Amount));
+            dgvCart.Rows.Add(line.Name + "\n" + state, line.Quantity, Invoice.Money(line.Amount), line.Note);
         }
         if (dgvCart.Rows.Count > 0)
             dgvCart.CurrentCell = dgvCart.Rows[Math.Min(selection, dgvCart.Rows.Count - 1)].Cells[0];
@@ -229,7 +258,9 @@ public partial class ucPos : UserControl
     private void SaveOrder()
     {
         if (_table is null || _drafts[_table].Lines.Length == 0) return;
-        _table.Order = _drafts[_table];
+        var draft = _drafts[_table];
+        if (!SalesDAL.Run(() => SalesDAL.Save(draft, _table == _takeaway ? null : _table.Id, 0))) return;
+        _table.Order = _drafts[_table] = draft with { Revision = draft.Revision + 1 };
         _table.State = TableState.Serving;
         RenderCart();
     }
@@ -241,7 +272,8 @@ public partial class ucPos : UserControl
         using var payment = new dlgPayment(TableName(_table), order);
         if (payment.ShowDialog(this) != DialogResult.OK) return;
         string tableName = TableName(_table);
-        var invoice = new Invoice($"HD{_payments.Count + 1:000000}", order, tableName, payment.PaymentMethod, payment.Received, DateTime.Now, "Nguyễn Văn Hùng");
+        var invoice = new Invoice("HD" + order.Code[2..], order, tableName, payment.PaymentMethod, payment.Received, DateTime.Now, Cashier);
+        if (!SalesDAL.Run(() => SalesDAL.Save(order, _table == _takeaway ? null : _table.Id, 2, invoice))) return;
         _payments.Add(invoice);
         _drafts.Remove(_table);
         _table.Order = null;
