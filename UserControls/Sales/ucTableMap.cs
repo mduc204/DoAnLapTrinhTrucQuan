@@ -1,3 +1,7 @@
+using DoAnLapTrinhTrucQuan.DAL;
+using DoAnLapTrinhTrucQuan.Helpers;
+using Microsoft.Data.SqlClient;
+using System.Data;
 using DoAnLapTrinhTrucQuan.Models;
 
 namespace DoAnLapTrinhTrucQuan.UserControls.Sales
@@ -11,10 +15,29 @@ namespace DoAnLapTrinhTrucQuan.UserControls.Sales
         private static readonly Color Coffee = Color.FromArgb(44, 22, 15);
         private static readonly Color Orange = Color.FromArgb(255, 141, 39);
 
-        private readonly List<DiningTable> _tables = CreateDemoTables();
+        private readonly List<DiningTable> _tables = [];
         private DiningTable? _selectedTable;
         internal IReadOnlyList<DiningTable> Tables => _tables;
         internal event Action<DiningTable, bool>? SaleRequested;
+        internal event Action? RefreshRequested;
+        internal event Action? ConfigureRequested;
+        internal void LoadTables()
+        {
+            var old = _tables.ToDictionary(t => t.Id);
+            var rows = SalesDAL.Tables();
+            _tables.Clear();
+            foreach (DataRow row in rows.Rows)
+            {
+                string id = (string)row["TableId"];
+                int seats = (int)row["Seats"];
+                var area = (Area)(int)row["MapArea"];
+                var state = (TableState)(int)row["State"];
+                if (!old.TryGetValue(id, out var t) || t.Area != area || t.Seats != seats)
+                    t = new DiningTable(id,seats,area,state);
+                t.State = state;
+                _tables.Add(t);
+            }
+        }
         internal void RefreshOrders() => RenderTables();
         private Area? _selectedArea;
 
@@ -26,14 +49,14 @@ namespace DoAnLapTrinhTrucQuan.UserControls.Sales
 
             cboTableStatus.Items.AddRange(["Tất cả trạng thái", "Trống", "Đang phục vụ", "Chờ dọn", "Tạm khóa"]);
             cboTableStatus.SelectedIndex = 0;
-            _selectedTable = _tables[0];
+
 
             btnFilterAllAreas.Click += (_, _) => FilterArea(null);
             btnFilterIndoor.Click += (_, _) => FilterArea(Area.Indoor);
             btnFilterGarden.Click += (_, _) => FilterArea(Area.Garden);
             btnFilterAirConditioned.Click += (_, _) => FilterArea(Area.AirConditioned);
-            btnRefresh.Click += (_, _) => RenderTables();
-            btnConfigureTables.Click += (_, _) => ShowPendingScreen("Quản lý bàn");
+            btnRefresh.Click += (_, _) => RefreshRequested?.Invoke();
+            btnConfigureTables.Click += (_, _) => ConfigureRequested?.Invoke();
             cboTableStatus.SelectedIndexChanged += (_, _) => RenderTables();
             txtSearch.TextChanged += (_, _) => SyncSearchBoxes(txtSearch, txtSearchTable);
             txtSearchTable.TextChanged += (_, _) => SyncSearchBoxes(txtSearchTable, txtSearch);
@@ -250,6 +273,11 @@ namespace DoAnLapTrinhTrucQuan.UserControls.Sales
 
         private void MarkTableClean(DiningTable table)
         {
+            if (!SalesDAL.Run(() =>
+            {
+                if (DbHelper.ExecuteNonQuery("UPDATE DiningTables SET State=0 WHERE TableId=@id AND State=2", [new SqlParameter("@id",table.Id)]) != 1)
+                    throw new InvalidOperationException("Trạng thái bàn đã thay đổi.");
+            })) return;
             table.State = TableState.Empty;
             table.Note = "Sẵn sàng đón khách";
             _selectedTable = table;
@@ -412,31 +440,6 @@ namespace DoAnLapTrinhTrucQuan.UserControls.Sales
             TableState.Cleaning => Peach,
             _ => Color.FromArgb(244, 231, 226)
         };
-
-        private static List<DiningTable> CreateDemoTables() =>
-        [
-            new("B03", 4, Area.Indoor, TableState.Serving, "",
-                new("DH000125", "08:45", 4, [new("Cà phê phin sữa đá", 2, 35_000), new("Bạc xỉu Mộc", 1, 45_000), new("Trà đào cam sả", 1, 50_000)])),
-            new("A01", 2, Area.Indoor, TableState.Empty),
-            new("A02", 2, Area.Indoor, TableState.Serving, "", new("DH000122", "08:12", 2, [new("Cà phê sữa phin", 6, 35_000)])),
-            new("A03", 4, Area.Indoor, TableState.Cleaning, "Khách vừa thanh toán"),
-            new("A04", 6, Area.Indoor, TableState.Empty, "Khu vực cửa kính"),
-            new("B01", 4, Area.Garden, TableState.Serving, "", new("DH000123", "08:50", 3, [new("Cà phê sữa phin", 1, 35_000), new("Trà trái cây", 2, 30_000)])),
-            new("B02", 4, Area.Garden, TableState.Cleaning, "Chờ nhân viên dọn ly"),
-            new("B04", 2, Area.Garden, TableState.Empty, "Bàn dưới bóng cây"),
-            new("C01", 8, Area.AirConditioned, TableState.Serving, "", new("DH000120", "07:55", 8, [new("Suất đồ uống", 8, 60_000)])),
-            new("C02", 4, Area.AirConditioned, TableState.Locked, "Bảo trì quạt trần"),
-            new("A05", 4, Area.Indoor, TableState.Serving, "", new("DH000126", "09:05", 4, [new("Bạc xỉu Mộc", 4, 45_000)])),
-            new("A06", 4, Area.Indoor, TableState.Empty),
-            new("A07", 2, Area.Indoor, TableState.Empty),
-            new("B05", 4, Area.Garden, TableState.Empty),
-            new("B06", 6, Area.Garden, TableState.Empty),
-            new("B07", 2, Area.Garden, TableState.Empty),
-            new("C03", 2, Area.AirConditioned, TableState.Empty),
-            new("C04", 4, Area.AirConditioned, TableState.Empty),
-            new("C05", 4, Area.AirConditioned, TableState.Empty),
-            new("C06", 6, Area.AirConditioned, TableState.Empty)
-        ];
 
     }
 }

@@ -1,3 +1,7 @@
+using System.Data;
+using DoAnLapTrinhTrucQuan.DAL;
+using DoAnLapTrinhTrucQuan.Helpers;
+using Microsoft.Data.SqlClient;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -54,7 +58,7 @@ namespace DoAnLapTrinhTrucQuan
         public ucTable()
         {
             InitializeComponent();
-            SeedData();
+            SalesDAL.Run(LoadStoredTables);
             WireEvents();
         }
 
@@ -97,22 +101,34 @@ namespace DoAnLapTrinhTrucQuan
         private const int RowHeight = 56;
 
         // ─── Seed data ───────────────────────────────────────────────────────
-        private void SeedData()
+        private void LoadStoredTables()
         {
-            allTables.AddRange(new[]
-            {
-                new TableInfo { Ma="B01", TenHienThi="Bàn B01 - Cửa chính ra vào",     KhuVuc="Tầng 1 – Trong nhà",   LoaiBan="Bàn vuông", SucChua=4,  SucChuaMax=4,  MayIn="Quầy thu ngân 1", TrangThai="Hoạt động", X=100, Y=80  },
-                new TableInfo { Ma="B02", TenHienThi="Bàn B02 - Vách gương tường tây", KhuVuc="Tầng 1 – Trong nhà",   LoaiBan="Bàn vuông", SucChua=2,  SucChuaMax=2,  MayIn="Quầy thu ngân 1", TrangThai="Hoạt động", X=200, Y=80  },
-                new TableInfo { Ma="B03", TenHienThi="Bàn B03 - Góc sofa tầng 1",      KhuVuc="Tầng 1 – Máy lạnh",    LoaiBan="Bàn vuông", SucChua=4,  SucChuaMax=8,  MayIn="Quầy 1 (mặc định)", TrangThai="Hoạt động", X=240, Y=180 },
-                new TableInfo { Ma="B04", TenHienThi="Bàn B04 - Cửa sổ kính trung tâm",KhuVuc="Tầng 1 – Trong nhà",   LoaiBan="Bàn vuông", SucChua=6,  SucChuaMax=6,  MayIn="Quầy thu ngân 1", TrangThai="Hoạt động", X=340, Y=80  },
-                new TableInfo { Ma="T01", TenHienThi="Bàn T01 - Ban công ngắm phố",    KhuVuc="Tầng 2 – Ban công",    LoaiBan="Bàn tròn",  SucChua=4,  SucChuaMax=4,  MayIn="Trạm tầng 2",     TrangThai="Hoạt động", X=120, Y=160 },
-                new TableInfo { Ma="T06", TenHienThi="Bàn T06 - Bàn dài họp nhóm lớn", KhuVuc="Tầng 2 – Phòng lạnh",  LoaiBan="Bàn dài",   SucChua=10, SucChuaMax=10, MayIn="Trạm tầng 2",     TrangThai="Hoạt động", X=250, Y=260 },
-                new TableInfo { Ma="S01", TenHienThi="Bàn S01 - Dưới gốc bàng",        KhuVuc="Sân vườn ngoài trời",  LoaiBan="Bàn vuông", SucChua=4,  SucChuaMax=4,  MayIn="Quầy thu ngân 1", TrangThai="Hoạt động", X=80,  Y=100 },
-                new TableInfo { Ma="S04", TenHienThi="Bàn S04 - Dưới tán dù hoa",      KhuVuc="Sân vườn ngoài trời",  LoaiBan="Bàn vuông", SucChua=4,  SucChuaMax=4,  MayIn="Quầy thu ngân 1", TrangThai="Tạm ngưng", X=180, Y=200 },
-            });
+            allTables.Clear();
+            foreach (DataRow row in SalesDAL.Tables().Rows)
+                allTables.Add(new TableInfo {
+                    Ma = (string)row["TableId"], TenHienThi = (string)row["TableName"],
+                    KhuVuc = (string)row["AreaName"], LoaiBan = (string)row["TableType"],
+                    SucChua = (int)row["Seats"], SucChuaMax = (int)row["MaxSeats"],
+                    TrangThai = (int)row["State"] == 3 ? "Tạm ngưng" : "Hoạt động"
+                });
         }
 
-        // ─── Filter tabs ─────────────────────────────────────────────────────
+        private static bool Write(string sql, params SqlParameter[] args) => SalesDAL.Run(() =>
+        {
+            if (DbHelper.ExecuteNonQuery(sql,args) != 1)
+                throw new InvalidOperationException("Bàn đang phục vụ hoặc dữ liệu đã thay đổi.");
+        });
+
+        private void AddArea()
+        {
+            string name = Microsoft.VisualBasic.Interaction.InputBox("Tên khu vực mới", "Thêm khu vực").Trim();
+            if (name.Length == 0) return;
+            string group = Microsoft.VisualBasic.Interaction.InputBox("0 = Trong nhà, 1 = Sân vườn, 2 = Máy lạnh", "Nhóm trên sơ đồ", "0");
+            if (!int.TryParse(group, out var area) || area < 0 || area > 2) return;
+            if (Write("INSERT Areas(AreaName,MapArea) VALUES(@name,@area)",new("@name",name),new("@area",area)))
+                MessageBox.Show("Đã thêm khu vực " + name);
+        }
+
         private void BuildFilterTabs()
         {
             var filters = new[]
@@ -271,7 +287,7 @@ namespace DoAnLapTrinhTrucQuan
             btnNextPage.Click += (_, _) => { currentPage++; LoadTableList(); };
 
             btnThemBan.Click += BtnThemBan_Click;
-            btnThemKhuVuc.Click += (_, _) => MessageBox.Show("Tính năng thêm khu vực mới đang được đồng bộ với sơ đồ POS.", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            btnThemKhuVuc.Click += (_, _) => AddArea();
             btnLuuToaDo.Click += (_, _) => MessageBox.Show("Đã lưu tọa độ sơ đồ tất cả các bàn.", "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
             btnXuatExcel.Click += (_, _) => MessageBox.Show($"Đã xuất danh sách {allTables.Count} bàn ra định dạng CSV.", "Xuất dữ liệu", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
@@ -470,6 +486,11 @@ namespace DoAnLapTrinhTrucQuan
         private void BtnLuuDetail_Click(object? sender, EventArgs e)
         {
             if (selectedTable == null) return;
+            if (!int.TryParse(txtDetailSucChua.Text,out var seats) || !int.TryParse(txtDetailSucChuaMax.Text,out var max)
+                || seats < 1 || max < seats) { MessageBox.Show("Sức chứa không hợp lệ."); return; }
+            if (!Write("UPDATE DiningTables SET TableName=@name,AreaName=@area,TableType=@type,Seats=@s,MaxSeats=@m WHERE TableId=@id AND Archived=0",
+                new("@name",txtDetailTen.Text.Trim()),new("@area",txtDetailKhuVuc.Text.Trim()),new("@type",txtDetailLoaiBan.Text.Trim()),
+                new("@s",seats),new("@m",max),new("@id",selectedTable.Ma))) return;
             selectedTable.TenHienThi = txtDetailTen.Text.Trim();
             selectedTable.KhuVuc = txtDetailKhuVuc.Text.Trim();
             selectedTable.LoaiBan = txtDetailLoaiBan.Text.Trim();
@@ -490,6 +511,8 @@ namespace DoAnLapTrinhTrucQuan
             var result = MessageBox.Show($"Bạn có muốn {action} bàn {selectedTable.Ma}?", "Xác nhận", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
             if (result == DialogResult.Yes)
             {
+                if (!Write("UPDATE DiningTables SET State=@next WHERE TableId=@id AND State=@old AND Archived=0",
+                    new("@next",wasActive ? 3 : 0),new("@old",wasActive ? 0 : 3),new("@id",selectedTable.Ma))) return;
                 selectedTable.TrangThai = wasActive ? "Tạm ngưng" : "Hoạt động";
                 LoadDetail(selectedTable);
                 LoadTableList();
@@ -503,6 +526,7 @@ namespace DoAnLapTrinhTrucQuan
             var result = MessageBox.Show($"Bạn có chắc muốn xóa bàn {selectedTable.Ma}?\nHành động này không thể hoàn tác.", "Xác nhận xóa", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
             if (result == DialogResult.Yes)
             {
+                if (!Write("UPDATE DiningTables SET Archived=1 WHERE TableId=@id AND State IN (0,3) AND Archived=0",new SqlParameter("@id",selectedTable.Ma))) return;
                 allTables.Remove(selectedTable);
                 ClearDetail();
                 BuildFilterTabs();
@@ -512,7 +536,8 @@ namespace DoAnLapTrinhTrucQuan
 
         private void BtnThemBan_Click(object? sender, EventArgs e)
         {
-            string newMa = $"B{(allTables.Count + 1):D2}";
+            string newMa = Microsoft.VisualBasic.Interaction.InputBox("Mã bàn mới", "Thêm bàn").Trim();
+            if (newMa.Length == 0) return;
             var newTable = new TableInfo
             {
                 Ma = newMa,
@@ -522,6 +547,9 @@ namespace DoAnLapTrinhTrucQuan
                 X = 50,
                 Y = 50
             };
+            if (!Write("INSERT DiningTables(TableId,TableName,AreaName,TableType,Seats,MaxSeats) VALUES(@id,@name,@area,@type,@s,@m)",
+                new("@id",newMa),new("@name",newTable.TenHienThi),new("@area",newTable.KhuVuc),new("@type",newTable.LoaiBan),
+                new("@s",newTable.SucChua),new("@m",newTable.SucChuaMax))) return;
             allTables.Add(newTable);
             activeFilter = "Tất cả";
             LoadDetail(newTable);

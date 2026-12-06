@@ -1,3 +1,4 @@
+using DoAnLapTrinhTrucQuan.DAL;
 using System;
 using System.Drawing;
 using System.Windows.Forms;
@@ -53,21 +54,29 @@ namespace DoAnLapTrinhTrucQuan
         private readonly ucOrders orders = new();
         private readonly ucInvoices invoices = new();
 
+        private bool ReloadSales() => SalesDAL.Run(() =>
+        {
+            tableMap.LoadTables();
+            pos.Reload(tableMap.Tables);
+        });
+
         private void ShowTables()
         {
+            if (!ReloadSales()) return;
             tableMap.RefreshOrders();
             LoadControl(tableMap, btnSodoban);
         }
 
         private void OpenSale(DiningTable? table, bool pay)
         {
-            pos.OpenSale(tableMap.Tables, table);
+            if (!ReloadSales() || !SalesDAL.Run(() => pos.OpenSale(tableMap.Tables, table))) return;
             LoadControl(pos, btnBanhang);
             if (pay) pos.PayOrder();
         }
 
         private void ShowOrders()
         {
+            if (!ReloadSales()) return;
             orders.LoadOrders(pos.GetOrders(tableMap.Tables));
             LoadControl(orders, btnDonhang);
         }
@@ -96,6 +105,9 @@ namespace DoAnLapTrinhTrucQuan
             foreach (var screen in new UserControl[] { tableMap, pos, orders, invoices })
                 components.Add(screen);
 
+            pos.Cashier = currentUsername;
+            tableMap.RefreshRequested += ShowTables;
+            tableMap.ConfigureRequested += () => btnQuanlyban.PerformClick();
             tableMap.SaleRequested += OpenSale;
             pos.ReturnRequested += ShowTables;
             orders.SaleRequested += table => OpenSale(table, false);
@@ -109,6 +121,7 @@ namespace DoAnLapTrinhTrucQuan
             btnDonhang.Click += (_, _) => ShowOrders();
             btnHoadon.Click += (_, _) =>
             {
+                if (!ReloadSales()) return;
                 invoices.LoadInvoices(pos.Invoices);
                 LoadControl(invoices, btnHoadon);
             };

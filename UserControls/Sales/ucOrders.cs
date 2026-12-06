@@ -6,7 +6,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls.Sales;
 public partial class ucOrders : UserControl
 {
     private static readonly string[] Stages = ["Đã nhận", "Đang chuẩn bị", "Sẵn sàng", "Đã phục vụ"];
-    private sealed record KitchenBatch(string Name, decimal Price, int Quantity, int Stage);
+    private sealed record KitchenBatch(string Name, decimal Price, int Quantity, int Stage, string ProductId, string Note);
     private readonly Dictionary<string, List<KitchenBatch>> _batches = [];
     private SalesRecord[] _records = [];
     private bool _loading;
@@ -48,7 +48,7 @@ public partial class ucOrders : UserControl
         btnPrintKitchen.Click += (_, _) =>
         {
             if (Selected is not { } record) return;
-            var lines = _batches[record.Order.Code].Select(b => $"{b.Quantity} × {b.Name}    {Stages[b.Stage]}");
+            var lines = _batches[record.Order.Code].Select(b => $"{b.Quantity} × {b.Name} {b.Note}    {Stages[b.Stage]}");
             dlgReceipt.ShowText(this, $"PHIẾU BẾP   {record.Order.Code}\n{record.Table}\n\n" + string.Join("\n", lines), "Danh sách bếp");
         };
     }
@@ -64,8 +64,8 @@ public partial class ucOrders : UserControl
                 _batches[record.Order.Code] = batches = [];
             foreach (var line in record.Order.Lines)
             {
-                int added = line.Quantity - batches.Where(b => b.Name == line.Name && b.Price == line.UnitPrice).Sum(b => b.Quantity);
-                if (added > 0) batches.Add(new KitchenBatch(line.Name, line.UnitPrice, added, 0));
+                int added = line.Quantity - batches.Where(b => b.ProductId == line.ProductId && b.Note == line.Note && b.Price == line.UnitPrice).Sum(b => b.Quantity);
+                if (added > 0) batches.Add(new KitchenBatch(line.Name, line.UnitPrice, added, 0, line.ProductId, line.Note));
             }
         }
         RenderOrders();
@@ -103,7 +103,7 @@ public partial class ucOrders : UserControl
         btnPrintKitchen.Enabled = record is { Cancelled: false };
         if (record != null)
             foreach (var batch in _batches[record.Order.Code])
-                dgvItems.Rows[dgvItems.Rows.Add(batch.Name, batch.Quantity, record.Cancelled ? "Đã hủy" : Stages[batch.Stage])].Tag = batch;
+                dgvItems.Rows[dgvItems.Rows.Add(batch.Note.Length == 0 ? batch.Name : $"{batch.Name} ({batch.Note})", batch.Quantity, record.Cancelled ? "Đã hủy" : Stages[batch.Stage])].Tag = batch;
         UpdateAction();
     }
 
