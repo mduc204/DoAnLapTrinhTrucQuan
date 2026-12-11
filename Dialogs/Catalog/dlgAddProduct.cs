@@ -146,7 +146,17 @@ namespace DoAnLapTrinhTrucQuan.Dialogs
         {
             if (cboCategory.SelectedItem is CategoryConfig cfg)
             {
-                txtProductId.Text = MockDataService.Instance.SinhMaMonTuDong(cfg.Prefix);
+                var products = new BLL.ProductBLL().LoadProducts();
+                int maxSo = 0;
+                foreach (var p in products)
+                {
+                    if (p.ProductId.StartsWith(cfg.Prefix, StringComparison.OrdinalIgnoreCase) &&
+                        int.TryParse(p.ProductId.Substring(cfg.Prefix.Length), out int so) && so > maxSo)
+                    {
+                        maxSo = so;
+                    }
+                }
+                txtProductId.Text = $"{cfg.Prefix}{maxSo + 1:D2}";
             }
         }
 
@@ -205,7 +215,7 @@ namespace DoAnLapTrinhTrucQuan.Dialogs
                 return;
             }
 
-            bool exists = MockDataService.Instance.DanhSachMon.Any(m => m.ProductId.Equals(productId, StringComparison.OrdinalIgnoreCase));
+            bool exists = new BLL.ProductBLL().GetProductById(productId) != null;
             if (exists)
             {
                 MessageHelper.ShowWarning($"Mã món '{productId}' đã tồn tại trong thực đơn quán!\nVui lòng sửa lại mã hoặc nhấn nút [🔄 Sinh mã].", "Trùng mã món");

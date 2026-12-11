@@ -151,7 +151,7 @@ namespace DoAnLapTrinhTrucQuan.Forms
 
         private void CapNhatThongKeXuat()
         {
-            int total = MockDataService.Instance.DanhSachNguyenLieu.Count;
+            int total = new BLL.InventoryBLL().LoadIngredients().Count;
             lblAllIngSub.Text = $"{total} nguyên liệu · Tệp Excel (.xlsx)";
         }
 
@@ -159,7 +159,7 @@ namespace DoAnLapTrinhTrucQuan.Forms
         private string SinhMaNguyenLieuTiepTheo()
         {
             int maxNum = 0;
-            var list = MockDataService.Instance.DanhSachNguyenLieu;
+            var list = new BLL.InventoryBLL().LoadIngredients();
             foreach (var nl in list)
             {
                 if (nl.MaNL.StartsWith("NL", StringComparison.OrdinalIgnoreCase))
@@ -202,8 +202,9 @@ namespace DoAnLapTrinhTrucQuan.Forms
                 return;
             }
 
+            var dal = new DAL.InventoryDAL();
             // Kiểm tra trùng mã
-            if (MockDataService.Instance.DanhSachNguyenLieu.Any(x => x.MaNL.Equals(maNL, StringComparison.OrdinalIgnoreCase)))
+            if (dal.GetById(maNL) != null)
             {
                 MessageHelper.ShowWarning($"Mã nguyên liệu '{maNL}' đã tồn tại! Vui lòng chọn mã khác.", "Trùng mã");
                 txtMaNL.Focus();
@@ -223,24 +224,10 @@ namespace DoAnLapTrinhTrucQuan.Forms
                 DangSuDung = true
             };
 
-            MockDataService.Instance.DanhSachNguyenLieu.Add(ing);
-
-            // Ghi nhật ký vào thẻ kho nếu có tồn ban đầu
-            if (nudTonBanDau.Value > 0)
+            if (!dal.Insert(ing, Session.FullName))
             {
-                var tx = new InventoryTransaction
-                {
-                    TransactionId = "TX" + DateTime.Now.ToString("yyyyMMddHHmmss"),
-                    IngredientId = maNL,
-                    TransactionTime = DateTime.Now,
-                    DisplayTime = DateTime.Now.ToString("HH:mm") + " hôm nay",
-                    TransactionType = "Nhập kho ban đầu",
-                    Quantity = nudTonBanDau.Value,
-                    BalanceAfter = nudTonBanDau.Value,
-                    PerformedBy = "Quản lý ca",
-                    Note = "Khởi tạo tồn kho ban đầu khi tạo nguyên liệu"
-                };
-                MockDataService.Instance.DanhSachLichSuKho.Insert(0, tx);
+                MessageHelper.ShowError("Không thể lưu nguyên liệu vào CSDL!", "Lỗi");
+                return;
             }
 
             NewIngredient = ing;
@@ -327,34 +314,20 @@ namespace DoAnLapTrinhTrucQuan.Forms
 
             int countThemMoi = 0;
             int countCapNhat = 0;
+            var dal = new DAL.InventoryDAL();
+            var existingList = dal.GetAll();
+            string performer = Session.FullName;
 
             foreach (var item in _importedPreviewList)
             {
-                var existing = MockDataService.Instance.DanhSachNguyenLieu
+                var existing = existingList
                     .FirstOrDefault(x => (!string.IsNullOrEmpty(item.IngredientId) && x.MaNL.Equals(item.IngredientId, StringComparison.OrdinalIgnoreCase))
                                       || x.TenNL.Equals(item.IngredientName, StringComparison.OrdinalIgnoreCase));
 
                 if (existing != null)
                 {
-                    decimal oldTon = existing.TonKhoHienTai;
-                    existing.TonKhoHienTai = item.StockQuantity;
-                    existing.DonGiaNhap = item.ImportPrice > 0 ? item.ImportPrice : existing.DonGiaNhap;
-                    existing.NhomNL = !string.IsNullOrEmpty(item.GroupName) ? item.GroupName : existing.NhomNL;
-                    existing.DVT = !string.IsNullOrEmpty(item.Unit) ? item.Unit : existing.DVT;
-
-                    MockDataService.Instance.DanhSachLichSuKho.Insert(0, new InventoryTransaction
-                    {
-                        TransactionId = "TX" + DateTime.Now.ToString("yyyyMMddHHmmssfff"),
-                        IngredientId = existing.MaNL,
-                        TransactionTime = DateTime.Now,
-                        DisplayTime = DateTime.Now.ToString("HH:mm") + " hôm nay",
-                        TransactionType = "Nhập kho Excel",
-                        Quantity = item.StockQuantity - oldTon,
-                        BalanceAfter = item.StockQuantity,
-                        PerformedBy = "Quản lý ca",
-                        Note = "Đồng bộ cập nhật từ tệp Excel"
-                    });
-
+                    item.IngredientId = existing.MaNL;
+                    dal.SyncStockFromExcel(item, performer);
                     countCapNhat++;
                 }
                 else
@@ -364,33 +337,19 @@ namespace DoAnLapTrinhTrucQuan.Forms
                     {
                         MaNL = maMoi,
                         TenNL = item.IngredientName,
-                        NhomNL = item.GroupName,
-                        DVT = item.Unit,
+                        NhomNL = string.IsNullOrWhiteSpace(item.GroupName) ? "Cà phê" : item.GroupName,
+                        DVT = string.IsNullOrWhiteSpace(item.Unit) ? "gram (g)" : item.Unit,
                         TonKhoHienTai = item.StockQuantity,
                         DinhMucToiThieu = item.MinStock,
                         DonGiaNhap = item.ImportPrice,
                         ViTriKho = "Kho quầy Bar",
                         DangSuDung = true
                     };
-                    MockDataService.Instance.DanhSachNguyenLieu.Add(newNL);
-
-                    if (item.StockQuantity > 0)
+                    if (dal.Insert(newNL, performer))
                     {
-                        MockDataService.Instance.DanhSachLichSuKho.Insert(0, new InventoryTransaction
-                        {
-                            TransactionId = "TX" + DateTime.Now.ToString("yyyyMMddHHmmssfff"),
-                            IngredientId = maMoi,
-                            TransactionTime = DateTime.Now,
-                            DisplayTime = DateTime.Now.ToString("HH:mm") + " hôm nay",
-                            TransactionType = "Nhập kho ban đầu",
-                            Quantity = item.StockQuantity,
-                            BalanceAfter = item.StockQuantity,
-                            PerformedBy = "Quản lý ca",
-                            Note = "Tạo mới nguyên liệu từ tệp Excel"
-                        });
+                        existingList.Add(newNL);
+                        countThemMoi++;
                     }
-
-                    countThemMoi++;
                 }
             }
 
@@ -403,7 +362,7 @@ namespace DoAnLapTrinhTrucQuan.Forms
 
         private void BtnXuatExcel_Click(object? sender, EventArgs e)
         {
-            var allList = MockDataService.Instance.DanhSachNguyenLieu;
+            var allList = new BLL.InventoryBLL().LoadIngredients();
 
             using (SaveFileDialog sfd = new SaveFileDialog())
             {
@@ -440,7 +399,7 @@ namespace DoAnLapTrinhTrucQuan.Forms
 
         private void BtnXemDuLieuXuat_Click(object? sender, EventArgs e)
         {
-            var allList = MockDataService.Instance.DanhSachNguyenLieu.Select(x => (Ingredient)x).ToList();
+            var allList = new BLL.InventoryBLL().LoadIngredients();
 
             using (var dlg = new dlgPreviewExcel("Dữ liệu xuất Excel", $"Tổng cộng {allList.Count} nguyên liệu trong kho hiện tại", allList))
             {
