@@ -1,4 +1,6 @@
-﻿namespace DoAnLapTrinhTrucQuan
+﻿using DoAnLapTrinhTrucQuan.Helpers;
+
+namespace DoAnLapTrinhTrucQuan
 {
     partial class ucShiftSchedule
     {
@@ -244,9 +246,9 @@
             // 
             // label47
             // 
-            label47.BackColor = Color.FromArgb(151, 244, 148);
+            label47.BackColor = UIHelper.BadgeGreenBg;
             label47.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
-            label47.ForeColor = Color.FromArgb(27, 94, 52);
+            label47.ForeColor = UIHelper.BadgeGreenText;
             label47.Location = new Point(1302, 14);
             label47.Name = "label47";
             label47.Size = new Size(172, 36);
@@ -258,7 +260,7 @@
             // 
             lHeader.AutoSize = true;
             lHeader.Font = new Font("Segoe UI", 16F, FontStyle.Bold);
-            lHeader.ForeColor = Color.FromArgb(39, 19, 16);
+            lHeader.ForeColor = UIHelper.TextMain;
             lHeader.Location = new Point(18, 25);
             lHeader.Name = "lHeader";
             lHeader.Size = new Size(267, 37);
@@ -267,11 +269,11 @@
             // 
             // btnCongbo
             // 
-            btnCongbo.BackColor = Color.FromArgb(62, 39, 35);
+            btnCongbo.BackColor = UIHelper.PrimaryCoffee;
             btnCongbo.FlatAppearance.BorderSize = 0;
             btnCongbo.FlatStyle = FlatStyle.Flat;
             btnCongbo.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
-            btnCongbo.ForeColor = Color.White;
+            btnCongbo.ForeColor = UIHelper.CardWhite;
             btnCongbo.Image = Properties.Resources.icCongbo;
             btnCongbo.Location = new Point(1410, 26);
             btnCongbo.Name = "btnCongbo";
@@ -284,11 +286,11 @@
             // 
             // btnXuatexcelnhanvien
             // 
-            btnXuatexcelnhanvien.BackColor = Color.FromArgb(255, 233, 227);
+            btnXuatexcelnhanvien.BackColor = UIHelper.RowSelected;
             btnXuatexcelnhanvien.FlatAppearance.BorderSize = 0;
             btnXuatexcelnhanvien.FlatStyle = FlatStyle.Flat;
             btnXuatexcelnhanvien.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
-            btnXuatexcelnhanvien.ForeColor = Color.FromArgb(44, 22, 14);
+            btnXuatexcelnhanvien.ForeColor = UIHelper.TextMain;
             btnXuatexcelnhanvien.Image = Properties.Resources.icLuu;
             btnXuatexcelnhanvien.ImageAlign = ContentAlignment.MiddleRight;
             btnXuatexcelnhanvien.Location = new Point(1233, 26);
@@ -301,11 +303,11 @@
             // 
             // btnSaochep
             // 
-            btnSaochep.BackColor = Color.FromArgb(255, 233, 227);
+            btnSaochep.BackColor = UIHelper.RowSelected;
             btnSaochep.FlatAppearance.BorderSize = 0;
             btnSaochep.FlatStyle = FlatStyle.Flat;
             btnSaochep.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
-            btnSaochep.ForeColor = Color.FromArgb(44, 22, 14);
+            btnSaochep.ForeColor = UIHelper.TextMain;
             btnSaochep.Image = Properties.Resources.icSaochep;
             btnSaochep.ImageAlign = ContentAlignment.MiddleRight;
             btnSaochep.Location = new Point(995, 26);
@@ -329,11 +331,11 @@
             // 
             // btnNhap
             // 
-            btnNhap.BackColor = Color.FromArgb(255, 235, 219);
+            btnNhap.BackColor = UIHelper.BadgeOrangeBg;
             btnNhap.FlatAppearance.BorderSize = 0;
             btnNhap.FlatStyle = FlatStyle.Flat;
             btnNhap.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
-            btnNhap.ForeColor = Color.FromArgb(107, 69, 38);
+            btnNhap.ForeColor = UIHelper.BadgeOrangeText;
             btnNhap.ImageAlign = ContentAlignment.MiddleRight;
             btnNhap.Location = new Point(1486, 11);
             btnNhap.Name = "btnNhap";
@@ -345,7 +347,7 @@
             // 
             // flowLayoutPanel1
             // 
-            flowLayoutPanel1.BackColor = Color.White;
+            flowLayoutPanel1.BackColor = UIHelper.CardWhite;
             flowLayoutPanel1.Controls.Add(btnTuantruoc);
             flowLayoutPanel1.Controls.Add(lblTuan);
             flowLayoutPanel1.Controls.Add(btnTuansau);
@@ -363,7 +365,7 @@
             btnTuantruoc.FlatAppearance.BorderSize = 0;
             btnTuantruoc.FlatStyle = FlatStyle.Flat;
             btnTuantruoc.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
-            btnTuantruoc.ForeColor = Color.FromArgb(44, 22, 14);
+            btnTuantruoc.ForeColor = UIHelper.TextMain;
             btnTuantruoc.ImageAlign = ContentAlignment.MiddleRight;
             btnTuantruoc.Location = new Point(9, 9);
             btnTuantruoc.Name = "btnTuantruoc";
@@ -375,9 +377,9 @@
             // 
             // lblTuan
             // 
-            lblTuan.BackColor = Color.FromArgb(255, 241, 237);
+            lblTuan.BackColor = UIHelper.BgMain;
             lblTuan.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
-            lblTuan.ForeColor = Color.FromArgb(44, 22, 14);
+            lblTuan.ForeColor = UIHelper.TextMain;
             lblTuan.Location = new Point(176, 6);
             lblTuan.Name = "lblTuan";
             lblTuan.Size = new Size(337, 52);
@@ -391,7 +393,7 @@
             btnTuansau.FlatAppearance.BorderSize = 0;
             btnTuansau.FlatStyle = FlatStyle.Flat;
             btnTuansau.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
-            btnTuansau.ForeColor = Color.FromArgb(44, 22, 14);
+            btnTuansau.ForeColor = UIHelper.TextMain;
             btnTuansau.ImageAlign = ContentAlignment.MiddleRight;
             btnTuansau.Location = new Point(519, 9);
             btnTuansau.Name = "btnTuansau";
@@ -403,9 +405,9 @@
             // 
             // label1
             // 
-            label1.BackColor = Color.FromArgb(255, 220, 195);
+            label1.BackColor = UIHelper.BadgeOrangeBg;
             label1.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
-            label1.ForeColor = Color.FromArgb(44, 22, 14);
+            label1.ForeColor = UIHelper.TextMain;
             label1.Location = new Point(686, 6);
             label1.Name = "label1";
             label1.Size = new Size(117, 52);
@@ -486,7 +488,7 @@
             // 
             // panel40
             // 
-            panel40.BackColor = Color.FromArgb(234, 221, 253);
+            panel40.BackColor = UIHelper.BadgeOrangeBg;
             panel40.Controls.Add(label137);
             panel40.Controls.Add(label138);
             panel40.Controls.Add(label139);
@@ -505,7 +507,7 @@
             // 
             label137.AutoSize = true;
             label137.Font = new Font("Segoe UI", 10.8F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            label137.ForeColor = Color.FromArgb(91, 46, 145);
+            label137.ForeColor = UIHelper.BadgeOrangeText;
             label137.Location = new Point(10, 125);
             label137.Name = "label137";
             label137.Size = new Size(123, 25);
@@ -516,7 +518,7 @@
             // 
             label138.AutoSize = true;
             label138.Font = new Font("Segoe UI", 10.8F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            label138.ForeColor = Color.FromArgb(91, 46, 145);
+            label138.ForeColor = UIHelper.BadgeOrangeText;
             label138.Location = new Point(10, 100);
             label138.Name = "label138";
             label138.Size = new Size(125, 25);
@@ -527,7 +529,7 @@
             // 
             label139.AutoSize = true;
             label139.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
-            label139.ForeColor = Color.FromArgb(91, 46, 145);
+            label139.ForeColor = UIHelper.BadgeOrangeText;
             label139.Location = new Point(10, 75);
             label139.Name = "label139";
             label139.Size = new Size(99, 25);
@@ -536,7 +538,7 @@
             // 
             // panel41
             // 
-            panel41.BackColor = Color.FromArgb(91, 46, 145);
+            panel41.BackColor = UIHelper.BadgeOrangeText;
             panel41.Location = new Point(10, 64);
             panel41.Name = "panel41";
             panel41.Size = new Size(182, 2);
@@ -546,7 +548,7 @@
             // 
             label140.AutoSize = true;
             label140.Font = new Font("Segoe UI", 10.8F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            label140.ForeColor = Color.FromArgb(91, 46, 145);
+            label140.ForeColor = UIHelper.BadgeOrangeText;
             label140.Location = new Point(10, 36);
             label140.Name = "label140";
             label140.Size = new Size(117, 25);
@@ -557,7 +559,7 @@
             // 
             label141.AutoSize = true;
             label141.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
-            label141.ForeColor = Color.FromArgb(91, 46, 145);
+            label141.ForeColor = UIHelper.BadgeOrangeText;
             label141.Location = new Point(10, 7);
             label141.Name = "label141";
             label141.Size = new Size(63, 25);
@@ -566,7 +568,7 @@
             // 
             // panel36
             // 
-            panel36.BackColor = Color.FromArgb(234, 221, 253);
+            panel36.BackColor = UIHelper.BadgeOrangeBg;
             panel36.Controls.Add(label127);
             panel36.Controls.Add(label128);
             panel36.Controls.Add(label129);
@@ -585,7 +587,7 @@
             // 
             label127.AutoSize = true;
             label127.Font = new Font("Segoe UI", 10.8F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            label127.ForeColor = Color.FromArgb(91, 46, 145);
+            label127.ForeColor = UIHelper.BadgeOrangeText;
             label127.Location = new Point(10, 125);
             label127.Name = "label127";
             label127.Size = new Size(123, 25);
@@ -596,7 +598,7 @@
             // 
             label128.AutoSize = true;
             label128.Font = new Font("Segoe UI", 10.8F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            label128.ForeColor = Color.FromArgb(91, 46, 145);
+            label128.ForeColor = UIHelper.BadgeOrangeText;
             label128.Location = new Point(10, 100);
             label128.Name = "label128";
             label128.Size = new Size(125, 25);
@@ -607,7 +609,7 @@
             // 
             label129.AutoSize = true;
             label129.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
-            label129.ForeColor = Color.FromArgb(91, 46, 145);
+            label129.ForeColor = UIHelper.BadgeOrangeText;
             label129.Location = new Point(10, 75);
             label129.Name = "label129";
             label129.Size = new Size(99, 25);
@@ -616,7 +618,7 @@
             // 
             // panel37
             // 
-            panel37.BackColor = Color.FromArgb(91, 46, 145);
+            panel37.BackColor = UIHelper.BadgeOrangeText;
             panel37.Location = new Point(10, 64);
             panel37.Name = "panel37";
             panel37.Size = new Size(182, 2);
@@ -626,7 +628,7 @@
             // 
             label130.AutoSize = true;
             label130.Font = new Font("Segoe UI", 10.8F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            label130.ForeColor = Color.FromArgb(91, 46, 145);
+            label130.ForeColor = UIHelper.BadgeOrangeText;
             label130.Location = new Point(10, 36);
             label130.Name = "label130";
             label130.Size = new Size(117, 25);
@@ -637,7 +639,7 @@
             // 
             label131.AutoSize = true;
             label131.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
-            label131.ForeColor = Color.FromArgb(91, 46, 145);
+            label131.ForeColor = UIHelper.BadgeOrangeText;
             label131.Location = new Point(10, 7);
             label131.Name = "label131";
             label131.Size = new Size(63, 25);
@@ -646,7 +648,7 @@
             // 
             // panel34
             // 
-            panel34.BackColor = Color.FromArgb(234, 221, 253);
+            panel34.BackColor = UIHelper.BadgeOrangeBg;
             panel34.Controls.Add(label122);
             panel34.Controls.Add(label123);
             panel34.Controls.Add(label124);
@@ -665,7 +667,7 @@
             // 
             label122.AutoSize = true;
             label122.Font = new Font("Segoe UI", 10.8F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            label122.ForeColor = Color.FromArgb(91, 46, 145);
+            label122.ForeColor = UIHelper.BadgeOrangeText;
             label122.Location = new Point(10, 125);
             label122.Name = "label122";
             label122.Size = new Size(123, 25);
@@ -676,7 +678,7 @@
             // 
             label123.AutoSize = true;
             label123.Font = new Font("Segoe UI", 10.8F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            label123.ForeColor = Color.FromArgb(91, 46, 145);
+            label123.ForeColor = UIHelper.BadgeOrangeText;
             label123.Location = new Point(10, 100);
             label123.Name = "label123";
             label123.Size = new Size(125, 25);
@@ -687,7 +689,7 @@
             // 
             label124.AutoSize = true;
             label124.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
-            label124.ForeColor = Color.FromArgb(91, 46, 145);
+            label124.ForeColor = UIHelper.BadgeOrangeText;
             label124.Location = new Point(10, 75);
             label124.Name = "label124";
             label124.Size = new Size(99, 25);
@@ -696,7 +698,7 @@
             // 
             // panel35
             // 
-            panel35.BackColor = Color.FromArgb(91, 46, 145);
+            panel35.BackColor = UIHelper.BadgeOrangeText;
             panel35.Location = new Point(10, 64);
             panel35.Name = "panel35";
             panel35.Size = new Size(182, 2);
@@ -706,7 +708,7 @@
             // 
             label125.AutoSize = true;
             label125.Font = new Font("Segoe UI", 10.8F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            label125.ForeColor = Color.FromArgb(91, 46, 145);
+            label125.ForeColor = UIHelper.BadgeOrangeText;
             label125.Location = new Point(10, 36);
             label125.Name = "label125";
             label125.Size = new Size(117, 25);
@@ -717,7 +719,7 @@
             // 
             label126.AutoSize = true;
             label126.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
-            label126.ForeColor = Color.FromArgb(91, 46, 145);
+            label126.ForeColor = UIHelper.BadgeOrangeText;
             label126.Location = new Point(10, 7);
             label126.Name = "label126";
             label126.Size = new Size(63, 25);
@@ -726,7 +728,7 @@
             // 
             // panel30
             // 
-            panel30.BackColor = Color.FromArgb(234, 221, 253);
+            panel30.BackColor = UIHelper.BadgeOrangeBg;
             panel30.Controls.Add(label88);
             panel30.Controls.Add(label94);
             panel30.Controls.Add(label114);
@@ -745,7 +747,7 @@
             // 
             label88.AutoSize = true;
             label88.Font = new Font("Segoe UI", 10.8F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            label88.ForeColor = Color.FromArgb(91, 46, 145);
+            label88.ForeColor = UIHelper.BadgeOrangeText;
             label88.Location = new Point(10, 125);
             label88.Name = "label88";
             label88.Size = new Size(123, 25);
@@ -756,7 +758,7 @@
             // 
             label94.AutoSize = true;
             label94.Font = new Font("Segoe UI", 10.8F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            label94.ForeColor = Color.FromArgb(91, 46, 145);
+            label94.ForeColor = UIHelper.BadgeOrangeText;
             label94.Location = new Point(10, 100);
             label94.Name = "label94";
             label94.Size = new Size(125, 25);
@@ -767,7 +769,7 @@
             // 
             label114.AutoSize = true;
             label114.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
-            label114.ForeColor = Color.FromArgb(91, 46, 145);
+            label114.ForeColor = UIHelper.BadgeOrangeText;
             label114.Location = new Point(10, 75);
             label114.Name = "label114";
             label114.Size = new Size(99, 25);
@@ -776,7 +778,7 @@
             // 
             // panel31
             // 
-            panel31.BackColor = Color.FromArgb(91, 46, 145);
+            panel31.BackColor = UIHelper.BadgeOrangeText;
             panel31.Location = new Point(10, 64);
             panel31.Name = "panel31";
             panel31.Size = new Size(182, 2);
@@ -786,7 +788,7 @@
             // 
             label115.AutoSize = true;
             label115.Font = new Font("Segoe UI", 10.8F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            label115.ForeColor = Color.FromArgb(91, 46, 145);
+            label115.ForeColor = UIHelper.BadgeOrangeText;
             label115.Location = new Point(10, 36);
             label115.Name = "label115";
             label115.Size = new Size(117, 25);
@@ -797,7 +799,7 @@
             // 
             label116.AutoSize = true;
             label116.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
-            label116.ForeColor = Color.FromArgb(91, 46, 145);
+            label116.ForeColor = UIHelper.BadgeOrangeText;
             label116.Location = new Point(10, 7);
             label116.Name = "label116";
             label116.Size = new Size(63, 25);
@@ -806,7 +808,7 @@
             // 
             // panel24
             // 
-            panel24.BackColor = Color.FromArgb(234, 221, 253);
+            panel24.BackColor = UIHelper.BadgeOrangeBg;
             panel24.Controls.Add(label99);
             panel24.Controls.Add(label100);
             panel24.Controls.Add(label101);
@@ -825,7 +827,7 @@
             // 
             label99.AutoSize = true;
             label99.Font = new Font("Segoe UI", 10.8F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            label99.ForeColor = Color.FromArgb(91, 46, 145);
+            label99.ForeColor = UIHelper.BadgeOrangeText;
             label99.Location = new Point(10, 125);
             label99.Name = "label99";
             label99.Size = new Size(123, 25);
@@ -836,7 +838,7 @@
             // 
             label100.AutoSize = true;
             label100.Font = new Font("Segoe UI", 10.8F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            label100.ForeColor = Color.FromArgb(91, 46, 145);
+            label100.ForeColor = UIHelper.BadgeOrangeText;
             label100.Location = new Point(10, 100);
             label100.Name = "label100";
             label100.Size = new Size(125, 25);
@@ -847,7 +849,7 @@
             // 
             label101.AutoSize = true;
             label101.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
-            label101.ForeColor = Color.FromArgb(91, 46, 145);
+            label101.ForeColor = UIHelper.BadgeOrangeText;
             label101.Location = new Point(10, 75);
             label101.Name = "label101";
             label101.Size = new Size(99, 25);
@@ -856,7 +858,7 @@
             // 
             // panel25
             // 
-            panel25.BackColor = Color.FromArgb(91, 46, 145);
+            panel25.BackColor = UIHelper.BadgeOrangeText;
             panel25.Location = new Point(10, 64);
             panel25.Name = "panel25";
             panel25.Size = new Size(182, 2);
@@ -866,7 +868,7 @@
             // 
             label102.AutoSize = true;
             label102.Font = new Font("Segoe UI", 10.8F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            label102.ForeColor = Color.FromArgb(91, 46, 145);
+            label102.ForeColor = UIHelper.BadgeOrangeText;
             label102.Location = new Point(10, 36);
             label102.Name = "label102";
             label102.Size = new Size(117, 25);
@@ -877,7 +879,7 @@
             // 
             label103.AutoSize = true;
             label103.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
-            label103.ForeColor = Color.FromArgb(91, 46, 145);
+            label103.ForeColor = UIHelper.BadgeOrangeText;
             label103.Location = new Point(10, 7);
             label103.Name = "label103";
             label103.Size = new Size(63, 25);
@@ -886,7 +888,7 @@
             // 
             // panel28
             // 
-            panel28.BackColor = Color.FromArgb(221, 243, 228);
+            panel28.BackColor = UIHelper.BadgeGreenBg;
             panel28.Controls.Add(label109);
             panel28.Controls.Add(label110);
             panel28.Controls.Add(label111);
@@ -905,7 +907,7 @@
             // 
             label109.AutoSize = true;
             label109.Font = new Font("Segoe UI", 10.8F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            label109.ForeColor = Color.FromArgb(27, 94, 52);
+            label109.ForeColor = UIHelper.BadgeGreenText;
             label109.Location = new Point(10, 125);
             label109.Name = "label109";
             label109.Size = new Size(123, 25);
@@ -916,7 +918,7 @@
             // 
             label110.AutoSize = true;
             label110.Font = new Font("Segoe UI", 10.8F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            label110.ForeColor = Color.FromArgb(27, 94, 52);
+            label110.ForeColor = UIHelper.BadgeGreenText;
             label110.Location = new Point(10, 100);
             label110.Name = "label110";
             label110.Size = new Size(125, 25);
@@ -927,7 +929,7 @@
             // 
             label111.AutoSize = true;
             label111.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
-            label111.ForeColor = Color.FromArgb(27, 94, 52);
+            label111.ForeColor = UIHelper.BadgeGreenText;
             label111.Location = new Point(10, 75);
             label111.Name = "label111";
             label111.Size = new Size(99, 25);
@@ -936,7 +938,7 @@
             // 
             // panel29
             // 
-            panel29.BackColor = Color.FromArgb(27, 94, 52);
+            panel29.BackColor = UIHelper.BadgeGreenText;
             panel29.Location = new Point(10, 64);
             panel29.Name = "panel29";
             panel29.Size = new Size(182, 2);
@@ -946,7 +948,7 @@
             // 
             label112.AutoSize = true;
             label112.Font = new Font("Segoe UI", 10.8F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            label112.ForeColor = Color.FromArgb(27, 94, 52);
+            label112.ForeColor = UIHelper.BadgeGreenText;
             label112.Location = new Point(10, 36);
             label112.Name = "label112";
             label112.Size = new Size(117, 25);
@@ -957,7 +959,7 @@
             // 
             label113.AutoSize = true;
             label113.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
-            label113.ForeColor = Color.FromArgb(27, 94, 52);
+            label113.ForeColor = UIHelper.BadgeGreenText;
             label113.Location = new Point(10, 7);
             label113.Name = "label113";
             label113.Size = new Size(86, 25);
@@ -966,7 +968,7 @@
             // 
             // panel26
             // 
-            panel26.BackColor = Color.FromArgb(221, 243, 228);
+            panel26.BackColor = UIHelper.BadgeGreenBg;
             panel26.Controls.Add(label46);
             panel26.Controls.Add(label45);
             panel26.Controls.Add(label104);
@@ -987,7 +989,7 @@
             // 
             label46.AutoSize = true;
             label46.Font = new Font("Segoe UI", 10.8F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            label46.ForeColor = Color.FromArgb(27, 94, 52);
+            label46.ForeColor = UIHelper.BadgeGreenText;
             label46.Location = new Point(10, 175);
             label46.Name = "label46";
             label46.Size = new Size(126, 25);
@@ -998,7 +1000,7 @@
             // 
             label45.AutoSize = true;
             label45.Font = new Font("Segoe UI", 10.8F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            label45.ForeColor = Color.FromArgb(27, 94, 52);
+            label45.ForeColor = UIHelper.BadgeGreenText;
             label45.Location = new Point(10, 150);
             label45.Name = "label45";
             label45.Size = new Size(124, 25);
@@ -1009,7 +1011,7 @@
             // 
             label104.AutoSize = true;
             label104.Font = new Font("Segoe UI", 10.8F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            label104.ForeColor = Color.FromArgb(27, 94, 52);
+            label104.ForeColor = UIHelper.BadgeGreenText;
             label104.Location = new Point(10, 125);
             label104.Name = "label104";
             label104.Size = new Size(123, 25);
@@ -1020,7 +1022,7 @@
             // 
             label105.AutoSize = true;
             label105.Font = new Font("Segoe UI", 10.8F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            label105.ForeColor = Color.FromArgb(27, 94, 52);
+            label105.ForeColor = UIHelper.BadgeGreenText;
             label105.Location = new Point(10, 100);
             label105.Name = "label105";
             label105.Size = new Size(125, 25);
@@ -1031,7 +1033,7 @@
             // 
             label106.AutoSize = true;
             label106.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
-            label106.ForeColor = Color.FromArgb(27, 94, 52);
+            label106.ForeColor = UIHelper.BadgeGreenText;
             label106.Location = new Point(10, 75);
             label106.Name = "label106";
             label106.Size = new Size(99, 25);
@@ -1040,7 +1042,7 @@
             // 
             // panel27
             // 
-            panel27.BackColor = Color.FromArgb(27, 94, 52);
+            panel27.BackColor = UIHelper.BadgeGreenText;
             panel27.Location = new Point(10, 64);
             panel27.Name = "panel27";
             panel27.Size = new Size(182, 2);
@@ -1050,7 +1052,7 @@
             // 
             label107.AutoSize = true;
             label107.Font = new Font("Segoe UI", 10.8F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            label107.ForeColor = Color.FromArgb(27, 94, 52);
+            label107.ForeColor = UIHelper.BadgeGreenText;
             label107.Location = new Point(10, 36);
             label107.Name = "label107";
             label107.Size = new Size(117, 25);
@@ -1061,7 +1063,7 @@
             // 
             label108.AutoSize = true;
             label108.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
-            label108.ForeColor = Color.FromArgb(27, 94, 52);
+            label108.ForeColor = UIHelper.BadgeGreenText;
             label108.Location = new Point(10, 7);
             label108.Name = "label108";
             label108.Size = new Size(86, 25);
@@ -1070,7 +1072,7 @@
             // 
             // panel22
             // 
-            panel22.BackColor = Color.FromArgb(221, 243, 228);
+            panel22.BackColor = UIHelper.BadgeGreenBg;
             panel22.Controls.Add(label95);
             panel22.Controls.Add(label96);
             panel22.Controls.Add(panel23);
@@ -1088,7 +1090,7 @@
             // 
             label95.AutoSize = true;
             label95.Font = new Font("Segoe UI", 10.8F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            label95.ForeColor = Color.FromArgb(27, 94, 52);
+            label95.ForeColor = UIHelper.BadgeGreenText;
             label95.Location = new Point(10, 100);
             label95.Name = "label95";
             label95.Size = new Size(125, 25);
@@ -1099,7 +1101,7 @@
             // 
             label96.AutoSize = true;
             label96.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
-            label96.ForeColor = Color.FromArgb(27, 94, 52);
+            label96.ForeColor = UIHelper.BadgeGreenText;
             label96.Location = new Point(10, 75);
             label96.Name = "label96";
             label96.Size = new Size(99, 25);
@@ -1108,7 +1110,7 @@
             // 
             // panel23
             // 
-            panel23.BackColor = Color.FromArgb(27, 94, 52);
+            panel23.BackColor = UIHelper.BadgeGreenText;
             panel23.Location = new Point(10, 64);
             panel23.Name = "panel23";
             panel23.Size = new Size(182, 2);
@@ -1118,7 +1120,7 @@
             // 
             label97.AutoSize = true;
             label97.Font = new Font("Segoe UI", 10.8F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            label97.ForeColor = Color.FromArgb(27, 94, 52);
+            label97.ForeColor = UIHelper.BadgeGreenText;
             label97.Location = new Point(10, 36);
             label97.Name = "label97";
             label97.Size = new Size(117, 25);
@@ -1129,7 +1131,7 @@
             // 
             label98.AutoSize = true;
             label98.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
-            label98.ForeColor = Color.FromArgb(27, 94, 52);
+            label98.ForeColor = UIHelper.BadgeGreenText;
             label98.Location = new Point(10, 7);
             label98.Name = "label98";
             label98.Size = new Size(86, 25);
@@ -1138,7 +1140,7 @@
             // 
             // panel20
             // 
-            panel20.BackColor = Color.FromArgb(221, 243, 228);
+            panel20.BackColor = UIHelper.BadgeGreenBg;
             panel20.Controls.Add(label89);
             panel20.Controls.Add(label90);
             panel20.Controls.Add(label91);
@@ -1157,7 +1159,7 @@
             // 
             label89.AutoSize = true;
             label89.Font = new Font("Segoe UI", 10.8F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            label89.ForeColor = Color.FromArgb(27, 94, 52);
+            label89.ForeColor = UIHelper.BadgeGreenText;
             label89.Location = new Point(10, 125);
             label89.Name = "label89";
             label89.Size = new Size(123, 25);
@@ -1168,7 +1170,7 @@
             // 
             label90.AutoSize = true;
             label90.Font = new Font("Segoe UI", 10.8F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            label90.ForeColor = Color.FromArgb(27, 94, 52);
+            label90.ForeColor = UIHelper.BadgeGreenText;
             label90.Location = new Point(10, 100);
             label90.Name = "label90";
             label90.Size = new Size(125, 25);
@@ -1179,7 +1181,7 @@
             // 
             label91.AutoSize = true;
             label91.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
-            label91.ForeColor = Color.FromArgb(27, 94, 52);
+            label91.ForeColor = UIHelper.BadgeGreenText;
             label91.Location = new Point(10, 75);
             label91.Name = "label91";
             label91.Size = new Size(99, 25);
@@ -1188,7 +1190,7 @@
             // 
             // panel21
             // 
-            panel21.BackColor = Color.FromArgb(27, 94, 52);
+            panel21.BackColor = UIHelper.BadgeGreenText;
             panel21.Location = new Point(10, 64);
             panel21.Name = "panel21";
             panel21.Size = new Size(182, 2);
@@ -1198,7 +1200,7 @@
             // 
             label92.AutoSize = true;
             label92.Font = new Font("Segoe UI", 10.8F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            label92.ForeColor = Color.FromArgb(27, 94, 52);
+            label92.ForeColor = UIHelper.BadgeGreenText;
             label92.Location = new Point(10, 36);
             label92.Name = "label92";
             label92.Size = new Size(117, 25);
@@ -1209,7 +1211,7 @@
             // 
             label93.AutoSize = true;
             label93.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
-            label93.ForeColor = Color.FromArgb(27, 94, 52);
+            label93.ForeColor = UIHelper.BadgeGreenText;
             label93.Location = new Point(10, 7);
             label93.Name = "label93";
             label93.Size = new Size(86, 25);
@@ -1218,7 +1220,7 @@
             // 
             // panel14
             // 
-            panel14.BackColor = Color.FromArgb(221, 243, 228);
+            panel14.BackColor = UIHelper.BadgeGreenBg;
             panel14.Controls.Add(label36);
             panel14.Controls.Add(label37);
             panel14.Controls.Add(label38);
@@ -1237,7 +1239,7 @@
             // 
             label36.AutoSize = true;
             label36.Font = new Font("Segoe UI", 10.8F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            label36.ForeColor = Color.FromArgb(27, 94, 52);
+            label36.ForeColor = UIHelper.BadgeGreenText;
             label36.Location = new Point(10, 125);
             label36.Name = "label36";
             label36.Size = new Size(123, 25);
@@ -1248,7 +1250,7 @@
             // 
             label37.AutoSize = true;
             label37.Font = new Font("Segoe UI", 10.8F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            label37.ForeColor = Color.FromArgb(27, 94, 52);
+            label37.ForeColor = UIHelper.BadgeGreenText;
             label37.Location = new Point(10, 100);
             label37.Name = "label37";
             label37.Size = new Size(125, 25);
@@ -1259,7 +1261,7 @@
             // 
             label38.AutoSize = true;
             label38.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
-            label38.ForeColor = Color.FromArgb(27, 94, 52);
+            label38.ForeColor = UIHelper.BadgeGreenText;
             label38.Location = new Point(10, 75);
             label38.Name = "label38";
             label38.Size = new Size(99, 25);
@@ -1268,7 +1270,7 @@
             // 
             // panel15
             // 
-            panel15.BackColor = Color.FromArgb(27, 94, 52);
+            panel15.BackColor = UIHelper.BadgeGreenText;
             panel15.Location = new Point(10, 64);
             panel15.Name = "panel15";
             panel15.Size = new Size(182, 2);
@@ -1278,7 +1280,7 @@
             // 
             label52.AutoSize = true;
             label52.Font = new Font("Segoe UI", 10.8F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            label52.ForeColor = Color.FromArgb(27, 94, 52);
+            label52.ForeColor = UIHelper.BadgeGreenText;
             label52.Location = new Point(10, 36);
             label52.Name = "label52";
             label52.Size = new Size(117, 25);
@@ -1289,7 +1291,7 @@
             // 
             label59.AutoSize = true;
             label59.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
-            label59.ForeColor = Color.FromArgb(27, 94, 52);
+            label59.ForeColor = UIHelper.BadgeGreenText;
             label59.Location = new Point(10, 7);
             label59.Name = "label59";
             label59.Size = new Size(86, 25);
@@ -1298,7 +1300,7 @@
             // 
             // panel12
             // 
-            panel12.BackColor = Color.FromArgb(221, 235, 255);
+            panel12.BackColor = UIHelper.BadgeGreenBg;
             panel12.Controls.Add(label73);
             panel12.Controls.Add(label74);
             panel12.Controls.Add(label75);
@@ -1319,7 +1321,7 @@
             // 
             label73.AutoSize = true;
             label73.Font = new Font("Segoe UI", 10.8F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            label73.ForeColor = Color.FromArgb(30, 78, 140);
+            label73.ForeColor = UIHelper.BadgeGreenText;
             label73.Location = new Point(10, 175);
             label73.Name = "label73";
             label73.Size = new Size(126, 25);
@@ -1330,7 +1332,7 @@
             // 
             label74.AutoSize = true;
             label74.Font = new Font("Segoe UI", 10.8F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            label74.ForeColor = Color.FromArgb(30, 78, 140);
+            label74.ForeColor = UIHelper.BadgeGreenText;
             label74.Location = new Point(10, 150);
             label74.Name = "label74";
             label74.Size = new Size(124, 25);
@@ -1341,7 +1343,7 @@
             // 
             label75.AutoSize = true;
             label75.Font = new Font("Segoe UI", 10.8F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            label75.ForeColor = Color.FromArgb(30, 78, 140);
+            label75.ForeColor = UIHelper.BadgeGreenText;
             label75.Location = new Point(10, 125);
             label75.Name = "label75";
             label75.Size = new Size(123, 25);
@@ -1352,7 +1354,7 @@
             // 
             label76.AutoSize = true;
             label76.Font = new Font("Segoe UI", 10.8F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            label76.ForeColor = Color.FromArgb(30, 78, 140);
+            label76.ForeColor = UIHelper.BadgeGreenText;
             label76.Location = new Point(10, 100);
             label76.Name = "label76";
             label76.Size = new Size(125, 25);
@@ -1363,7 +1365,7 @@
             // 
             label77.AutoSize = true;
             label77.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
-            label77.ForeColor = Color.FromArgb(30, 78, 140);
+            label77.ForeColor = UIHelper.BadgeGreenText;
             label77.Location = new Point(10, 75);
             label77.Name = "label77";
             label77.Size = new Size(99, 25);
@@ -1372,7 +1374,7 @@
             // 
             // panel13
             // 
-            panel13.BackColor = Color.FromArgb(30, 78, 140);
+            panel13.BackColor = UIHelper.BadgeGreenText;
             panel13.Location = new Point(10, 64);
             panel13.Name = "panel13";
             panel13.Size = new Size(182, 2);
@@ -1382,7 +1384,7 @@
             // 
             label78.AutoSize = true;
             label78.Font = new Font("Segoe UI", 10.8F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            label78.ForeColor = Color.FromArgb(30, 78, 140);
+            label78.ForeColor = UIHelper.BadgeGreenText;
             label78.Location = new Point(10, 36);
             label78.Name = "label78";
             label78.Size = new Size(107, 25);
@@ -1393,7 +1395,7 @@
             // 
             label79.AutoSize = true;
             label79.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
-            label79.ForeColor = Color.FromArgb(30, 78, 140);
+            label79.ForeColor = UIHelper.BadgeGreenText;
             label79.Location = new Point(10, 7);
             label79.Name = "label79";
             label79.Size = new Size(81, 25);
@@ -1402,7 +1404,7 @@
             // 
             // panel10
             // 
-            panel10.BackColor = Color.FromArgb(221, 235, 255);
+            panel10.BackColor = UIHelper.BadgeGreenBg;
             panel10.Controls.Add(label66);
             panel10.Controls.Add(label67);
             panel10.Controls.Add(label68);
@@ -1423,7 +1425,7 @@
             // 
             label66.AutoSize = true;
             label66.Font = new Font("Segoe UI", 10.8F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            label66.ForeColor = Color.FromArgb(30, 78, 140);
+            label66.ForeColor = UIHelper.BadgeGreenText;
             label66.Location = new Point(10, 175);
             label66.Name = "label66";
             label66.Size = new Size(126, 25);
@@ -1434,7 +1436,7 @@
             // 
             label67.AutoSize = true;
             label67.Font = new Font("Segoe UI", 10.8F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            label67.ForeColor = Color.FromArgb(30, 78, 140);
+            label67.ForeColor = UIHelper.BadgeGreenText;
             label67.Location = new Point(10, 150);
             label67.Name = "label67";
             label67.Size = new Size(124, 25);
@@ -1445,7 +1447,7 @@
             // 
             label68.AutoSize = true;
             label68.Font = new Font("Segoe UI", 10.8F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            label68.ForeColor = Color.FromArgb(30, 78, 140);
+            label68.ForeColor = UIHelper.BadgeGreenText;
             label68.Location = new Point(10, 125);
             label68.Name = "label68";
             label68.Size = new Size(123, 25);
@@ -1456,7 +1458,7 @@
             // 
             label69.AutoSize = true;
             label69.Font = new Font("Segoe UI", 10.8F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            label69.ForeColor = Color.FromArgb(30, 78, 140);
+            label69.ForeColor = UIHelper.BadgeGreenText;
             label69.Location = new Point(10, 100);
             label69.Name = "label69";
             label69.Size = new Size(125, 25);
@@ -1467,7 +1469,7 @@
             // 
             label70.AutoSize = true;
             label70.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
-            label70.ForeColor = Color.FromArgb(30, 78, 140);
+            label70.ForeColor = UIHelper.BadgeGreenText;
             label70.Location = new Point(10, 75);
             label70.Name = "label70";
             label70.Size = new Size(99, 25);
@@ -1476,7 +1478,7 @@
             // 
             // panel11
             // 
-            panel11.BackColor = Color.FromArgb(30, 78, 140);
+            panel11.BackColor = UIHelper.BadgeGreenText;
             panel11.Location = new Point(10, 64);
             panel11.Name = "panel11";
             panel11.Size = new Size(182, 2);
@@ -1486,7 +1488,7 @@
             // 
             label71.AutoSize = true;
             label71.Font = new Font("Segoe UI", 10.8F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            label71.ForeColor = Color.FromArgb(30, 78, 140);
+            label71.ForeColor = UIHelper.BadgeGreenText;
             label71.Location = new Point(10, 36);
             label71.Name = "label71";
             label71.Size = new Size(107, 25);
@@ -1497,7 +1499,7 @@
             // 
             label72.AutoSize = true;
             label72.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
-            label72.ForeColor = Color.FromArgb(30, 78, 140);
+            label72.ForeColor = UIHelper.BadgeGreenText;
             label72.Location = new Point(10, 7);
             label72.Name = "label72";
             label72.Size = new Size(81, 25);
@@ -1506,7 +1508,7 @@
             // 
             // panel8
             // 
-            panel8.BackColor = Color.FromArgb(221, 235, 255);
+            panel8.BackColor = UIHelper.BadgeGreenBg;
             panel8.Controls.Add(label61);
             panel8.Controls.Add(label62);
             panel8.Controls.Add(label63);
@@ -1525,7 +1527,7 @@
             // 
             label61.AutoSize = true;
             label61.Font = new Font("Segoe UI", 10.8F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            label61.ForeColor = Color.FromArgb(30, 78, 140);
+            label61.ForeColor = UIHelper.BadgeGreenText;
             label61.Location = new Point(10, 125);
             label61.Name = "label61";
             label61.Size = new Size(123, 25);
@@ -1536,7 +1538,7 @@
             // 
             label62.AutoSize = true;
             label62.Font = new Font("Segoe UI", 10.8F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            label62.ForeColor = Color.FromArgb(30, 78, 140);
+            label62.ForeColor = UIHelper.BadgeGreenText;
             label62.Location = new Point(10, 100);
             label62.Name = "label62";
             label62.Size = new Size(125, 25);
@@ -1547,7 +1549,7 @@
             // 
             label63.AutoSize = true;
             label63.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
-            label63.ForeColor = Color.FromArgb(30, 78, 140);
+            label63.ForeColor = UIHelper.BadgeGreenText;
             label63.Location = new Point(10, 75);
             label63.Name = "label63";
             label63.Size = new Size(99, 25);
@@ -1556,7 +1558,7 @@
             // 
             // panel9
             // 
-            panel9.BackColor = Color.FromArgb(30, 78, 140);
+            panel9.BackColor = UIHelper.BadgeGreenText;
             panel9.Location = new Point(10, 64);
             panel9.Name = "panel9";
             panel9.Size = new Size(182, 2);
@@ -1566,7 +1568,7 @@
             // 
             label64.AutoSize = true;
             label64.Font = new Font("Segoe UI", 10.8F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            label64.ForeColor = Color.FromArgb(30, 78, 140);
+            label64.ForeColor = UIHelper.BadgeGreenText;
             label64.Location = new Point(10, 36);
             label64.Name = "label64";
             label64.Size = new Size(107, 25);
@@ -1577,7 +1579,7 @@
             // 
             label65.AutoSize = true;
             label65.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
-            label65.ForeColor = Color.FromArgb(30, 78, 140);
+            label65.ForeColor = UIHelper.BadgeGreenText;
             label65.Location = new Point(10, 7);
             label65.Name = "label65";
             label65.Size = new Size(81, 25);
@@ -1586,7 +1588,7 @@
             // 
             // panel6
             // 
-            panel6.BackColor = Color.FromArgb(221, 235, 255);
+            panel6.BackColor = UIHelper.BadgeGreenBg;
             panel6.Controls.Add(label53);
             panel6.Controls.Add(label54);
             panel6.Controls.Add(label55);
@@ -1606,7 +1608,7 @@
             // 
             label53.AutoSize = true;
             label53.Font = new Font("Segoe UI", 10.8F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            label53.ForeColor = Color.FromArgb(30, 78, 140);
+            label53.ForeColor = UIHelper.BadgeGreenText;
             label53.Location = new Point(10, 150);
             label53.Name = "label53";
             label53.Size = new Size(124, 25);
@@ -1617,7 +1619,7 @@
             // 
             label54.AutoSize = true;
             label54.Font = new Font("Segoe UI", 10.8F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            label54.ForeColor = Color.FromArgb(30, 78, 140);
+            label54.ForeColor = UIHelper.BadgeGreenText;
             label54.Location = new Point(10, 125);
             label54.Name = "label54";
             label54.Size = new Size(123, 25);
@@ -1628,7 +1630,7 @@
             // 
             label55.AutoSize = true;
             label55.Font = new Font("Segoe UI", 10.8F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            label55.ForeColor = Color.FromArgb(30, 78, 140);
+            label55.ForeColor = UIHelper.BadgeGreenText;
             label55.Location = new Point(10, 100);
             label55.Name = "label55";
             label55.Size = new Size(125, 25);
@@ -1639,7 +1641,7 @@
             // 
             label56.AutoSize = true;
             label56.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
-            label56.ForeColor = Color.FromArgb(30, 78, 140);
+            label56.ForeColor = UIHelper.BadgeGreenText;
             label56.Location = new Point(10, 75);
             label56.Name = "label56";
             label56.Size = new Size(99, 25);
@@ -1648,7 +1650,7 @@
             // 
             // panel7
             // 
-            panel7.BackColor = Color.FromArgb(30, 78, 140);
+            panel7.BackColor = UIHelper.BadgeGreenText;
             panel7.Location = new Point(10, 64);
             panel7.Name = "panel7";
             panel7.Size = new Size(182, 2);
@@ -1658,7 +1660,7 @@
             // 
             label57.AutoSize = true;
             label57.Font = new Font("Segoe UI", 10.8F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            label57.ForeColor = Color.FromArgb(30, 78, 140);
+            label57.ForeColor = UIHelper.BadgeGreenText;
             label57.Location = new Point(10, 36);
             label57.Name = "label57";
             label57.Size = new Size(107, 25);
@@ -1669,7 +1671,7 @@
             // 
             label58.AutoSize = true;
             label58.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
-            label58.ForeColor = Color.FromArgb(30, 78, 140);
+            label58.ForeColor = UIHelper.BadgeGreenText;
             label58.Location = new Point(10, 7);
             label58.Name = "label58";
             label58.Size = new Size(81, 25);
@@ -1678,7 +1680,7 @@
             // 
             // panel4
             // 
-            panel4.BackColor = Color.FromArgb(221, 235, 255);
+            panel4.BackColor = UIHelper.BadgeGreenBg;
             panel4.Controls.Add(label48);
             panel4.Controls.Add(label49);
             panel4.Controls.Add(panel5);
@@ -1696,7 +1698,7 @@
             // 
             label48.AutoSize = true;
             label48.Font = new Font("Segoe UI", 10.8F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            label48.ForeColor = Color.FromArgb(30, 78, 140);
+            label48.ForeColor = UIHelper.BadgeGreenText;
             label48.Location = new Point(10, 100);
             label48.Name = "label48";
             label48.Size = new Size(125, 25);
@@ -1707,7 +1709,7 @@
             // 
             label49.AutoSize = true;
             label49.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
-            label49.ForeColor = Color.FromArgb(30, 78, 140);
+            label49.ForeColor = UIHelper.BadgeGreenText;
             label49.Location = new Point(10, 75);
             label49.Name = "label49";
             label49.Size = new Size(99, 25);
@@ -1716,7 +1718,7 @@
             // 
             // panel5
             // 
-            panel5.BackColor = Color.FromArgb(30, 78, 140);
+            panel5.BackColor = UIHelper.BadgeGreenText;
             panel5.Location = new Point(10, 64);
             panel5.Name = "panel5";
             panel5.Size = new Size(182, 2);
@@ -1726,7 +1728,7 @@
             // 
             label50.AutoSize = true;
             label50.Font = new Font("Segoe UI", 10.8F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            label50.ForeColor = Color.FromArgb(30, 78, 140);
+            label50.ForeColor = UIHelper.BadgeGreenText;
             label50.Location = new Point(10, 36);
             label50.Name = "label50";
             label50.Size = new Size(107, 25);
@@ -1737,7 +1739,7 @@
             // 
             label51.AutoSize = true;
             label51.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
-            label51.ForeColor = Color.FromArgb(30, 78, 140);
+            label51.ForeColor = UIHelper.BadgeGreenText;
             label51.Location = new Point(10, 7);
             label51.Name = "label51";
             label51.Size = new Size(81, 25);
@@ -1746,7 +1748,7 @@
             // 
             // panel2
             // 
-            panel2.BackColor = Color.FromArgb(221, 235, 255);
+            panel2.BackColor = UIHelper.BadgeGreenBg;
             panel2.Controls.Add(label39);
             panel2.Controls.Add(label40);
             panel2.Controls.Add(label41);
@@ -1766,7 +1768,7 @@
             // 
             label39.AutoSize = true;
             label39.Font = new Font("Segoe UI", 10.8F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            label39.ForeColor = Color.FromArgb(30, 78, 140);
+            label39.ForeColor = UIHelper.BadgeGreenText;
             label39.Location = new Point(10, 150);
             label39.Name = "label39";
             label39.Size = new Size(124, 25);
@@ -1777,7 +1779,7 @@
             // 
             label40.AutoSize = true;
             label40.Font = new Font("Segoe UI", 10.8F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            label40.ForeColor = Color.FromArgb(30, 78, 140);
+            label40.ForeColor = UIHelper.BadgeGreenText;
             label40.Location = new Point(10, 125);
             label40.Name = "label40";
             label40.Size = new Size(123, 25);
@@ -1788,7 +1790,7 @@
             // 
             label41.AutoSize = true;
             label41.Font = new Font("Segoe UI", 10.8F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            label41.ForeColor = Color.FromArgb(30, 78, 140);
+            label41.ForeColor = UIHelper.BadgeGreenText;
             label41.Location = new Point(10, 100);
             label41.Name = "label41";
             label41.Size = new Size(125, 25);
@@ -1799,7 +1801,7 @@
             // 
             label42.AutoSize = true;
             label42.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
-            label42.ForeColor = Color.FromArgb(30, 78, 140);
+            label42.ForeColor = UIHelper.BadgeGreenText;
             label42.Location = new Point(10, 75);
             label42.Name = "label42";
             label42.Size = new Size(99, 25);
@@ -1808,7 +1810,7 @@
             // 
             // panel3
             // 
-            panel3.BackColor = Color.FromArgb(30, 78, 140);
+            panel3.BackColor = UIHelper.BadgeGreenText;
             panel3.Location = new Point(10, 64);
             panel3.Name = "panel3";
             panel3.Size = new Size(182, 2);
@@ -1818,7 +1820,7 @@
             // 
             label43.AutoSize = true;
             label43.Font = new Font("Segoe UI", 10.8F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            label43.ForeColor = Color.FromArgb(30, 78, 140);
+            label43.ForeColor = UIHelper.BadgeGreenText;
             label43.Location = new Point(10, 36);
             label43.Name = "label43";
             label43.Size = new Size(107, 25);
@@ -1829,7 +1831,7 @@
             // 
             label44.AutoSize = true;
             label44.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
-            label44.ForeColor = Color.FromArgb(30, 78, 140);
+            label44.ForeColor = UIHelper.BadgeGreenText;
             label44.Location = new Point(10, 7);
             label44.Name = "label44";
             label44.Size = new Size(81, 25);
@@ -1867,7 +1869,7 @@
             // 
             label31.AutoSize = true;
             label31.Dock = DockStyle.Fill;
-            label31.ForeColor = Color.FromArgb(110, 120, 133);
+            label31.ForeColor = UIHelper.TextMuted;
             label31.Location = new Point(3, 23);
             label31.Name = "label31";
             label31.Size = new Size(199, 23);
@@ -1906,7 +1908,7 @@
             // 
             label29.AutoSize = true;
             label29.Dock = DockStyle.Fill;
-            label29.ForeColor = Color.FromArgb(110, 120, 133);
+            label29.ForeColor = UIHelper.TextMuted;
             label29.Location = new Point(3, 23);
             label29.Name = "label29";
             label29.Size = new Size(199, 23);
@@ -1945,7 +1947,7 @@
             // 
             label27.AutoSize = true;
             label27.Dock = DockStyle.Fill;
-            label27.ForeColor = Color.FromArgb(110, 120, 133);
+            label27.ForeColor = UIHelper.TextMuted;
             label27.Location = new Point(3, 23);
             label27.Name = "label27";
             label27.Size = new Size(199, 23);
@@ -1984,7 +1986,7 @@
             // 
             label25.AutoSize = true;
             label25.Dock = DockStyle.Fill;
-            label25.ForeColor = Color.FromArgb(110, 120, 133);
+            label25.ForeColor = UIHelper.TextMuted;
             label25.Location = new Point(3, 23);
             label25.Name = "label25";
             label25.Size = new Size(199, 23);
@@ -2023,7 +2025,7 @@
             // 
             label23.AutoSize = true;
             label23.Dock = DockStyle.Fill;
-            label23.ForeColor = Color.FromArgb(110, 120, 133);
+            label23.ForeColor = UIHelper.TextMuted;
             label23.Location = new Point(3, 23);
             label23.Name = "label23";
             label23.Size = new Size(199, 23);
@@ -2062,7 +2064,7 @@
             // 
             label21.AutoSize = true;
             label21.Dock = DockStyle.Fill;
-            label21.ForeColor = Color.FromArgb(110, 120, 133);
+            label21.ForeColor = UIHelper.TextMuted;
             label21.Location = new Point(3, 23);
             label21.Name = "label21";
             label21.Size = new Size(199, 23);
@@ -2074,7 +2076,7 @@
             // 
             lbGMT.AutoSize = true;
             lbGMT.Dock = DockStyle.Fill;
-            lbGMT.ForeColor = Color.FromArgb(110, 120, 133);
+            lbGMT.ForeColor = UIHelper.TextMuted;
             lbGMT.Location = new Point(4, 1);
             lbGMT.Name = "lbGMT";
             lbGMT.Size = new Size(104, 52);
@@ -2107,7 +2109,7 @@
             // 
             label2.AutoSize = true;
             label2.Dock = DockStyle.Top;
-            label2.ForeColor = Color.FromArgb(110, 120, 133);
+            label2.ForeColor = UIHelper.TextMuted;
             label2.Location = new Point(3, 0);
             label2.Name = "label2";
             label2.Size = new Size(98, 20);
@@ -2119,7 +2121,7 @@
             // 
             label3.AutoSize = true;
             label3.Dock = DockStyle.Top;
-            label3.ForeColor = Color.FromArgb(110, 120, 133);
+            label3.ForeColor = UIHelper.TextMuted;
             label3.Location = new Point(3, 44);
             label3.Name = "label3";
             label3.Size = new Size(98, 20);
@@ -2131,7 +2133,7 @@
             // 
             label4.AutoSize = true;
             label4.Dock = DockStyle.Top;
-            label4.ForeColor = Color.FromArgb(110, 120, 133);
+            label4.ForeColor = UIHelper.TextMuted;
             label4.Location = new Point(3, 88);
             label4.Name = "label4";
             label4.Size = new Size(98, 20);
@@ -2143,7 +2145,7 @@
             // 
             label5.AutoSize = true;
             label5.Dock = DockStyle.Top;
-            label5.ForeColor = Color.FromArgb(110, 120, 133);
+            label5.ForeColor = UIHelper.TextMuted;
             label5.Location = new Point(3, 134);
             label5.Name = "label5";
             label5.Size = new Size(98, 20);
@@ -2155,7 +2157,7 @@
             // 
             label6.AutoSize = true;
             label6.Dock = DockStyle.Top;
-            label6.ForeColor = Color.FromArgb(110, 120, 133);
+            label6.ForeColor = UIHelper.TextMuted;
             label6.Location = new Point(3, 176);
             label6.Name = "label6";
             label6.Size = new Size(98, 20);
@@ -2189,7 +2191,7 @@
             // 
             label7.AutoSize = true;
             label7.Dock = DockStyle.Top;
-            label7.ForeColor = Color.FromArgb(110, 120, 133);
+            label7.ForeColor = UIHelper.TextMuted;
             label7.Location = new Point(3, 0);
             label7.Name = "label7";
             label7.Size = new Size(98, 20);
@@ -2201,7 +2203,7 @@
             // 
             label8.AutoSize = true;
             label8.Dock = DockStyle.Top;
-            label8.ForeColor = Color.FromArgb(110, 120, 133);
+            label8.ForeColor = UIHelper.TextMuted;
             label8.Location = new Point(3, 44);
             label8.Name = "label8";
             label8.Size = new Size(98, 20);
@@ -2213,7 +2215,7 @@
             // 
             label9.AutoSize = true;
             label9.Dock = DockStyle.Top;
-            label9.ForeColor = Color.FromArgb(110, 120, 133);
+            label9.ForeColor = UIHelper.TextMuted;
             label9.Location = new Point(3, 88);
             label9.Name = "label9";
             label9.Size = new Size(98, 20);
@@ -2225,7 +2227,7 @@
             // 
             label10.AutoSize = true;
             label10.Dock = DockStyle.Top;
-            label10.ForeColor = Color.FromArgb(110, 120, 133);
+            label10.ForeColor = UIHelper.TextMuted;
             label10.Location = new Point(3, 132);
             label10.Name = "label10";
             label10.Size = new Size(98, 20);
@@ -2237,7 +2239,7 @@
             // 
             label11.AutoSize = true;
             label11.Dock = DockStyle.Top;
-            label11.ForeColor = Color.FromArgb(110, 120, 133);
+            label11.ForeColor = UIHelper.TextMuted;
             label11.Location = new Point(3, 176);
             label11.Name = "label11";
             label11.Size = new Size(98, 20);
@@ -2272,7 +2274,7 @@
             // 
             label12.AutoSize = true;
             label12.Dock = DockStyle.Top;
-            label12.ForeColor = Color.FromArgb(110, 120, 133);
+            label12.ForeColor = UIHelper.TextMuted;
             label12.Location = new Point(3, 0);
             label12.Name = "label12";
             label12.Size = new Size(98, 20);
@@ -2284,7 +2286,7 @@
             // 
             label13.AutoSize = true;
             label13.Dock = DockStyle.Top;
-            label13.ForeColor = Color.FromArgb(110, 120, 133);
+            label13.ForeColor = UIHelper.TextMuted;
             label13.Location = new Point(3, 39);
             label13.Name = "label13";
             label13.Size = new Size(98, 20);
@@ -2296,7 +2298,7 @@
             // 
             label14.AutoSize = true;
             label14.Dock = DockStyle.Top;
-            label14.ForeColor = Color.FromArgb(110, 120, 133);
+            label14.ForeColor = UIHelper.TextMuted;
             label14.Location = new Point(3, 78);
             label14.Name = "label14";
             label14.Size = new Size(98, 20);
@@ -2308,7 +2310,7 @@
             // 
             label15.AutoSize = true;
             label15.Dock = DockStyle.Top;
-            label15.ForeColor = Color.FromArgb(110, 120, 133);
+            label15.ForeColor = UIHelper.TextMuted;
             label15.Location = new Point(3, 117);
             label15.Name = "label15";
             label15.Size = new Size(98, 20);
@@ -2320,7 +2322,7 @@
             // 
             label16.AutoSize = true;
             label16.Dock = DockStyle.Top;
-            label16.ForeColor = Color.FromArgb(110, 120, 133);
+            label16.ForeColor = UIHelper.TextMuted;
             label16.Location = new Point(3, 156);
             label16.Name = "label16";
             label16.Size = new Size(98, 20);
@@ -2332,7 +2334,7 @@
             // 
             label17.AutoSize = true;
             label17.Dock = DockStyle.Bottom;
-            label17.ForeColor = Color.FromArgb(110, 120, 133);
+            label17.ForeColor = UIHelper.TextMuted;
             label17.Location = new Point(3, 203);
             label17.Name = "label17";
             label17.Size = new Size(98, 20);
@@ -2372,7 +2374,7 @@
             // 
             label19.AutoSize = true;
             label19.Dock = DockStyle.Fill;
-            label19.ForeColor = Color.FromArgb(110, 120, 133);
+            label19.ForeColor = UIHelper.TextMuted;
             label19.Location = new Point(3, 23);
             label19.Name = "label19";
             label19.Size = new Size(199, 23);
@@ -2382,7 +2384,7 @@
             // 
             // pnlSangt2
             // 
-            pnlSangt2.BackColor = Color.FromArgb(221, 235, 255);
+            pnlSangt2.BackColor = UIHelper.BadgeGreenBg;
             pnlSangt2.Controls.Add(label35);
             pnlSangt2.Controls.Add(label34);
             pnlSangt2.Controls.Add(label33);
@@ -2390,7 +2392,7 @@
             pnlSangt2.Controls.Add(label32);
             pnlSangt2.Controls.Add(lbSangt2);
             pnlSangt2.Dock = DockStyle.Fill;
-            pnlSangt2.ForeColor = SystemColors.ControlLightLight;
+            pnlSangt2.ForeColor = UIHelper.BadgeGreenText;
             pnlSangt2.Location = new Point(117, 59);
             pnlSangt2.Margin = new Padding(5);
             pnlSangt2.Name = "pnlSangt2";
@@ -2401,7 +2403,7 @@
             // 
             label35.AutoSize = true;
             label35.Font = new Font("Segoe UI", 10.8F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            label35.ForeColor = Color.FromArgb(30, 78, 140);
+            label35.ForeColor = UIHelper.BadgeGreenText;
             label35.Location = new Point(10, 125);
             label35.Name = "label35";
             label35.Size = new Size(123, 25);
@@ -2412,7 +2414,7 @@
             // 
             label34.AutoSize = true;
             label34.Font = new Font("Segoe UI", 10.8F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            label34.ForeColor = Color.FromArgb(30, 78, 140);
+            label34.ForeColor = UIHelper.BadgeGreenText;
             label34.Location = new Point(10, 100);
             label34.Name = "label34";
             label34.Size = new Size(125, 25);
@@ -2423,7 +2425,7 @@
             // 
             label33.AutoSize = true;
             label33.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
-            label33.ForeColor = Color.FromArgb(30, 78, 140);
+            label33.ForeColor = UIHelper.BadgeGreenText;
             label33.Location = new Point(10, 75);
             label33.Name = "label33";
             label33.Size = new Size(99, 25);
@@ -2432,7 +2434,7 @@
             // 
             // panel1
             // 
-            panel1.BackColor = Color.FromArgb(30, 78, 140);
+            panel1.BackColor = UIHelper.BadgeGreenText;
             panel1.Location = new Point(10, 64);
             panel1.Name = "panel1";
             panel1.Size = new Size(182, 2);
@@ -2442,7 +2444,7 @@
             // 
             label32.AutoSize = true;
             label32.Font = new Font("Segoe UI", 10.8F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            label32.ForeColor = Color.FromArgb(30, 78, 140);
+            label32.ForeColor = UIHelper.BadgeGreenText;
             label32.Location = new Point(10, 36);
             label32.Name = "label32";
             label32.Size = new Size(107, 25);
@@ -2453,7 +2455,7 @@
             // 
             lbSangt2.AutoSize = true;
             lbSangt2.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
-            lbSangt2.ForeColor = Color.FromArgb(30, 78, 140);
+            lbSangt2.ForeColor = UIHelper.BadgeGreenText;
             lbSangt2.Location = new Point(10, 7);
             lbSangt2.Name = "lbSangt2";
             lbSangt2.Size = new Size(81, 25);
@@ -2464,7 +2466,7 @@
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
-            BackColor = Color.FromArgb(255, 248, 246);
+            BackColor = UIHelper.BgMain;
             Controls.Add(pnlCard);
             Controls.Add(btnSaochep);
             Controls.Add(btnXuatexcelnhanvien);

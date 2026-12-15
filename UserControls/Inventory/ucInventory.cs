@@ -307,14 +307,14 @@ namespace DoAnLapTrinhTrucQuan.UserControls
             if (ing.IsActive)
             {
                 btnNgungSuDung.Text = "Ngừng sử dụng";
-                btnNgungSuDung.ForeColor = Color.FromArgb(229, 57, 53);
-                btnNgungSuDung.BorderColor = Color.FromArgb(229, 57, 53);
+                btnNgungSuDung.ForeColor = UIHelper.DangerRed;
+                btnNgungSuDung.BorderColor = UIHelper.DangerRed;
             }
             else
             {
                 btnNgungSuDung.Text = "Kích hoạt lại";
-                btnNgungSuDung.ForeColor = Color.FromArgb(46, 125, 50);
-                btnNgungSuDung.BorderColor = Color.FromArgb(46, 125, 50);
+                btnNgungSuDung.ForeColor = UIHelper.BadgeGreenText;
+                btnNgungSuDung.BorderColor = UIHelper.BadgeGreenText;
             }
 
             // Tải thẻ kho (lịch sử)
@@ -547,14 +547,14 @@ namespace DoAnLapTrinhTrucQuan.UserControls
             bool isSelected = (e.State & DataGridViewElementStates.Selected) != 0;
 
             // Nền dòng - dùng màu kem ấm chuẩn Mộc Café
-            Color backColor = isSelected ? UIHelper.RowSelected : (e.RowIndex % 2 == 1 ? Color.FromArgb(253, 250, 246) : Color.White);
+            Color backColor = isSelected ? UIHelper.RowSelected : (e.RowIndex % 2 == 1 ? UIHelper.BgMain : UIHelper.CardWhite);
             using (var brush = new SolidBrush(backColor))
             {
                 e.Graphics.FillRectangle(brush, e.CellBounds);
             }
 
             // Đường phân cách mờ nhẹ
-            using (var pen = new Pen(Color.FromArgb(242, 236, 230), 1f))
+            using (var pen = new Pen(UIHelper.BorderColor, 1f))
             {
                 e.Graphics.DrawLine(pen, e.CellBounds.Left, e.CellBounds.Bottom - 1, e.CellBounds.Right, e.CellBounds.Bottom - 1);
             }
@@ -651,25 +651,11 @@ namespace DoAnLapTrinhTrucQuan.UserControls
                 text = "An toàn";
             }
 
-            int badgeWidth = Math.Min(cellBounds.Width - 12, 106);
-            int badgeHeight = 24;
-            int badgeX = cellBounds.X + (cellBounds.Width - badgeWidth) / 2;
-            int badgeY = cellBounds.Y + (cellBounds.Height - badgeHeight) / 2;
-            var badgeRect = new Rectangle(badgeX, badgeY, badgeWidth, badgeHeight);
-
-            g.SmoothingMode = SmoothingMode.AntiAlias;
-
-            // Vẽ nền bo tròn capsule
-            using (var path = UIHelper.GetCapsulePath(badgeRect))
-            using (var brush = new SolidBrush(bgBadge))
+            UIHelper.DrawCenteredStatusBadge(g, cellBounds, text, new UIHelper.CenteredStatusBadgeOptions
             {
-                g.FillPath(brush, path);
-            }
-
-            // Vẽ chữ kèm chấm tròn đồng nhất, không bị đè lên chữ
-            string dotText = "● " + text;
-            TextRenderer.DrawText(g, dotText, UIHelper.FontSmallBold, badgeRect, textBadge,
-                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
+                BackgroundColor = bgBadge,
+                TextColor = textBadge
+            });
         }
 
         private void DgvLichSuKho_CellPainting(object? sender, DataGridViewCellPaintingEventArgs e)
@@ -711,14 +697,14 @@ namespace DoAnLapTrinhTrucQuan.UserControls
             if (tx == null) return;
 
             bool isSelected = (e.State & DataGridViewElementStates.Selected) != 0;
-            Color backColor = isSelected ? UIHelper.RowSelected : (e.RowIndex % 2 == 1 ? Color.FromArgb(254, 252, 250) : Color.White);
+            Color backColor = isSelected ? UIHelper.RowSelected : (e.RowIndex % 2 == 1 ? UIHelper.BgMain : UIHelper.CardWhite);
 
             using (var brush = new SolidBrush(backColor))
             {
                 e.Graphics.FillRectangle(brush, e.CellBounds);
             }
 
-            using (var pen = new Pen(Color.FromArgb(245, 240, 235), 1f))
+            using (var pen = new Pen(UIHelper.BorderColor, 1f))
             {
                 e.Graphics.DrawLine(pen, e.CellBounds.Left, e.CellBounds.Bottom - 1, e.CellBounds.Right, e.CellBounds.Bottom - 1);
             }

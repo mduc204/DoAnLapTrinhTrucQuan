@@ -135,6 +135,45 @@ namespace DoAnLapTrinhTrucQuan.Helpers
                 TextFormatFlags.NoPadding | TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.EndEllipsis);
         }
 
+        public sealed class CenteredStatusBadgeOptions
+        {
+            public required Color BackgroundColor { get; init; }
+            public required Color TextColor { get; init; }
+            public int? Width { get; init; }
+            public int MaxWidth { get; init; } = 106;
+            public int HorizontalInset { get; init; } = 12;
+            public int Height { get; init; } = 24;
+            public string DotText { get; init; } = "● ";
+            public Font? Font { get; init; }
+            public TextFormatFlags TextFormatFlags { get; init; } =
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter;
+        }
+
+        public static void DrawCenteredStatusBadge(Graphics graphics, Rectangle cellBounds, string text,
+            CenteredStatusBadgeOptions options)
+        {
+            int badgeWidth = options.Width ?? Math.Min(cellBounds.Width - options.HorizontalInset, options.MaxWidth);
+            if (badgeWidth <= 0 || options.Height <= 0)
+                return;
+
+            Rectangle badgeBounds = new(
+                cellBounds.X + (cellBounds.Width - badgeWidth) / 2,
+                cellBounds.Y + (cellBounds.Height - options.Height) / 2,
+                badgeWidth,
+                options.Height);
+
+            graphics.SmoothingMode = SmoothingMode.AntiAlias;
+
+            using (GraphicsPath path = GetCapsulePath(badgeBounds))
+            using (SolidBrush brush = new(options.BackgroundColor))
+            {
+                graphics.FillPath(brush, path);
+            }
+
+            TextRenderer.DrawText(graphics, options.DotText + text, options.Font ?? FontSmallBold, badgeBounds,
+                options.TextColor, options.TextFormatFlags);
+        }
+
         /// <summary>
         /// Định dạng tiền tệ VND (VD: 35.000 đ)
         /// </summary>

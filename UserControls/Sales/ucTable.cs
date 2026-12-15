@@ -31,16 +31,14 @@ namespace DoAnLapTrinhTrucQuan
         private string activeFilter = "Tất cả";
         private bool updatingFilterOptions;
 
-        private static readonly Color Espresso = Color.FromArgb(44, 29, 22);
-        private static readonly Color Brown = Color.FromArgb(92, 56, 36);
-        private static readonly Color Green = Color.FromArgb(21, 128, 61);
-        private static readonly Color GreenLight = Color.FromArgb(134, 239, 172);
-        private static readonly Color Red = Color.FromArgb(185, 28, 28);
-        private static readonly Color BorderWarm = Color.FromArgb(229, 220, 214);
-        private static readonly Color PillWarm = Color.FromArgb(250, 238, 232);
+        private static readonly Color Espresso = UIHelper.TextMain;
+        private static readonly Color Brown = UIHelper.PrimaryCoffee;
+        private static readonly Color Green = UIHelper.BadgeGreenText;
+        private static readonly Color Red = UIHelper.DangerRed;
+        private static readonly Color PillWarm = UIHelper.RowSelected;
 
         private bool suppressSelection;
-        private static readonly Color FieldBorder = Color.FromArgb(236, 226, 220);
+        private static readonly Color FieldBorder = UIHelper.BorderColor;
 
         private static readonly Font FontCellBold = new("Segoe UI", 8.5f, FontStyle.Bold);
         private static readonly Font FontCell = new("Segoe UI", 8.5f, FontStyle.Regular);
@@ -180,7 +178,7 @@ namespace DoAnLapTrinhTrucQuan
         private void ApplyRowStyle(DataGridViewRow row, TableInfo t)
         {
             Color bg = t == selectedTable ? UIHelper.RowSelected
-                     : t.TrangThai == "Tạm ngưng" ? Color.FromArgb(253, 236, 236)
+                     : t.TrangThai == "Tạm ngưng" ? UIHelper.BadgeRedBg
                      : Color.White;
             row.DefaultCellStyle.BackColor = bg;
             row.DefaultCellStyle.SelectionBackColor = bg;
@@ -219,7 +217,7 @@ namespace DoAnLapTrinhTrucQuan
             lblStatTamNgungSub.Text = tamNgung.Count > 0 ? $"({string.Join(", ", tamNgung.Select(t => $"Bàn {t.Ma}"))})" : "(không có)";
 
             bool hasIssue = tamNgung.Count > 0;
-            pnlStatTamNgung.BackColor = hasIssue ? Color.FromArgb(255, 235, 235) : Color.FromArgb(240, 253, 244);
+            pnlStatTamNgung.BackColor = hasIssue ? UIHelper.BadgeRedBg : UIHelper.BadgeGreenBg;
             lblStatTamNgungTitle.ForeColor = hasIssue ? Red : Green;
             lblStatTamNgung.ForeColor = hasIssue ? Red : Green;
         }
@@ -238,7 +236,7 @@ namespace DoAnLapTrinhTrucQuan
             pnlLeft.Paint += (s, e) => PaintRoundedBorder(s, e, S(12), FieldBorder);
             boxSearch.Paint += (s, e) => PaintRoundedBorder(s, e, S(8), FieldBorder);
             pnlFilterCombo.Paint += (s, e) => PaintRoundedBorder(s, e, S(8), FieldBorder);
-            pnlStatTamNgung.Paint += (s, e) => PaintBorder(s, e, Color.FromArgb(252, 200, 200));
+            pnlStatTamNgung.Paint += (s, e) => PaintBorder(s, e, UIHelper.BadgeRedBg);
 
             txtSearch.TextChanged += (_, _) => LoadTableList();
             cboFilterZone.SelectedIndexChanged += (_, _) =>
@@ -334,8 +332,8 @@ namespace DoAnLapTrinhTrucQuan
             string colName = dgvBan.Columns[e.ColumnIndex].Name;
             bool isSelected = tt == selectedTable;
             bool isSuspended = tt.TrangThai == "Tạm ngưng";
-            var muted = Color.FromArgb(120, 100, 90);
-            var faded = Color.FromArgb(150, 130, 120);
+            var muted = UIHelper.TextMuted;
+            var faded = UIHelper.TextMuted;
             var leftFlags = TextFormatFlags.WordBreak | TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.NoPadding;
             var centerFlags = TextFormatFlags.WordBreak | TextFormatFlags.VerticalCenter | TextFormatFlags.HorizontalCenter | TextFormatFlags.NoPadding;
             Rectangle Inset(int dx, int dy) => new(cb.X + S(dx), cb.Y + S(dy), cb.Width - S(dx) * 2, cb.Height - S(dy) * 2);
@@ -361,7 +359,7 @@ namespace DoAnLapTrinhTrucQuan
                 }
                 case "colKhuVuc":
                     TextRenderer.DrawText(g, tt.KhuVuc.Replace("–", "-"), FontSmall, Inset(4, 4),
-                        isSuspended ? faded : Color.FromArgb(80, 65, 58), leftFlags);
+                        isSuspended ? faded : UIHelper.TextMuted, leftFlags);
                     break;
                 case "colSucChua":
                 {
@@ -371,9 +369,9 @@ namespace DoAnLapTrinhTrucQuan
                     var rect = new Rectangle(cb.X + (cb.Width - w) / 2, cb.Y + (cb.Height - h) / 2, w, h);
                     bool big = tt.SucChuaMax >= 10;
                     using var path = CreateRoundedPath(rect, S(4));
-                    using var brush = new SolidBrush(big ? Color.FromArgb(254, 226, 196) : PillWarm);
+                    using var brush = new SolidBrush(big ? UIHelper.BadgeOrangeBg : PillWarm);
                     g.FillPath(brush, path);
-                    TextRenderer.DrawText(g, scText, FontPill, rect, big ? Color.FromArgb(154, 52, 18) : Espresso,
+                    TextRenderer.DrawText(g, scText, FontPill, rect, big ? UIHelper.BadgeOrangeText : Espresso,
                         TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
                     break;
                 }
@@ -387,7 +385,7 @@ namespace DoAnLapTrinhTrucQuan
                     TextRenderer.DrawText(g, "🖶", FontSmall, new Rectangle(rect.X, rect.Y, S(16), rect.Height),
                         isSelected ? Brown : muted, TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.NoPadding);
                     TextRenderer.DrawText(g, tt.MayIn, FontSmall, new Rectangle(rect.X + S(16), rect.Y, rect.Width - S(16), rect.Height),
-                        isSuspended ? faded : Color.FromArgb(80, 65, 58), leftFlags);
+                        isSuspended ? faded : UIHelper.TextMuted, leftFlags);
                     break;
                 }
                 case "colTrangThai":
@@ -432,7 +430,7 @@ namespace DoAnLapTrinhTrucQuan
             pnlDetail.Visible = true;
             lblDetailTitle.Text = $"☷  Thông tin bàn {t.Ma}";
             lblDetailStatus.Text = t.TrangThai == "Hoạt động" ? "● Đồng bộ POS sẵn sàng" : "▌Tạm ngưng phục vụ";
-            lblDetailStatus.ForeColor = t.TrangThai == "Hoạt động" ? GreenLight : Color.FromArgb(252, 165, 165);
+            lblDetailStatus.ForeColor = t.TrangThai == "Hoạt động" ? UIHelper.BadgeGreenBg : UIHelper.BadgeRedBg;
 
             txtDetailMa.Text = t.Ma;
             txtDetailTen.Text = t.TenHienThi;
@@ -443,7 +441,7 @@ namespace DoAnLapTrinhTrucQuan
 
             btnTamNgung.Text = t.TrangThai == "Hoạt động" ? "⏸  Tạm ngưng phục vụ" : "✓  Kích hoạt lại";
             btnTamNgung.ForeColor = t.TrangThai == "Hoạt động" ? Red : Green;
-            btnTamNgung.FlatAppearance.BorderColor = t.TrangThai == "Hoạt động" ? Color.FromArgb(254, 202, 202) : Green;
+            btnTamNgung.FlatAppearance.BorderColor = t.TrangThai == "Hoạt động" ? UIHelper.BadgeRedBg : Green;
         }
 
         private void ClearDetail()

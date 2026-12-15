@@ -29,6 +29,12 @@ namespace DoAnLapTrinhTrucQuan.UserControls
             InitializeComponent();
             pnlTopArea.BringToFront();
             pnlTopActions.BringToFront();
+            splitMasterDetail.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+            pnlFilterBar.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+            pnlTopArea.Resize += (s, e) => LayoutVoucherHeader();
+            Resize += (s, e) => LayoutVoucherGridArea();
+            LayoutVoucherHeader();
+            LayoutVoucherGridArea();
             UIHelper.StyleDataGridView(dgvVoucher);
             dgvVoucher.RowTemplate.Height = 64;
             dgvVoucher.Columns["colTrangThai"].HeaderCell.Style.Alignment = DataGridViewContentAlignment.MiddleCenter;
@@ -36,6 +42,34 @@ namespace DoAnLapTrinhTrucQuan.UserControls
 
             InitializeEvents();
             LoadVouchers();
+        }
+
+        private void LayoutVoucherGridArea()
+        {
+            const int horizontalInset = 12;
+            const int filterTopGap = 6;
+            const int filterHeight = 64;
+            const int gridGap = 6;
+
+            int width = Math.Max(0, ClientSize.Width - horizontalInset * 2);
+            int filterTop = pnlTopArea.Bottom + filterTopGap;
+            int splitTop = filterTop + filterHeight + gridGap;
+            int splitHeight = Math.Max(0, ClientSize.Height - splitTop);
+
+            pnlFilterBar.SetBounds(horizontalInset, filterTop, width, filterHeight);
+            splitMasterDetail.SetBounds(0, splitTop, ClientSize.Width, splitHeight);
+        }
+
+        private void LayoutVoucherHeader()
+        {
+            const int titleAndButtonsHeight = 57;
+            const int statsHeight = 20;
+
+            int left = pnlTopArea.Padding.Left;
+            int width = Math.Max(0, pnlTopArea.ClientSize.Width - pnlTopArea.Padding.Horizontal);
+
+            pnlTitleAndButtons.SetBounds(left, 0, width, titleAndButtonsHeight);
+            pnlQuickStats.SetBounds(left, titleAndButtonsHeight, width, statsHeight);
         }
 
         #region 1. Khởi tạo sự kiện giao diện
@@ -66,7 +100,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls
             toggleKichHoat.CheckedChanged += (s, e) =>
             {
                 lblKichHoat.Text = toggleKichHoat.Checked ? "KÍCH HOẠT" : "TẠM NGƯNG";
-                lblKichHoat.ForeColor = toggleKichHoat.Checked ? UIHelper.TextMain : ColorTranslator.FromHtml("#C0392B");
+                lblKichHoat.ForeColor = toggleKichHoat.Checked ? UIHelper.TextMain : UIHelper.DangerRed;
             };
 
             btnSave.Click += BtnSave_Click;
@@ -206,10 +240,10 @@ namespace DoAnLapTrinhTrucQuan.UserControls
             // Đồng bộ trạng thái Toggle Switch và nút Tạm ngưng
             toggleKichHoat.Checked = v.IsActive;
             lblKichHoat.Text = v.IsActive ? "KÍCH HOẠT" : "TẠM NGƯNG";
-            lblKichHoat.ForeColor = v.IsActive ? UIHelper.TextMain : ColorTranslator.FromHtml("#C0392B");
+            lblKichHoat.ForeColor = v.IsActive ? UIHelper.TextMain : UIHelper.DangerRed;
 
             btnToggleStatus.Text = v.IsActive ? "🚫 Tạm ngưng mã này" : "✔ Kích hoạt lại mã";
-            btnToggleStatus.ForeColor = v.IsActive ? ColorTranslator.FromHtml("#C0392B") : ColorTranslator.FromHtml("#16793F");
+            btnToggleStatus.ForeColor = v.IsActive ? UIHelper.DangerRed : UIHelper.BadgeGreenText;
 
             txtVoucherCode.Text = v.VoucherCode;
             txtVoucherCode.ReadOnly = true;
@@ -247,13 +281,13 @@ namespace DoAnLapTrinhTrucQuan.UserControls
             lblConLai.Text = v.TotalUsage > 0 ? $"● Còn lại: {remaining}" : "● Không giới hạn";
             if (remaining == 0 && v.TotalUsage > 0)
             {
-                lblConLai.ForeColor = ColorTranslator.FromHtml("#C0392B");
-                lblConLai.BackColor = ColorTranslator.FromHtml("#FDE8E8");
+                lblConLai.ForeColor = UIHelper.BadgeRedText;
+                lblConLai.BackColor = UIHelper.BadgeRedBg;
             }
             else
             {
-                lblConLai.ForeColor = ColorTranslator.FromHtml("#16793F");
-                lblConLai.BackColor = ColorTranslator.FromHtml("#E4F6EB");
+                lblConLai.ForeColor = UIHelper.BadgeGreenText;
+                lblConLai.BackColor = UIHelper.BadgeGreenBg;
             }
 
             txtNote.Text = v.Note;
@@ -290,13 +324,13 @@ namespace DoAnLapTrinhTrucQuan.UserControls
             g.PixelOffsetMode = PixelOffsetMode.HighQuality;
             g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
 
-            Color rowBg = isSelected ? UIHelper.RowSelected : Color.White;
+            Color rowBg = isSelected ? UIHelper.RowSelected : UIHelper.CardWhite;
             using (SolidBrush bgBrush = new SolidBrush(rowBg))
             {
                 g.FillRectangle(bgBrush, cellBounds);
             }
 
-            using (Pen linePen = new Pen(ColorTranslator.FromHtml("#F0EAE1"), 1f))
+            using (Pen linePen = new Pen(UIHelper.BorderColor, 1f))
             {
                 g.DrawLine(linePen, cellBounds.Left, cellBounds.Bottom - 1, cellBounds.Right, cellBounds.Bottom - 1);
             }
@@ -323,11 +357,11 @@ namespace DoAnLapTrinhTrucQuan.UserControls
 
                 using (GraphicsPath path = UIHelper.GetRoundedPath(badgeRect, 6))
                 {
-                    using (SolidBrush fillB = new SolidBrush(ColorTranslator.FromHtml("#F5EDE4")))
+                using (SolidBrush fillB = new SolidBrush(UIHelper.BgMain))
                     {
                         g.FillPath(fillB, path);
                     }
-                    using (Pen pen = new Pen(ColorTranslator.FromHtml("#D5C7B8"), 1f))
+                using (Pen pen = new Pen(UIHelper.BorderColor, 1f))
                     {
                         g.DrawPath(pen, path);
                     }
@@ -383,7 +417,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls
                     Rectangle barTrack = new Rectangle(cellBounds.Left + 8, cellBounds.Top + 30, barW, barH);
 
                     using (GraphicsPath trackPath = UIHelper.GetCapsulePath(barTrack))
-                    using (SolidBrush trackBrush = new SolidBrush(ColorTranslator.FromHtml("#EFE8E1")))
+            using (SolidBrush trackBrush = new SolidBrush(UIHelper.BadgeGrayBg))
                     {
                         g.FillPath(trackBrush, trackPath);
                     }
@@ -394,9 +428,9 @@ namespace DoAnLapTrinhTrucQuan.UserControls
                     {
                         Rectangle barFill = new Rectangle(barTrack.X, barTrack.Y, Math.Min(barW, fillW), barH);
 
-                        Color fillColor = ColorTranslator.FromHtml("#6F4E37");
-                        if (pt >= 100) fillColor = ColorTranslator.FromHtml("#C0392B");
-                        else if (pt >= 80) fillColor = ColorTranslator.FromHtml("#E67E22");
+            Color fillColor = UIHelper.PrimaryCoffee;
+            if (pt >= 100) fillColor = UIHelper.DangerRed;
+            else if (pt >= 80) fillColor = UIHelper.AccentOrange;
 
                         using (GraphicsPath fillPath = UIHelper.GetCapsulePath(barFill))
                         using (SolidBrush fillBrush = new SolidBrush(fillColor))
@@ -431,45 +465,41 @@ namespace DoAnLapTrinhTrucQuan.UserControls
             {
                 Color bgPill;
                 Color textPill;
-                string dotText;
+                string badgeText;
 
                 switch (v.Status)
                 {
                     case "Đang hiệu lực":
                         bgPill = UIHelper.BadgeGreenBg;
                         textPill = UIHelper.BadgeGreenText;
-                        dotText = "● Đang hiệu lực";
+                        badgeText = "Đang hiệu lực";
                         break;
                     case "Sắp diễn ra":
                         bgPill = UIHelper.BadgeOrangeBg;
                         textPill = UIHelper.BadgeOrangeText;
-                        dotText = "● Sắp diễn ra";
+                        badgeText = "Sắp diễn ra";
                         break;
                     case "Hết lượt":
                     case "Hết hạn":
                         bgPill = UIHelper.BadgeRedBg;
                         textPill = UIHelper.BadgeRedText;
-                        dotText = "● Hết lượt";
+                        badgeText = "Hết lượt";
                         break;
                     default:
                         bgPill = UIHelper.BadgeGrayBg;
                         textPill = UIHelper.BadgeGrayText;
-                        dotText = "● Tạm dừng";
+                        badgeText = "Tạm dừng";
                         break;
                 }
 
-                int pillW = Math.Min(cellBounds.Width - 16, 115);
-                int pillH = 26;
-                Rectangle pillRect = new Rectangle(cellBounds.Left + (cellBounds.Width - pillW) / 2, cellBounds.Top + (cellBounds.Height - pillH) / 2, pillW, pillH);
-
-                using (GraphicsPath path = UIHelper.GetCapsulePath(pillRect))
-                using (SolidBrush pillBrush = new SolidBrush(bgPill))
+                UIHelper.DrawCenteredStatusBadge(g, cellBounds, badgeText, new UIHelper.CenteredStatusBadgeOptions
                 {
-                    g.FillPath(pillBrush, path);
-                }
-
-                TextRenderer.DrawText(g, dotText, UIHelper.FontSmallBold, pillRect, textPill,
-                    TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
+                    BackgroundColor = bgPill,
+                    TextColor = textPill,
+                    MaxWidth = 115,
+                    HorizontalInset = 16,
+                    Height = 26
+                });
 
                 e.Handled = true;
                 return;
@@ -680,8 +710,8 @@ namespace DoAnLapTrinhTrucQuan.UserControls
             txtUsagePerOrder.Text = "1 lượt / hóa đơn";
             lblDaDung.Text = "● Đã dùng: 0";
             lblConLai.Text = "● Còn lại: 100";
-            lblConLai.ForeColor = ColorTranslator.FromHtml("#16793F");
-            lblConLai.BackColor = ColorTranslator.FromHtml("#E4F6EB");
+            lblConLai.ForeColor = UIHelper.BadgeGreenText;
+            lblConLai.BackColor = UIHelper.BadgeGreenBg;
             txtNote.Text = "Áp dụng cho hóa đơn đạt giá trị tối thiểu.";
 
             txtVoucherCode.Focus();

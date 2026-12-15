@@ -1,6 +1,7 @@
 using ClosedXML.Excel;
 using DoAnLapTrinhTrucQuan.Models;
 using DoAnLapTrinhTrucQuan.Dialogs;
+using DoAnLapTrinhTrucQuan.Helpers;
 
 namespace DoAnLapTrinhTrucQuan.UserControls.Sales;
 
@@ -14,6 +15,11 @@ public partial class ucInvoices : UserControl
     {
         InitializeComponent();
         foreach (string header in Headers) dgvInvoices.Columns.Add("col" + dgvInvoices.Columns.Count, header);
+        UIHelper.StyleDataGridView(dgvInvoices);
+        dgvInvoices.RowTemplate.Height = 52;
+        dgvInvoices.ColumnHeadersHeight = 42;
+        dgvInvoices.ColumnHeadersDefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleLeft;
+        dgvInvoices.Columns[6].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
         cboService.Items.AddRange(["Mọi hình thức", "Tại quán", "Mang về"]);
         cboMethod.Items.AddRange(["Mọi phương thức", "Tiền mặt", "Chuyển khoản", "Thẻ POS"]);
         cboMethod.SelectedIndex = cboService.SelectedIndex = 0;

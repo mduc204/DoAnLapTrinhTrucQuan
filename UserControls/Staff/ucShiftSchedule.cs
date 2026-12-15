@@ -7,6 +7,7 @@ using System.Drawing.Drawing2D;
 using System.Globalization;
 using System.Text;
 using System.Windows.Forms;
+using DoAnLapTrinhTrucQuan.Helpers;
 
 namespace DoAnLapTrinhTrucQuan
 {
@@ -40,7 +41,7 @@ namespace DoAnLapTrinhTrucQuan
         {
             const int dotSize = 10;
             e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
-            using var brush = new SolidBrush(Color.FromArgb(0, 100, 25));
+            using var brush = new SolidBrush(UIHelper.BadgeGreenText);
             e.Graphics.FillEllipse(brush, 22, (label47.Height - dotSize) / 2, dotSize, dotSize);
         }
 

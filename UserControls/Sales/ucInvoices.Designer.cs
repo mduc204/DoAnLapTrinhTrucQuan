@@ -1,3 +1,5 @@
+using DoAnLapTrinhTrucQuan.Helpers;
+
 namespace DoAnLapTrinhTrucQuan.UserControls.Sales;
 
 partial class ucInvoices
@@ -7,11 +9,17 @@ partial class ucInvoices
         tlpPage = new TableLayoutPanel();
         tlpHeader = new TableLayoutPanel();
         lblTitle = new Label();
-        btnRefresh = new Button();
-        btnExportExcel = new Button();
+        btnRefresh = new RoundedButton();
+        btnExportExcel = new RoundedButton();
         tlpFilters = new TableLayoutPanel();
-        txtSearch = new TextBox();
+        txtSearch = new RoundedTextBox();
+        pnlServiceFilter = new RoundedPanel();
+        tlpServiceFilter = new TableLayoutPanel();
+        lblServiceFilter = new Label();
         cboService = new ComboBox();
+        pnlMethodFilter = new RoundedPanel();
+        tlpMethodFilter = new TableLayoutPanel();
+        lblMethodFilter = new Label();
         cboMethod = new ComboBox();
         dtpFrom = new DateTimePicker();
         dtpTo = new DateTimePicker();
@@ -21,7 +29,7 @@ partial class ucInvoices
         tlpDetail = new TableLayoutPanel();
         lblDetail = new Label();
         txtReceipt = new RichTextBox();
-        btnPrint = new Button();
+        btnPrint = new RoundedButton();
         tlpPage.SuspendLayout();
         tlpHeader.SuspendLayout();
         tlpFilters.SuspendLayout();
@@ -81,13 +89,22 @@ partial class ucInvoices
         // 
         // btnRefresh
         // 
-        btnRefresh.BackColor = Color.FromArgb(86, 54, 36);
+        btnRefresh.BackColor = Color.Transparent;
+        btnRefresh.BorderColor = Color.Transparent;
+        btnRefresh.BorderRadius = 8;
+        btnRefresh.BorderWidth = 0;
+        btnRefresh.CustomIcon = null;
+        btnRefresh.DownBackColor = UIHelper.PrimaryDown;
         btnRefresh.Dock = DockStyle.Fill;
         btnRefresh.FlatAppearance.BorderSize = 0;
         btnRefresh.FlatStyle = FlatStyle.Flat;
-        btnRefresh.ForeColor = Color.White;
+        btnRefresh.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+        btnRefresh.ForeColor = UIHelper.CardWhite;
+        btnRefresh.HoverBackColor = UIHelper.PrimaryHover;
+        btnRefresh.IsOutlined = false;
         btnRefresh.Location = new Point(698, 3);
         btnRefresh.Name = "btnRefresh";
+        btnRefresh.NormalBackColor = UIHelper.PrimaryCoffee;
         btnRefresh.Size = new Size(114, 38);
         btnRefresh.TabIndex = 1;
         btnRefresh.Text = "Làm mới";
@@ -95,13 +112,22 @@ partial class ucInvoices
         // 
         // btnExportExcel
         // 
-        btnExportExcel.BackColor = Color.FromArgb(86, 54, 36);
+        btnExportExcel.BackColor = Color.Transparent;
+        btnExportExcel.BorderColor = UIHelper.BorderColor;
+        btnExportExcel.BorderRadius = 8;
+        btnExportExcel.BorderWidth = 1;
+        btnExportExcel.CustomIcon = null;
+        btnExportExcel.DownBackColor = UIHelper.RowSelected;
         btnExportExcel.Dock = DockStyle.Fill;
         btnExportExcel.FlatAppearance.BorderSize = 0;
         btnExportExcel.FlatStyle = FlatStyle.Flat;
-        btnExportExcel.ForeColor = Color.White;
+        btnExportExcel.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+        btnExportExcel.ForeColor = UIHelper.TextMain;
+        btnExportExcel.HoverBackColor = UIHelper.RowSelected;
+        btnExportExcel.IsOutlined = true;
         btnExportExcel.Location = new Point(818, 3);
         btnExportExcel.Name = "btnExportExcel";
+        btnExportExcel.NormalBackColor = UIHelper.CardWhite;
         btnExportExcel.Size = new Size(139, 38);
         btnExportExcel.TabIndex = 2;
         btnExportExcel.Text = "Xuất Excel";
@@ -110,14 +136,14 @@ partial class ucInvoices
         // tlpFilters
         // 
         tlpFilters.ColumnCount = 5;
-        tlpFilters.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 29F));
-        tlpFilters.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 19F));
-        tlpFilters.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 22F));
-        tlpFilters.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 15F));
-        tlpFilters.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 15F));
+        tlpFilters.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 24F));
+        tlpFilters.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 20F));
+        tlpFilters.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25F));
+        tlpFilters.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 15.5F));
+        tlpFilters.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 15.5F));
         tlpFilters.Controls.Add(txtSearch, 0, 0);
-        tlpFilters.Controls.Add(cboService, 1, 0);
-        tlpFilters.Controls.Add(cboMethod, 2, 0);
+        tlpFilters.Controls.Add(pnlServiceFilter, 1, 0);
+        tlpFilters.Controls.Add(pnlMethodFilter, 2, 0);
         tlpFilters.Controls.Add(dtpFrom, 3, 0);
         tlpFilters.Controls.Add(dtpTo, 4, 0);
         tlpFilters.Dock = DockStyle.Fill;
@@ -131,29 +157,113 @@ partial class ucInvoices
         // 
         // txtSearch
         // 
+        txtSearch.BackColor = Color.Transparent;
+        txtSearch.BorderColor = UIHelper.BorderColor;
+        txtSearch.BorderRadius = 8;
+        txtSearch.FocusBorderColor = UIHelper.PrimaryCoffee;
         txtSearch.Dock = DockStyle.Fill;
+        txtSearch.Font = UIHelper.FontRegular;
         txtSearch.Location = new Point(3, 3);
         txtSearch.Name = "txtSearch";
-        txtSearch.PlaceholderText = "Tìm hóa đơn, mã đơn, bàn…";
+        txtSearch.PlaceholderColor = UIHelper.BadgeGrayText;
+        txtSearch.PlaceholderText = "🔍  Tìm hóa đơn, mã đơn, bàn…";
+        txtSearch.PrefixIcon = null;
+        txtSearch.ReadOnly = false;
         txtSearch.Size = new Size(272, 23);
         txtSearch.TabIndex = 0;
+        txtSearch.TextAlign = HorizontalAlignment.Left;
+        txtSearch.TextBackgroundColor = UIHelper.CardWhite;
+        // 
+        // pnlServiceFilter
+        // 
+        pnlServiceFilter.BackColor = Color.Transparent;
+        pnlServiceFilter.BorderColor = UIHelper.BorderColor;
+        pnlServiceFilter.BorderRadius = 8;
+        pnlServiceFilter.BorderWidth = 1;
+        pnlServiceFilter.Controls.Add(tlpServiceFilter);
+        pnlServiceFilter.Dock = DockStyle.Fill;
+        pnlServiceFilter.FillColor = UIHelper.CardWhite;
+        pnlServiceFilter.Name = "pnlServiceFilter";
+        pnlServiceFilter.Padding = new Padding(8, 4, 6, 4);
+        tlpServiceFilter.BackColor = Color.Transparent;
+        tlpServiceFilter.ColumnCount = 2;
+        tlpServiceFilter.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 90F));
+        tlpServiceFilter.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+        tlpServiceFilter.Dock = DockStyle.Fill;
+        tlpServiceFilter.Margin = Padding.Empty;
+        tlpServiceFilter.RowCount = 1;
+        tlpServiceFilter.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+        tlpServiceFilter.Controls.Add(lblServiceFilter, 0, 0);
+        tlpServiceFilter.Controls.Add(cboService, 1, 0);
+        // 
+        // lblServiceFilter
+        // 
+        lblServiceFilter.AutoSize = false;
+        lblServiceFilter.BackColor = Color.Transparent;
+        lblServiceFilter.Dock = DockStyle.Fill;
+        lblServiceFilter.Font = UIHelper.FontSmallBold;
+        lblServiceFilter.ForeColor = UIHelper.BadgeGrayText;
+        lblServiceFilter.Margin = new Padding(2, 0, 0, 0);
+        lblServiceFilter.Name = "lblServiceFilter";
+        lblServiceFilter.TextAlign = ContentAlignment.MiddleLeft;
+        lblServiceFilter.Text = "HÌNH THỨC:";
         // 
         // cboService
         // 
+        cboService.BackColor = UIHelper.CardWhite;
         cboService.Dock = DockStyle.Fill;
         cboService.DropDownStyle = ComboBoxStyle.DropDownList;
-        cboService.Location = new Point(281, 3);
+        cboService.Margin = new Padding(0);
+        cboService.FlatStyle = FlatStyle.Flat;
+        cboService.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+        cboService.ForeColor = UIHelper.TextMain;
         cboService.Name = "cboService";
-        cboService.Size = new Size(176, 23);
         cboService.TabIndex = 1;
+        // 
+        // pnlMethodFilter
+        // 
+        pnlMethodFilter.BackColor = Color.Transparent;
+        pnlMethodFilter.BorderColor = UIHelper.BorderColor;
+        pnlMethodFilter.BorderRadius = 8;
+        pnlMethodFilter.BorderWidth = 1;
+        pnlMethodFilter.Controls.Add(tlpMethodFilter);
+        pnlMethodFilter.Dock = DockStyle.Fill;
+        pnlMethodFilter.FillColor = UIHelper.CardWhite;
+        pnlMethodFilter.Name = "pnlMethodFilter";
+        pnlMethodFilter.Padding = new Padding(8, 4, 6, 4);
+        tlpMethodFilter.BackColor = Color.Transparent;
+        tlpMethodFilter.ColumnCount = 2;
+        tlpMethodFilter.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 122F));
+        tlpMethodFilter.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+        tlpMethodFilter.Dock = DockStyle.Fill;
+        tlpMethodFilter.Margin = Padding.Empty;
+        tlpMethodFilter.RowCount = 1;
+        tlpMethodFilter.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+        tlpMethodFilter.Controls.Add(lblMethodFilter, 0, 0);
+        tlpMethodFilter.Controls.Add(cboMethod, 1, 0);
+        // 
+        // lblMethodFilter
+        // 
+        lblMethodFilter.AutoSize = false;
+        lblMethodFilter.BackColor = Color.Transparent;
+        lblMethodFilter.Dock = DockStyle.Fill;
+        lblMethodFilter.Font = UIHelper.FontSmallBold;
+        lblMethodFilter.ForeColor = UIHelper.BadgeGrayText;
+        lblMethodFilter.Margin = new Padding(2, 0, 0, 0);
+        lblMethodFilter.Name = "lblMethodFilter";
+        lblMethodFilter.TextAlign = ContentAlignment.MiddleLeft;
+        lblMethodFilter.Text = "PHƯƠNG THỨC:";
         // 
         // cboMethod
         // 
+        cboMethod.BackColor = UIHelper.CardWhite;
         cboMethod.Dock = DockStyle.Fill;
         cboMethod.DropDownStyle = ComboBoxStyle.DropDownList;
-        cboMethod.Location = new Point(463, 3);
+        cboMethod.FlatStyle = FlatStyle.Flat;
+        cboMethod.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+        cboMethod.ForeColor = UIHelper.TextMain;
+        cboMethod.Margin = new Padding(0);
         cboMethod.Name = "cboMethod";
-        cboMethod.Size = new Size(205, 23);
         cboMethod.TabIndex = 2;
         // 
         // dtpFrom
@@ -206,7 +316,7 @@ partial class ucInvoices
         dgvInvoices.AllowUserToAddRows = false;
         dgvInvoices.AllowUserToDeleteRows = false;
         dgvInvoices.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-        dgvInvoices.BackgroundColor = Color.White;
+        dgvInvoices.BackgroundColor = UIHelper.CardWhite;
         dgvInvoices.BorderStyle = BorderStyle.None;
         dgvInvoices.Dock = DockStyle.Fill;
         dgvInvoices.Location = new Point(3, 3);
@@ -262,13 +372,22 @@ partial class ucInvoices
         // 
         // btnPrint
         // 
-        btnPrint.BackColor = Color.FromArgb(86, 54, 36);
+        btnPrint.BackColor = Color.Transparent;
+        btnPrint.BorderColor = Color.Transparent;
+        btnPrint.BorderRadius = 8;
+        btnPrint.BorderWidth = 0;
+        btnPrint.CustomIcon = null;
+        btnPrint.DownBackColor = UIHelper.PrimaryDown;
         btnPrint.Dock = DockStyle.Fill;
         btnPrint.FlatAppearance.BorderSize = 0;
         btnPrint.FlatStyle = FlatStyle.Flat;
-        btnPrint.ForeColor = Color.White;
+        btnPrint.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+        btnPrint.ForeColor = UIHelper.CardWhite;
+        btnPrint.HoverBackColor = UIHelper.PrimaryHover;
+        btnPrint.IsOutlined = false;
         btnPrint.Location = new Point(3, 531);
         btnPrint.Name = "btnPrint";
+        btnPrint.NormalBackColor = UIHelper.PrimaryCoffee;
         btnPrint.Size = new Size(340, 38);
         btnPrint.TabIndex = 2;
         btnPrint.Text = "In lại hóa đơn";
@@ -276,7 +395,7 @@ partial class ucInvoices
         // 
         // ucInvoices
         // 
-        BackColor = Color.FromArgb(252, 246, 242);
+        BackColor = UIHelper.BgMain;
         Controls.Add(tlpPage);
         Name = "ucInvoices";
         Padding = new Padding(10);
@@ -294,11 +413,17 @@ partial class ucInvoices
     private TableLayoutPanel tlpPage = null!;
     private TableLayoutPanel tlpHeader = null!;
     private Label lblTitle = null!;
-    private Button btnRefresh = null!;
-    private Button btnExportExcel = null!;
+    private RoundedButton btnRefresh = null!;
+    private RoundedButton btnExportExcel = null!;
     private TableLayoutPanel tlpFilters = null!;
-    private TextBox txtSearch = null!;
+    private RoundedTextBox txtSearch = null!;
+    private RoundedPanel pnlServiceFilter = null!;
+    private TableLayoutPanel tlpServiceFilter = null!;
+    private Label lblServiceFilter = null!;
     private ComboBox cboService = null!;
+    private RoundedPanel pnlMethodFilter = null!;
+    private TableLayoutPanel tlpMethodFilter = null!;
+    private Label lblMethodFilter = null!;
     private ComboBox cboMethod = null!;
     private DateTimePicker dtpFrom = null!;
     private DateTimePicker dtpTo = null!;
@@ -308,5 +433,5 @@ partial class ucInvoices
     private TableLayoutPanel tlpDetail = null!;
     private Label lblDetail = null!;
     private RichTextBox txtReceipt = null!;
-    private Button btnPrint = null!;
+    private RoundedButton btnPrint = null!;
 }

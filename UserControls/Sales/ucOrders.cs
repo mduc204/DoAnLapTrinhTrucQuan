@@ -1,4 +1,5 @@
 using DoAnLapTrinhTrucQuan.Dialogs;
+using DoAnLapTrinhTrucQuan.Helpers;
 using DoAnLapTrinhTrucQuan.Models;
 
 namespace DoAnLapTrinhTrucQuan.UserControls.Sales;
@@ -21,6 +22,12 @@ public partial class ucOrders : UserControl
         dgvItems.Columns.Add("colItem", "Tên món");
         dgvItems.Columns.Add("colQuantity", "SL");
         dgvItems.Columns.Add("colStage", "Tiến độ");
+        UIHelper.StyleDataGridView(dgvOrders);
+        UIHelper.StyleDataGridView(dgvItems);
+        dgvOrders.RowTemplate.Height = 52;
+        dgvOrders.ColumnHeadersHeight = 42;
+        dgvItems.RowTemplate.Height = 46;
+        dgvItems.ColumnHeadersHeight = 42;
         dgvItems.Columns[1].FillWeight = 36;
         foreach (var grid in new[] { dgvOrders, dgvItems })
             foreach (DataGridViewColumn column in grid.Columns) column.SortMode = DataGridViewColumnSortMode.NotSortable;
