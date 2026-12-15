@@ -1,3 +1,4 @@
+using DoAnLapTrinhTrucQuan.Helpers;
 namespace DoAnLapTrinhTrucQuan.UserControls.Sales;
 
 partial class ucInvoices
@@ -7,10 +8,10 @@ partial class ucInvoices
         tlpPage = new TableLayoutPanel();
         tlpHeader = new TableLayoutPanel();
         lblTitle = new Label();
-        btnRefresh = new Button();
-        btnExportExcel = new Button();
+        btnRefresh = new RoundedButton();
+        btnExportExcel = new RoundedButton();
         tlpFilters = new TableLayoutPanel();
-        txtSearch = new TextBox();
+        txtSearch = new RoundedTextBox();
         cboService = new ComboBox();
         cboMethod = new ComboBox();
         dtpFrom = new DateTimePicker();
@@ -21,7 +22,7 @@ partial class ucInvoices
         tlpDetail = new TableLayoutPanel();
         lblDetail = new Label();
         txtReceipt = new RichTextBox();
-        btnPrint = new Button();
+        btnPrint = new RoundedButton();
         tlpPage.SuspendLayout();
         tlpHeader.SuspendLayout();
         tlpFilters.SuspendLayout();
@@ -44,7 +45,7 @@ partial class ucInvoices
         tlpPage.Name = "tlpPage";
         tlpPage.RowCount = 4;
         tlpPage.RowStyles.Add(new RowStyle(SizeType.Absolute, 44F));
-        tlpPage.RowStyles.Add(new RowStyle(SizeType.Absolute, 40F));
+        tlpPage.RowStyles.Add(new RowStyle(SizeType.Absolute, 44F));
         tlpPage.RowStyles.Add(new RowStyle(SizeType.Absolute, 44F));
         tlpPage.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
         tlpPage.Size = new Size(960, 700);
@@ -294,10 +295,10 @@ partial class ucInvoices
     private TableLayoutPanel tlpPage = null!;
     private TableLayoutPanel tlpHeader = null!;
     private Label lblTitle = null!;
-    private Button btnRefresh = null!;
-    private Button btnExportExcel = null!;
+    private RoundedButton btnRefresh = null!;
+    private RoundedButton btnExportExcel = null!;
     private TableLayoutPanel tlpFilters = null!;
-    private TextBox txtSearch = null!;
+    private RoundedTextBox txtSearch = null!;
     private ComboBox cboService = null!;
     private ComboBox cboMethod = null!;
     private DateTimePicker dtpFrom = null!;
@@ -308,5 +309,5 @@ partial class ucInvoices
     private TableLayoutPanel tlpDetail = null!;
     private Label lblDetail = null!;
     private RichTextBox txtReceipt = null!;
-    private Button btnPrint = null!;
+    private RoundedButton btnPrint = null!;
 }
