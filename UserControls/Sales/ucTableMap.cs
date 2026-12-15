@@ -1,15 +1,16 @@
+using DoAnLapTrinhTrucQuan.Helpers;
 using DoAnLapTrinhTrucQuan.Models;
 
 namespace DoAnLapTrinhTrucQuan.UserControls.Sales
 {
     public partial class ucTableMap : UserControl
     {
-        private static readonly Color Ink = Color.FromArgb(47, 25, 17);
-        private static readonly Color Muted = Color.FromArgb(109, 82, 74);
-        private static readonly Color Cream = Color.FromArgb(253, 246, 243);
-        private static readonly Color Peach = Color.FromArgb(253, 229, 220);
-        private static readonly Color Coffee = Color.FromArgb(44, 22, 15);
-        private static readonly Color Orange = Color.FromArgb(255, 141, 39);
+        private static readonly Color Ink = UIHelper.TextMain;
+        private static readonly Color Muted = UIHelper.TextMuted;
+        private static readonly Color Cream = UIHelper.BgMain;
+        private static readonly Color Peach = UIHelper.HeaderBg;
+        private static readonly Color Coffee = UIHelper.PrimaryCoffee;
+        private static readonly Color Orange = UIHelper.AccentHighlight;
 
         private readonly List<DiningTable> _tables = CreateDemoTables();
         private DiningTable? _selectedTable;
@@ -21,6 +22,13 @@ namespace DoAnLapTrinhTrucQuan.UserControls.Sales
         public ucTableMap()
         {
             InitializeComponent();
+            SalesStyle.Page(this, lblTitle, "Sơ đồ bàn");
+            SalesStyle.Card(cboArea, 4);
+            SalesStyle.Card(cboTableStatus, 4);
+            SalesStyle.Summary(lblSummary);
+            lblIndoorSummary.BackColor = lblGardenSummary.BackColor = lblAirConditionedSummary.BackColor = Color.White;
+            SalesStyle.ActionButton(btnRefresh);
+            SalesStyle.ActionButton(btnConfigureTables, true);
             if (System.ComponentModel.LicenseManager.UsageMode == System.ComponentModel.LicenseUsageMode.Designtime)
                 return;
 
@@ -28,35 +36,21 @@ namespace DoAnLapTrinhTrucQuan.UserControls.Sales
             cboTableStatus.SelectedIndex = 0;
             _selectedTable = _tables[0];
 
-            btnFilterAllAreas.Click += (_, _) => FilterArea(null);
-            btnFilterIndoor.Click += (_, _) => FilterArea(Area.Indoor);
-            btnFilterGarden.Click += (_, _) => FilterArea(Area.Garden);
-            btnFilterAirConditioned.Click += (_, _) => FilterArea(Area.AirConditioned);
+            cboArea.Items.Add("Tất cả khu vực");
+            foreach (Area area in Enum.GetValues<Area>())
+                cboArea.Items.Add(AreaName(area));
+            cboArea.SelectedIndex = 0;
+            cboArea.SelectedIndexChanged += (_, _) =>
+            {
+                _selectedArea = cboArea.SelectedIndex > 0 ? (Area)(cboArea.SelectedIndex - 1) : null;
+                RenderTables();
+            };
             btnRefresh.Click += (_, _) => RenderTables();
             btnConfigureTables.Click += (_, _) => ShowPendingScreen("Quản lý bàn");
             cboTableStatus.SelectedIndexChanged += (_, _) => RenderTables();
-            txtSearch.TextChanged += (_, _) => SyncSearchBoxes(txtSearch, txtSearchTable);
-            txtSearchTable.TextChanged += (_, _) => SyncSearchBoxes(txtSearchTable, txtSearch);
-            tlpFilters.SizeChanged += (_, _) => ResizeFilters();
+            txtSearch.TextChanged += (_, _) => RenderTables();
             flpTables.SizeChanged += (_, _) => ResizeTableCards();
-
-            ResizeFilters();
             RenderTables();
-        }
-
-        private void FilterArea(Area? area)
-        {
-            _selectedArea = area;
-            RenderTables();
-        }
-
-        private void SyncSearchBoxes(TextBox source, TextBox target)
-        {
-            if (source.Text != target.Text)
-            {
-                target.Text = source.Text;
-                RenderTables();
-            }
         }
 
         private void RenderTables()
@@ -66,7 +60,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls.Sales
             var filteredTables = _tables.Where(table =>
                 (_selectedArea is null || table.Area == _selectedArea) &&
                 (cboTableStatus.SelectedIndex <= 0 || (int)table.State == cboTableStatus.SelectedIndex - 1) &&
-                table.Id.Contains(txtSearchTable.Text.Trim(), StringComparison.OrdinalIgnoreCase)).ToArray();
+                table.Id.Contains(txtSearch.Text.Trim(), StringComparison.OrdinalIgnoreCase)).ToArray();
 
             if (!filteredTables.Contains(_selectedTable))
                 _selectedTable = filteredTables.FirstOrDefault();
@@ -91,38 +85,23 @@ namespace DoAnLapTrinhTrucQuan.UserControls.Sales
 
         private void UpdateSummary()
         {
-            lblEmptyCount.Text = $"● Trống: {_tables.Count(table => table.State == TableState.Empty)}";
-            lblServingCount.Text = $"● Đang phục vụ: {_tables.Count(table => table.State == TableState.Serving)}";
-            lblCleaningCount.Text = $"● Chờ dọn: {_tables.Count(table => table.State == TableState.Cleaning)}";
-            lblLockedCount.Text = $"● Ngừng dùng: {_tables.Count(table => table.State == TableState.Locked)}";
+            lblSummary.Text = $"{_tables.Count} bàn    ·    Trống {_tables.Count(t => t.State == TableState.Empty)}" +
+                $"    ·    Đang phục vụ {_tables.Count(t => t.State == TableState.Serving)}" +
+                $"    ·    Chờ dọn {_tables.Count(t => t.State == TableState.Cleaning)}" +
+                $"    ·    Tạm khóa {_tables.Count(t => t.State == TableState.Locked)}";
 
-            SetAreaSummary(Area.Indoor, lblIndoorSummary, btnFilterIndoor, "Tầng 1 - Trong nhà");
-            SetAreaSummary(Area.Garden, lblGardenSummary, btnFilterGarden, "Tầng 1 - Sân vườn");
-            SetAreaSummary(Area.AirConditioned, lblAirConditionedSummary, btnFilterAirConditioned, "Tầng 2 - Máy lạnh");
-            btnFilterAllAreas.Text = $"Tất cả khu vực ({_tables.Count})";
-            btnFilterAllAreas.BackColor = _selectedArea is null ? Color.White : Peach;
+            SetAreaSummary(Area.Indoor, lblIndoorSummary);
+            SetAreaSummary(Area.Garden, lblGardenSummary);
+            SetAreaSummary(Area.AirConditioned, lblAirConditionedSummary);
         }
 
-        private void SetAreaSummary(Area area, Label summary, Button filter, string title)
+        private void SetAreaSummary(Area area, Label summary)
         {
             var areaTables = _tables.Where(table => table.Area == area).ToArray();
             var busy = areaTables.Count(table => table.State == TableState.Serving || table.State == TableState.Cleaning);
             var locked = areaTables.Count(table => table.State == TableState.Locked);
             var lockedText = locked > 0 ? $"  ·  {locked} bảo trì" : "";
-            summary.Text = $"{title.ToUpperInvariant()}\n{busy} bàn bận / {areaTables.Length} bàn{lockedText}";
-            filter.Text = $"{title} ({areaTables.Length})";
-            filter.BackColor = _selectedArea == area ? Color.White : Peach;
-        }
-
-        private void ResizeFilters()
-        {
-            int rowHeight = tlpFilters.ClientSize.Width < 620 ? 55 : 30;
-            if (tlpFilters.RowStyles[0].Height == rowHeight)
-                return;
-
-            tlpFilters.RowStyles[0].Height = rowHeight;
-            tlpFilters.RowStyles[1].Height = rowHeight;
-            tlpFilters.Height = rowHeight * 2 + 43;
+            summary.Text = $"{AreaName(area)}\n{busy} bàn bận / {areaTables.Length} bàn{lockedText}";
         }
 
         private void ResizeTableCards()
@@ -139,7 +118,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls.Sales
 
         private Panel CreateTableCard(DiningTable table)
         {
-            var card = new Panel
+            var card = new RoundedPanel
             {
                 Name = $"pnlTable_{table.Id}",
                 Tag = table,
@@ -222,7 +201,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls.Sales
             var previous = _selectedTable;
             _selectedTable = table;
 
-            foreach (Panel card in flpTables.Controls.OfType<Panel>())
+            foreach (RoundedPanel card in flpTables.Controls.OfType<RoundedPanel>())
             {
                 if (card.Tag is not DiningTable item || (item != previous && item != table))
                     continue;
@@ -236,16 +215,12 @@ namespace DoAnLapTrinhTrucQuan.UserControls.Sales
             RenderDetails();
         }
 
-        private void StyleTableCard(Panel card, DiningTable table)
+        private void StyleTableCard(RoundedPanel card, DiningTable table)
         {
             bool selected = table == _selectedTable;
-            card.Padding = new Padding(selected ? 2 : 0, 4, selected ? 2 : 0, selected ? 2 : 0);
-            card.BackColor = selected ? Orange : table.State switch
-            {
-                TableState.Empty => Color.FromArgb(80, 161, 83),
-                TableState.Serving => Orange,
-                _ => Color.FromArgb(147, 126, 122)
-            };
+            card.Padding = new Padding(6);
+            card.BorderWidth = selected ? 2 : 1;
+            card.BorderColor = selected ? Orange : UIHelper.BorderColor;
         }
 
         private void MarkTableClean(DiningTable table)
@@ -270,11 +245,11 @@ namespace DoAnLapTrinhTrucQuan.UserControls.Sales
                 return;
             }
 
-            var heading = CreateDetailRow($"Chi tiết bàn {table.Id}", StateText(table.State), Cream, true);
+            var heading = CreateDetailRow($"Chi tiết bàn {table.Id}", StateText(table.State), UIHelper.HeaderBg, true);
             heading.ColumnStyles[0].Width = 55;
             heading.ColumnStyles[1].Width = 45;
             heading.GetControlFromPosition(1, 0)!.BackColor = StateColor(table.State);
-            AddDetailControl(heading, 34);
+            AddDetailControl(heading, 46);
             AddDetailControl(CreateLabel($"{AreaName(table.Area)}  ·  {table.Seats} ghế", color: Muted), 28);
 
             if (table.Order is { } order)
@@ -324,8 +299,8 @@ namespace DoAnLapTrinhTrucQuan.UserControls.Sales
         private static TableLayoutPanel CreateDetailRow(string caption, string value, Color background, bool bold = false)
         {
             var row = new TableLayoutPanel { Dock = DockStyle.Fill, Margin = new Padding(0, 0, 0, 2), ColumnCount = 2, RowCount = 1 };
-            row.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 59));
-            row.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 41));
+            row.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 54));
+            row.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 46));
             row.Controls.Add(CreateLabel(caption, background, Ink, bold), 0, 0);
             var label = CreateLabel(value, background, Ink, bold);
             label.TextAlign = ContentAlignment.MiddleRight;
@@ -362,14 +337,16 @@ namespace DoAnLapTrinhTrucQuan.UserControls.Sales
 
         private static Button CreateButton(string name, string text, Action click, Color background, Color color)
         {
-            var button = new Button
+            var button = new RoundedButton
             {
                 Name = name,
                 Text = text,
                 Dock = DockStyle.Fill,
                 FlatStyle = FlatStyle.Flat,
                 UseVisualStyleBackColor = false,
-                BackColor = background,
+                NormalBackColor = background,
+                HoverBackColor = background == Coffee ? UIHelper.PrimaryHover : UIHelper.HeaderBg,
+                DownBackColor = background == Coffee ? UIHelper.PrimaryDown : UIHelper.RowSelected,
                 ForeColor = color,
                 Margin = new Padding(1, 2, 1, 1),
                 UseMnemonic = false
@@ -407,10 +384,10 @@ namespace DoAnLapTrinhTrucQuan.UserControls.Sales
 
         private static Color StateColor(TableState state) => state switch
         {
-            TableState.Empty => Color.FromArgb(175, 238, 164),
-            TableState.Serving => Color.FromArgb(255, 218, 189),
+            TableState.Empty => UIHelper.BadgeGreenBg,
+            TableState.Serving => UIHelper.BadgeOrangeBg,
             TableState.Cleaning => Peach,
-            _ => Color.FromArgb(244, 231, 226)
+            _ => UIHelper.BadgeGrayBg
         };
 
         private static List<DiningTable> CreateDemoTables() =>

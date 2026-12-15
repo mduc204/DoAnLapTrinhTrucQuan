@@ -1,3 +1,4 @@
+using DoAnLapTrinhTrucQuan.Helpers;
 using DoAnLapTrinhTrucQuan.Dialogs;
 using DoAnLapTrinhTrucQuan.Models;
 
@@ -5,19 +6,19 @@ namespace DoAnLapTrinhTrucQuan.UserControls.Sales;
 
 public partial class ucPos : UserControl
 {
-    private sealed record Product(string Code, string Name, string Category, decimal Price, string Icon, bool Available = true);
+    private sealed record Product(string Code, string Name, string Category, decimal Price, bool Available = true);
     private static readonly Product[] Products =
     [
-        new("CF01", "Cà phê đen phin", "Cà phê truyền thống", 29000, "☕"),
-        new("CF02", "Cà phê sữa phin", "Cà phê truyền thống", 35000, "☕"),
-        new("CF03", "Bạc xỉu Mộc đặc biệt", "Cà phê pha máy", 39000, "🥛"),
-        new("CF04", "Cà phê trứng Hà Nội", "Cà phê truyền thống", 45000, "☕"),
-        new("TE01", "Trà đào cam sả", "Trà trái cây", 42000, "🍑"),
-        new("TE02", "Trà sen vàng", "Trà trái cây", 45000, "🍵"),
-        new("CF05", "Espresso đúp", "Cà phê pha máy", 35000, "☕"),
-        new("BK01", "Croissant bơ tỏi", "Bánh & ăn nhẹ", 32000, "🥐"),
-        new("BK02", "Bánh phô mai", "Bánh & ăn nhẹ", 42000, "🍰", false),
-        new("IC01", "Matcha đá xay", "Thức uống đá xay", 49000, "🍵")
+        new("CF01", "Cà phê đen phin", "Cà phê truyền thống", 29000),
+        new("CF02", "Cà phê sữa phin", "Cà phê truyền thống", 35000),
+        new("CF03", "Bạc xỉu Mộc đặc biệt", "Cà phê pha máy", 39000),
+        new("CF04", "Cà phê trứng Hà Nội", "Cà phê truyền thống", 45000),
+        new("TE01", "Trà đào cam sả", "Trà trái cây", 42000),
+        new("TE02", "Trà sen vàng", "Trà trái cây", 45000),
+        new("CF05", "Espresso đúp", "Cà phê pha máy", 35000),
+        new("BK01", "Croissant bơ tỏi", "Bánh & ăn nhẹ", 32000),
+        new("BK02", "Bánh phô mai", "Bánh & ăn nhẹ", 42000, false),
+        new("IC01", "Matcha đá xay", "Thức uống đá xay", 49000)
     ];
 
     private readonly DiningTable _takeaway = new("Mang về", 0, Area.Indoor, TableState.Empty);
@@ -55,11 +56,10 @@ public partial class ucPos : UserControl
     public ucPos()
     {
         InitializeComponent();
-        lstCategories.DrawItem += DrawCategory;
-        lstCategories.Items.Add("Tất cả món");
+        cboCategory.Items.Add("Tất cả món");
         foreach (string category in Products.Select(product => product.Category).Distinct())
-            lstCategories.Items.Add(category);
-        lstCategories.SelectedIndex = 0;
+            cboCategory.Items.Add(category);
+        cboCategory.SelectedIndex = 0;
         cboStock.Items.AddRange(["Tất cả trạng thái", "Còn bán", "Hết món"]);
         cboStock.SelectedIndex = 0;
         dgvCart.Columns.Add("colProduct", "Món / Pha chế");
@@ -67,6 +67,21 @@ public partial class ucPos : UserControl
         dgvCart.Columns.Add("colAmount", "Thành tiền");
         dgvCart.Columns[0].FillWeight = 165;
         dgvCart.Columns[1].FillWeight = 38;
+        SalesStyle.Page(this, lblHeading, "Bán hàng");
+        SalesStyle.Card(cboService, 4);
+        SalesStyle.Card(cboStock, 4);
+        SalesStyle.Card(tlpCart);
+        SalesStyle.Card(cboCategory, 4);
+        SalesStyle.Grid(dgvCart, 1, 2);
+        tlpCart.BackColor = Color.White;
+        tlpCart.Padding = Padding.Empty;
+        SalesStyle.Summary(lblTotal);
+        SalesStyle.Summary(lblCart);
+        SalesStyle.Summary(lblOrderInfo);
+        SalesStyle.ActionButton(btnPayOrder, true);
+        foreach (var button in new[] { btnReturn, btnIncrease, btnDecrease, btnRemoveItem, btnApplyVoucher, btnSaveOrder, btnDiscardChanges, btnPrintEstimate })
+            SalesStyle.ActionButton(button);
+        btnRemoveItem.ForeColor = UIHelper.DangerRed;
         dgvCart.RowTemplate.Height = 50;
         dgvCart.DefaultCellStyle.WrapMode = DataGridViewTriState.True;
         cboService.Format += (_, args) => { if (args.ListItem is DiningTable t) args.Value = TableName(t); };
@@ -75,7 +90,8 @@ public partial class ucPos : UserControl
         {
             if (!_loading && cboService.SelectedItem is DiningTable t) LoadOrder(t);
         };
-        lstCategories.SelectedIndexChanged += (_, _) => RenderProducts();
+        flpProducts.SizeChanged += (_, _) => ResizeProductCards();
+        cboCategory.SelectedIndexChanged += (_, _) => RenderProducts();
         cboStock.SelectedIndexChanged += (_, _) => RenderProducts();
         txtSearchProduct.TextChanged += (_, _) => RenderProducts();
         btnIncrease.Click += (_, _) => ChangeQuantity(1);
@@ -122,17 +138,6 @@ public partial class ucPos : UserControl
         RenderCart();
     }
 
-    private void DrawCategory(object? sender, DrawItemEventArgs e)
-    {
-        if (e.Index < 0) return;
-        bool selected = (e.State & DrawItemState.Selected) != 0;
-        using var background = new SolidBrush(selected ? Color.FromArgb(60, 34, 25) : Color.Linen);
-        e.Graphics.FillRectangle(background, e.Bounds);
-        TextRenderer.DrawText(e.Graphics, lstCategories.Items[e.Index]?.ToString(), e.Font, Rectangle.Inflate(e.Bounds, -6, -2),
-            selected ? Color.White : Color.SaddleBrown, TextFormatFlags.WordBreak | TextFormatFlags.VerticalCenter);
-        e.DrawFocusRectangle();
-    }
-
     private void RenderProducts()
     {
         flpProducts.SuspendLayout();
@@ -140,28 +145,64 @@ public partial class ucPos : UserControl
         string query = txtSearchProduct.Text.Trim();
         foreach (var product in Products)
         {
-            if (lstCategories.SelectedIndex > 0 && product.Category != lstCategories.Text) continue;
+            if (cboCategory.SelectedIndex > 0 && product.Category != cboCategory.Text) continue;
             if (cboStock.SelectedIndex == 1 && !product.Available || cboStock.SelectedIndex == 2 && product.Available) continue;
             if (!(product.Name + " " + product.Code).Contains(query, StringComparison.CurrentCultureIgnoreCase)) continue;
 
-            var card = new Panel { Name = "pnlProduct_" + product.Code, Size = new Size(142, 143), BackColor = Color.White, Padding = new Padding(5) };
-            var add = new Button { Name = "btnAddProduct_" + product.Code, Tag = product, Text = $"{Invoice.Money(product.Price)}     ＋", FlatStyle = FlatStyle.Flat,
-                BackColor = Color.SeaShell, Dock = DockStyle.Bottom, Height = 29, Enabled = product.Available };
-            add.FlatAppearance.BorderSize = 0;
-            var title = new Label { Text = product.Name, Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft };
-            var picture = new Label { Text = product.Icon, Font = new Font("Segoe UI Emoji", 23), BackColor = Color.FromArgb(247, 226, 203),
-                Dock = DockStyle.Top, Height = 50, TextAlign = ContentAlignment.MiddleCenter };
-            var iconFont = picture.Font;
-            picture.Disposed += (_, _) => iconFont.Dispose();
-            var badge = new Label { Text = $"{product.Code}    ·    {(product.Available ? "Còn bán" : "Hết món")}", Height = 20, Dock = DockStyle.Top,
-                ForeColor = product.Available ? Color.DarkGreen : Color.Firebrick };
+            var card = new RoundedPanel
+            {
+                Name = "pnlProduct_" + product.Code,
+                Size = new Size(184, 136),
+                Padding = new Padding(8),
+                Margin = new Padding(4),
+                BackColor = Color.White
+            };
+            var badge = new Label
+            {
+                Text = $"{product.Code}   ·   {(product.Available ? "Còn bán" : "Hết món")}",
+                Dock = DockStyle.Top,
+                Height = 24,
+                Font = UIHelper.FontSmall,
+                ForeColor = product.Available ? UIHelper.BadgeGreenText : UIHelper.DangerRed
+            };
+            var title = new Label
+            {
+                Text = product.Name,
+                Dock = DockStyle.Fill,
+                Font = UIHelper.FontBold,
+                TextAlign = ContentAlignment.MiddleLeft
+            };
+            var add = new RoundedButton
+            {
+                Name = "btnAddProduct_" + product.Code,
+                Tag = product,
+                Text = Invoice.Money(product.Price) + (product.Available ? "    +" : ""),
+                Dock = DockStyle.Bottom,
+                Height = 32,
+                Enabled = product.Available
+            };
+            SalesStyle.ActionButton(add);
+            if (!product.Available)
+            {
+                add.NormalBackColor = UIHelper.BadgeGrayBg;
+                add.ForeColor = UIHelper.TextMuted;
+            }
             add.Click += (_, _) => AddProduct(product);
-            card.Controls.AddRange([title, add, picture, badge]);
+            card.Controls.AddRange([title, add, badge]);
             flpProducts.Controls.Add(card);
         }
         if (flpProducts.Controls.Count == 0)
             flpProducts.Controls.Add(new Label { AutoSize = true, Text = "Không tìm thấy món phù hợp." });
+        ResizeProductCards();
         flpProducts.ResumeLayout();
+    }
+
+    private void ResizeProductCards()
+    {
+        int width = flpProducts.ClientSize.Width - SystemInformation.VerticalScrollBarWidth;
+        int columns = Math.Max(1, width / 192);
+        foreach (Panel card in flpProducts.Controls.OfType<Panel>())
+            card.Width = Math.Max(144, width / columns - card.Margin.Horizontal);
     }
 
     private void AddProduct(Product product)
