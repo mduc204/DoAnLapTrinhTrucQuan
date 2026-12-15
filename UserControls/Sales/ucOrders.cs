@@ -1,3 +1,4 @@
+using DoAnLapTrinhTrucQuan.Helpers;
 using DoAnLapTrinhTrucQuan.Dialogs;
 using DoAnLapTrinhTrucQuan.Helpers;
 using DoAnLapTrinhTrucQuan.Models;
@@ -29,6 +30,26 @@ public partial class ucOrders : UserControl
         dgvItems.RowTemplate.Height = 46;
         dgvItems.ColumnHeadersHeight = 42;
         dgvItems.Columns[1].FillWeight = 36;
+        SalesStyle.Page(this, lblTitle, "Đơn hàng");
+        SalesStyle.Card(cboService, 4);
+        SalesStyle.Card(cboPayment, 4);
+        SalesStyle.Card(cboKitchen, 4);
+        SalesStyle.Card(dgvOrders);
+        SalesStyle.Card(tlpDetail);
+        SalesStyle.Grid(dgvOrders, -1, 3);
+        SalesStyle.Grid(dgvItems, 1);
+        dgvOrders.Columns[2].DefaultCellStyle.WrapMode = DataGridViewTriState.True;
+        dgvOrders.Columns[2].FillWeight = 128;
+        tlpDetail.BackColor = Color.White;
+        SalesStyle.Summary(lblSummary);
+        SalesStyle.Summary(lblDetail);
+        SalesStyle.ActionButton(btnCreateOrder, true);
+        SalesStyle.ActionButton(btnAdvance, true);
+        SalesStyle.ActionButton(btnRefresh);
+        SalesStyle.ActionButton(btnPrintKitchen);
+        SalesStyle.ActionButton(btnAddItems);
+        SalesStyle.ActionButton(btnCancel);
+        btnCancel.ForeColor = UIHelper.DangerRed;
         foreach (var grid in new[] { dgvOrders, dgvItems })
             foreach (DataGridViewColumn column in grid.Columns) column.SortMode = DataGridViewColumnSortMode.NotSortable;
         cboService.Items.AddRange(["Mọi hình thức", "Tại quán", "Mang về"]);
