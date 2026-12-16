@@ -10,7 +10,7 @@ internal static class SalesDAL
     internal static DataTable Tables() => DbHelper.ExecuteQuery("""
         SELECT t.Code AS TableId,t.TableName,t.TableType,t.Capacity AS Seats,t.MaxSeats,t.State,
                a.Name AS AreaName,a.MapArea
-        FROM DiningTable t JOIN Area a ON a.AreaId=t.AreaId
+        FROM DiningTables t JOIN Areas a ON a.AreaId=t.AreaId
         WHERE t.IsActive=1 AND a.IsActive=1 ORDER BY t.Code
         """);
 
@@ -37,13 +37,13 @@ internal static class SalesDAL
                    COALESCE(p.Cashier,e.FullName,'') AS Cashier,
                    CASE p.Method WHEN 'Cash' THEN N'Tiền mặt' WHEN 'Card' THEN N'Thẻ POS'
                         ELSE N'Chuyển khoản' END AS Method
-            FROM SaleOrder o JOIN SaleOrderDetail d ON d.OrderId=o.OrderId
-            JOIN MenuItem m ON m.MenuItemId=d.MenuItemId
-            LEFT JOIN DiningTable t ON t.TableId=o.TableId
-            LEFT JOIN Voucher v ON v.VoucherId=o.VoucherId
-            LEFT JOIN Invoice i ON i.OrderId=o.OrderId
-            LEFT JOIN Payment p ON p.OrderId=o.OrderId
-            LEFT JOIN Employee e ON e.EmployeeId=p.EmployeeId
+            FROM SaleOrders o JOIN SaleOrderDetails d ON d.OrderId=o.OrderId
+            JOIN MenuItems m ON m.MenuItemId=d.MenuItemId
+            LEFT JOIN DiningTables t ON t.TableId=o.TableId
+            LEFT JOIN Vouchers v ON v.VoucherId=o.VoucherId
+            LEFT JOIN Invoices i ON i.OrderId=o.OrderId
+            LEFT JOIN Payments p ON p.OrderId=o.OrderId
+            LEFT JOIN Employees e ON e.EmployeeId=p.EmployeeId
             ORDER BY o.OrderId,d.OrderDetailId
             """);
         foreach (var table in tables.Append(takeaway)) table.Order = null;
@@ -83,7 +83,7 @@ internal static class SalesDAL
             return cmd.ExecuteNonQuery();
         }
         if (tableId != null && Exec("""
-            UPDATE DiningTable SET State=@next WHERE Code=@id AND IsActive=1 AND State=@expected
+            UPDATE DiningTables SET State=@next WHERE Code=@id AND IsActive=1 AND State=@expected
             """, ("id",tableId),("expected",order.Revision==0 ? 0 : 1),("next",status==0 ? 1 : 2)) != 1)
             throw new InvalidOperationException("Trạng thái bàn đã thay đổi. Hãy mở lại sơ đồ.");
 
@@ -91,24 +91,24 @@ internal static class SalesDAL
         if (status == 2 && payment == null) throw new InvalidOperationException("Thiếu thanh toán.");
         if (order.Voucher != "" && status != 1)
         {
-            using var check = new SqlCommand("SELECT * FROM Voucher WITH(UPDLOCK,HOLDLOCK) WHERE Code=@code",connection,tx);
+            using var check = new SqlCommand("SELECT * FROM Vouchers WITH(UPDLOCK,HOLDLOCK) WHERE Code=@code",connection,tx);
             check.Parameters.AddWithValue("@code",order.Voucher);
             var rows = new DataTable();
             using (var reader = check.ExecuteReader()) rows.Load(reader);
             if (rows.Rows.Count == 0 || Discount(VoucherDAL.MapVoucher(rows.Rows[0]),order.Subtotal,tableId == null) != order.Discount)
                 throw new InvalidOperationException("Voucher đã thay đổi. Vui lòng áp dụng lại.");
             if (status == 2)
-                Exec("UPDATE Voucher SET UsedCount=UsedCount+1 WHERE Code=@code",("code",order.Voucher));
+                Exec("UPDATE Vouchers SET UsedCount=UsedCount+1 WHERE Code=@code",("code",order.Voucher));
         }
         string sql = order.Revision == 0 ? """
-            INSERT SaleOrder(Code,TableId,Guests,VoucherId,Status,Subtotal,DiscountAmount,TotalAmount,PaidAt,EmployeeId)
-            VALUES(@id,(SELECT TableId FROM DiningTable WHERE Code=@table),@guests,
-                (SELECT VoucherId FROM Voucher WHERE Code=@voucher),@status,@subtotal,@discount,@total,@paid,
-                (SELECT EmployeeId FROM Employee WHERE Username=@cashier))
+            INSERT SaleOrders(Code,TableId,Guests,VoucherId,Status,Subtotal,DiscountAmount,TotalAmount,PaidAt,EmployeeId)
+            VALUES(@id,(SELECT TableId FROM DiningTables WHERE Code=@table),@guests,
+                (SELECT VoucherId FROM Vouchers WHERE Code=@voucher),@status,@subtotal,@discount,@total,@paid,
+                (SELECT EmployeeId FROM Employees WHERE Username=@cashier))
             """ : """
-            UPDATE SaleOrder SET Revision=Revision+1,VoucherId=(SELECT VoucherId FROM Voucher WHERE Code=@voucher),
+            UPDATE SaleOrders SET Revision=Revision+1,VoucherId=(SELECT VoucherId FROM Vouchers WHERE Code=@voucher),
                 Status=@status,Subtotal=@subtotal,DiscountAmount=@discount,TotalAmount=@total,PaidAt=@paid,
-                EmployeeId=COALESCE(EmployeeId,(SELECT EmployeeId FROM Employee WHERE Username=@cashier))
+                EmployeeId=COALESCE(EmployeeId,(SELECT EmployeeId FROM Employees WHERE Username=@cashier))
             WHERE Code=@id AND Revision=@revision AND Status='Open'
             """;
         if (Exec(sql,("id",order.Code),("table",tableId),("guests",order.Guests),("voucher",order.Voucher),
@@ -116,12 +116,12 @@ internal static class SalesDAL
             ("subtotal",order.Subtotal),("discount",order.Discount),("total",order.Total)) != 1)
             throw new InvalidOperationException("Đơn đã thay đổi. Hãy mở lại POS.");
 
-        Exec("DELETE FROM SaleOrderDetail WHERE OrderId=(SELECT OrderId FROM SaleOrder WHERE Code=@id)",("id",order.Code));
+        Exec("DELETE FROM SaleOrderDetails WHERE OrderId=(SELECT OrderId FROM SaleOrders WHERE Code=@id)",("id",order.Code));
         foreach (var line in order.Lines)
         {
             Exec("""
-                INSERT SaleOrderDetail(OrderId,MenuItemId,ProductName,Quantity,UnitPrice,Note)
-                VALUES((SELECT OrderId FROM SaleOrder WHERE Code=@id),(SELECT MenuItemId FROM MenuItem WHERE Code=@product),
+                INSERT SaleOrderDetails(OrderId,MenuItemId,ProductName,Quantity,UnitPrice,Note)
+                VALUES((SELECT OrderId FROM SaleOrders WHERE Code=@id),(SELECT MenuItemId FROM MenuItems WHERE Code=@product),
                     @name,@qty,@price,@note)
                 """, ("id",order.Code),("product",line.ProductId),("name",line.Name),("qty",line.Quantity),
                 ("price",line.UnitPrice),("note",line.Note));
@@ -134,10 +134,10 @@ internal static class SalesDAL
                 _ => throw new InvalidOperationException("Phương thức thanh toán không hợp lệ.")
             };
             Exec("""
-                INSERT Payment(OrderId,Method,Amount,AmountReceived,PaidAt,EmployeeId,Cashier)
-                SELECT OrderId,@method,TotalAmount,@received,PaidAt,EmployeeId,@cashier FROM SaleOrder WHERE Code=@id;
-                INSERT Invoice(Code,OrderId,IssuedAt)
-                SELECT @invoice,OrderId,PaidAt FROM SaleOrder WHERE Code=@id;
+                INSERT Payments(OrderId,Method,Amount,AmountReceived,PaidAt,EmployeeId,Cashier)
+                SELECT OrderId,@method,TotalAmount,@received,PaidAt,EmployeeId,@cashier FROM SaleOrders WHERE Code=@id;
+                INSERT Invoices(Code,OrderId,IssuedAt)
+                SELECT @invoice,OrderId,PaidAt FROM SaleOrders WHERE Code=@id;
                 """, ("id",order.Code),("method",method),("received",payment.Received),
                 ("cashier",payment.Cashier),("invoice",payment.Code));
         }

@@ -248,7 +248,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls.Sales
         {
             if (!SalesDAL.Run(() =>
             {
-                if (DbHelper.ExecuteNonQuery("UPDATE DiningTable SET State=0 WHERE Code=@id AND State=2", [new SqlParameter("@id",table.Id)]) != 1)
+                if (DbHelper.ExecuteNonQuery("UPDATE DiningTables SET State=0 WHERE Code=@id AND State=2", [new SqlParameter("@id",table.Id)]) != 1)
                     throw new InvalidOperationException("Trạng thái bàn đã thay đổi.");
             })) return;
             table.State = TableState.Empty;

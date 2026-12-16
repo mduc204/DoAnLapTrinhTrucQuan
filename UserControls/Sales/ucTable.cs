@@ -124,7 +124,7 @@ namespace DoAnLapTrinhTrucQuan
             if (name.Length == 0) return;
             string group = Microsoft.VisualBasic.Interaction.InputBox("0 = Trong nhà, 1 = Sân vườn, 2 = Máy lạnh", "Nhóm trên sơ đồ", "0");
             if (!int.TryParse(group, out var area) || area < 0 || area > 2) return;
-            if (Write("INSERT Area(Name,MapArea) VALUES(@name,@area)",new("@name",name),new("@area",area)))
+            if (Write("INSERT Areas(Name,MapArea) VALUES(@name,@area)",new("@name",name),new("@area",area)))
                 MessageBox.Show("Đã thêm khu vực " + name);
         }
 
@@ -471,7 +471,7 @@ namespace DoAnLapTrinhTrucQuan
             if (selectedTable == null) return;
             if (!int.TryParse(txtDetailSucChua.Text,out var seats) || !int.TryParse(txtDetailSucChuaMax.Text,out var max)
                 || seats < 1 || max < seats) { MessageBox.Show("Sức chứa không hợp lệ."); return; }
-            if (!Write("UPDATE DiningTable SET TableName=@name,AreaId=(SELECT AreaId FROM Area WHERE Name=@area),TableType=@type,Capacity=@s,MaxSeats=@m WHERE Code=@id AND IsActive=1",
+            if (!Write("UPDATE DiningTables SET TableName=@name,AreaId=(SELECT AreaId FROM Areas WHERE Name=@area),TableType=@type,Capacity=@s,MaxSeats=@m WHERE Code=@id AND IsActive=1",
                 new("@name",txtDetailTen.Text.Trim()),new("@area",txtDetailKhuVuc.Text.Trim()),new("@type",txtDetailLoaiBan.Text.Trim()),
                 new("@s",seats),new("@m",max),new("@id",selectedTable.Ma))) return;
             selectedTable.TenHienThi = txtDetailTen.Text.Trim();
@@ -494,7 +494,7 @@ namespace DoAnLapTrinhTrucQuan
             var result = MessageBox.Show($"Bạn có muốn {action} bàn {selectedTable.Ma}?", "Xác nhận", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
             if (result == DialogResult.Yes)
             {
-                if (!Write("UPDATE DiningTable SET State=@next WHERE Code=@id AND State=@old AND IsActive=1",
+                if (!Write("UPDATE DiningTables SET State=@next WHERE Code=@id AND State=@old AND IsActive=1",
                     new("@next",wasActive ? 3 : 0),new("@old",wasActive ? 0 : 3),new("@id",selectedTable.Ma))) return;
                 selectedTable.TrangThai = wasActive ? "Tạm ngưng" : "Hoạt động";
                 LoadDetail(selectedTable);
@@ -509,7 +509,7 @@ namespace DoAnLapTrinhTrucQuan
             var result = MessageBox.Show($"Bạn có chắc muốn xóa bàn {selectedTable.Ma}?\nHành động này không thể hoàn tác.", "Xác nhận xóa", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
             if (result == DialogResult.Yes)
             {
-                if (!Write("UPDATE DiningTable SET IsActive=0 WHERE Code=@id AND State IN (0,3) AND IsActive=1",new SqlParameter("@id",selectedTable.Ma))) return;
+                if (!Write("UPDATE DiningTables SET IsActive=0 WHERE Code=@id AND State IN (0,3) AND IsActive=1",new SqlParameter("@id",selectedTable.Ma))) return;
                 allTables.Remove(selectedTable);
                 ClearDetail();
                 BuildFilterComboBox();
@@ -521,7 +521,7 @@ namespace DoAnLapTrinhTrucQuan
         {
             string? area = null;
             if (!SalesDAL.Run(() => area = DbHelper.ExecuteScalar(
-                "SELECT TOP 1 Name FROM Area WHERE IsActive=1 ORDER BY AreaId") as string)) return;
+                "SELECT TOP 1 Name FROM Areas WHERE IsActive=1 ORDER BY AreaId") as string)) return;
             if (area == null)
             {
                 MessageBox.Show("Hãy thêm khu vực trước khi thêm bàn.");
@@ -538,7 +538,7 @@ namespace DoAnLapTrinhTrucQuan
                 X = 50,
                 Y = 50
             };
-            if (!Write("INSERT DiningTable(Code,TableName,AreaId,TableType,Capacity,MaxSeats) VALUES(@id,@name,(SELECT AreaId FROM Area WHERE Name=@area),@type,@s,@m)",
+            if (!Write("INSERT DiningTables(Code,TableName,AreaId,TableType,Capacity,MaxSeats) VALUES(@id,@name,(SELECT AreaId FROM Areas WHERE Name=@area),@type,@s,@m)",
                 new("@id",newMa),new("@name",newTable.TenHienThi),new("@area",newTable.KhuVuc),new("@type",newTable.LoaiBan),
                 new("@s",newTable.SucChua),new("@m",newTable.SucChuaMax))) return;
             allTables.Add(newTable);
