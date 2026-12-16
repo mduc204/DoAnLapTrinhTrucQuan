@@ -1,3 +1,4 @@
+using DoAnLapTrinhTrucQuan.BLL;
 using DoAnLapTrinhTrucQuan.Helpers;
 using ClosedXML.Excel;
 using DoAnLapTrinhTrucQuan.Models;
@@ -7,6 +8,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls.Sales;
 
 public partial class ucInvoices : UserControl
 {
+    private readonly InvoiceBLL _invoiceBll = new();
     private IReadOnlyList<Invoice> _invoices = [];
     private Invoice[] _visible = [];
     private static readonly string[] Headers = ["Mã HĐ", "Mã đơn", "Giờ xuất", "Vị trí / Kênh", "Thu ngân", "Phương thức", "Tổng tiền"];
@@ -40,12 +42,13 @@ public partial class ucInvoices : UserControl
         dtpFrom.AccessibleName = "Từ ngày";
         dtpTo.AccessibleName = "Đến ngày";
         dtpFrom.Value = dtpTo.Value = DateTime.Today;
-        dtpFrom.ValueChanged += (_, _) => RenderInvoices();
-        dtpTo.ValueChanged += (_, _) => RenderInvoices();
+        dtpFrom.ValueChanged += (_, _) => LoadFromDatabase();
+        dtpTo.ValueChanged += (_, _) => LoadFromDatabase();
         cboMethod.SelectedIndexChanged += (_, _) => RenderInvoices();
         cboService.SelectedIndexChanged += (_, _) => RenderInvoices();
         txtSearch.TextChanged += (_, _) => RenderInvoices();
-        btnRefresh.Click += (_, _) => RenderInvoices();
+        btnRefresh.Click += (_, _) => LoadFromDatabase();
+        LoadFromDatabase();
         dgvInvoices.SelectionChanged += (_, _) => RenderPreview();
         btnPrint.Click += (_, _) =>
         {
@@ -57,6 +60,21 @@ public partial class ucInvoices : UserControl
     internal void LoadInvoices(IReadOnlyList<Invoice> invoices)
     {
         _invoices = invoices;
+        LoadFromDatabase();
+    }
+
+    private void LoadFromDatabase()
+    {
+        try
+        {
+            var dbInvoices = _invoiceBll.LoadInvoices(dtpFrom.Value.Date, dtpTo.Value.Date);
+            if (dbInvoices.Count > 0 || _invoices.Count == 0)
+                _invoices = dbInvoices;
+        }
+        catch
+        {
+            // Giữ dữ liệu hiện có nếu chưa kết nối được DB
+        }
         RenderInvoices();
     }
 

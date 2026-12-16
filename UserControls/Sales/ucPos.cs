@@ -266,12 +266,20 @@ public partial class ucPos : UserControl
     {
         if (_table is null) return;
         string code = txtVoucher.Text.Trim().ToUpperInvariant();
-        if (code != "" && code != "MOC10")
+        var order = _drafts[_table];
+
+        var voucherBll = new DoAnLapTrinhTrucQuan.BLL.VoucherBLL();
+        if (!voucherBll.ApplyVoucher(code, order.Subtotal, out var applied, out decimal discount, out string errorMessage))
         {
-            MessageBox.Show(this, "Mã chưa hợp lệ. MOC10 giảm 10%, tối đa 30.000 đ.");
+            MessageBox.Show(this, errorMessage, "Voucher", MessageBoxButtons.OK, MessageBoxIcon.Warning);
             return;
         }
-        _drafts[_table] = _drafts[_table] with { Voucher = code };
+
+        _drafts[_table] = order with
+        {
+            Voucher = applied?.VoucherCode ?? string.Empty,
+            DiscountAmount = discount
+        };
         RenderCart();
     }
 
@@ -312,8 +320,23 @@ public partial class ucPos : UserControl
         using var payment = new dlgPayment(TableName(_table), order);
         if (payment.ShowDialog(this) != DialogResult.OK) return;
         string tableName = TableName(_table);
-        var invoice = new Invoice("HD" + order.Code[2..], order, tableName, payment.PaymentMethod, payment.Received, DateTime.Now, Cashier);
-        if (!SalesDAL.Run(() => SalesDAL.Save(order, _table == _takeaway ? null : _table.Id, 2, invoice))) return;
+        string? tableCode = _table == _takeaway ? null : _table.Id;
+
+        var paymentBll = new DoAnLapTrinhTrucQuan.BLL.PaymentBLL();
+        if (!paymentBll.CompletePayment(
+            order,
+            tableCode,
+            tableName,
+            payment.PaymentMethod,
+            payment.Received,
+            Cashier,
+            out Invoice? invoice,
+            out string errorMessage) || invoice is null)
+        {
+            MessageBox.Show(this, errorMessage, "Thanh toán", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            return;
+        }
+
         _payments.Add(invoice);
         _drafts.Remove(_table);
         _table.Order = null;

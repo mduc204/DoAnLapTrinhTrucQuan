@@ -1,3 +1,4 @@
+using DoAnLapTrinhTrucQuan.BLL;
 using DoAnLapTrinhTrucQuan.Helpers;
 using System.Globalization;
 using DoAnLapTrinhTrucQuan.Models;
@@ -64,6 +65,7 @@ public partial class dlgPayment : Form
     internal bool PrintReceipt => chkPrintReceipt.Checked;
     internal string PaymentMethod => _method.Text;
     internal decimal Received => _method == btnCash ? ReadAmount() : _due;
+    internal decimal ChangeAmount => _method == btnCash ? Math.Max(0, ReadAmount() - _due) : 0;
     private void SetAmount(decimal amount) => txtTender.Text = amount.ToString("0", CultureInfo.InvariantCulture);
 
     private decimal ReadAmount() =>
@@ -96,11 +98,19 @@ public partial class dlgPayment : Form
     {
         decimal received = ReadAmount();
         bool cash = _method == btnCash;
-        btnConfirm.Enabled = _due > 0 && (cash ? received >= _due : chkReceived.Checked);
-        lblChange.BackColor = btnConfirm.Enabled ? UIHelper.BadgeGreenBg : UIHelper.HeaderBg;
-        lblChange.Text = !cash ? $"Thanh toán qua {_method.Text}: {Invoice.Money(_due)}"
-            : received < 0 ? "Nhập số tiền bằng chữ số."
-            : received < _due ? $"Còn thiếu     {Invoice.Money(_due - received)}"
-            : $"Tiền thừa trả khách     {Invoice.Money(received - _due)}";
+        bool canConfirm = PaymentBLL.CalculateChange(
+            _due,
+            received,
+            cash,
+            chkReceived.Checked,
+            _method.Text,
+            out _,
+            out _,
+            out _,
+            out string statusText);
+
+        btnConfirm.Enabled = canConfirm;
+        lblChange.BackColor = canConfirm ? UIHelper.BadgeGreenBg : UIHelper.HeaderBg;
+        lblChange.Text = statusText;
     }
 }
