@@ -1,20 +1,16 @@
-﻿USE master;
+﻿-- Chỉ cài mới. Chạy bằng sqlcmd -b, sau đó chạy Sales.sql.
+USE master;
 GO
-
--- Xóa database cũ nếu đã tồn tại để chạy lại không bị trùng dữ liệu
-IF DB_ID('MocCafeDB') IS NOT NULL
-BEGIN
-    ALTER DATABASE MocCafeDB SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
-    DROP DATABASE MocCafeDB;
-END
+IF DB_ID('MocCafeDB') IS NULL
+    EXEC('CREATE DATABASE MocCafeDB');
 GO
-
-CREATE DATABASE MocCafeDB;
-GO
-
 USE MocCafeDB;
 GO
-
+IF EXISTS(SELECT 1 FROM sys.tables)
+    THROW 50000, 'Database is not empty. Use the migration instead.', 1;
+SET XACT_ABORT ON;
+BEGIN TRANSACTION;
+GO
 -- 1. Role: Lưu các vai trò nhân viên (Phục vụ, Thu ngân, Quản kho, Pha chế, Quản lý)
 CREATE TABLE Role (
     RoleId INT IDENTITY(1,1) PRIMARY KEY,
@@ -405,4 +401,6 @@ GO
 
 INSERT INTO Invoice (Code, OrderId) VALUES
 ('HD0001', 1);
+GO
+COMMIT;
 GO

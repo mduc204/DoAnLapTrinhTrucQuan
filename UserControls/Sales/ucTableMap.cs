@@ -56,12 +56,16 @@ namespace DoAnLapTrinhTrucQuan.UserControls.Sales
 
             cboTableStatus.Items.AddRange(["Tất cả trạng thái", "Trống", "Đang phục vụ", "Chờ dọn", "Tạm khóa"]);
             cboTableStatus.SelectedIndex = 0;
-
-
-            btnFilterAllAreas.Click += (_, _) => FilterArea(null);
-            btnFilterIndoor.Click += (_, _) => FilterArea(Area.Indoor);
-            btnFilterGarden.Click += (_, _) => FilterArea(Area.Garden);
-            btnFilterAirConditioned.Click += (_, _) => FilterArea(Area.AirConditioned);
+            cboArea.Items.Add("Tất cả khu vực");
+            var areas = Enum.GetValues<Area>();
+            foreach (var area in areas)
+                cboArea.Items.Add(AreaName(area));
+            cboArea.SelectedIndex = 0;
+            cboArea.SelectedIndexChanged += (_, _) =>
+            {
+                _selectedArea = cboArea.SelectedIndex > 0 ? areas[cboArea.SelectedIndex - 1] : null;
+                RenderTables();
+            };
             btnRefresh.Click += (_, _) => RefreshRequested?.Invoke();
             btnConfigureTables.Click += (_, _) => ConfigureRequested?.Invoke();
             cboTableStatus.SelectedIndexChanged += (_, _) => RenderTables();
@@ -244,7 +248,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls.Sales
         {
             if (!SalesDAL.Run(() =>
             {
-                if (DbHelper.ExecuteNonQuery("UPDATE DiningTables SET State=0 WHERE TableId=@id AND State=2", [new SqlParameter("@id",table.Id)]) != 1)
+                if (DbHelper.ExecuteNonQuery("UPDATE DiningTable SET State=0 WHERE Code=@id AND State=2", [new SqlParameter("@id",table.Id)]) != 1)
                     throw new InvalidOperationException("Trạng thái bàn đã thay đổi.");
             })) return;
             table.State = TableState.Empty;

@@ -1,4 +1,3 @@
-using DoAnLapTrinhTrucQuan.Helpers;
 using DoAnLapTrinhTrucQuan.Dialogs;
 using DoAnLapTrinhTrucQuan.Helpers;
 using DoAnLapTrinhTrucQuan.Models;
@@ -23,17 +22,8 @@ public partial class ucOrders : UserControl
         dgvItems.Columns.Add("colItem", "Tên món");
         dgvItems.Columns.Add("colQuantity", "SL");
         dgvItems.Columns.Add("colStage", "Tiến độ");
-        UIHelper.StyleDataGridView(dgvOrders);
-        UIHelper.StyleDataGridView(dgvItems);
-        dgvOrders.RowTemplate.Height = 52;
-        dgvOrders.ColumnHeadersHeight = 42;
-        dgvItems.RowTemplate.Height = 46;
-        dgvItems.ColumnHeadersHeight = 42;
         dgvItems.Columns[1].FillWeight = 36;
         SalesStyle.Page(this, lblTitle, "Đơn hàng");
-        SalesStyle.Card(cboService, 4);
-        SalesStyle.Card(cboPayment, 4);
-        SalesStyle.Card(cboKitchen, 4);
         SalesStyle.Card(dgvOrders);
         SalesStyle.Card(tlpDetail);
         SalesStyle.Grid(dgvOrders, -1, 3);

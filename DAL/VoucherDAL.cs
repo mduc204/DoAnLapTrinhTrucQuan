@@ -19,7 +19,7 @@ namespace DoAnLapTrinhTrucQuan.DAL
             return "Đang hiệu lực";
         }
 
-        private static Voucher MapVoucher(DataRow r)
+        internal static Voucher MapVoucher(DataRow r)
         {
             string dbType = r["DiscountType"]?.ToString() ?? "Percent";
             string discountType = dbType.Equals("Amount", StringComparison.OrdinalIgnoreCase) ? "TienMat" : "PhanTram";
