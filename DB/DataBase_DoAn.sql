@@ -1,4 +1,4 @@
-﻿USE master;
+USE master;
 GO
 
 -- Xóa database cũ nếu đã tồn tại để chạy lại không bị trùng dữ liệu
@@ -268,17 +268,17 @@ INSERT INTO Role (Name) VALUES
 (N'Quản lý');   -- RoleId = 5
 GO
 
--- Nhân viên (khớp UcM05 và tài khoản đăng nhập A01Login / A03Personalinfo)
+-- Nhân viên (khớp UcM05 và tài khoản đăng nhập A01Login / A03Personalinfo, mật khẩu mẫu: Cafe@123 đã hash PBKDF2-SHA256)
 INSERT INTO Employee (Code, FullName, Username, PasswordHash, Phone, Email, BirthDate, Address, HireDate, RoleId, IsActive) VALUES
-('NV001', N'Nguyễn Văn Hưng', 'hung.nguyen', 'Cafe@123', '0908123456', 'hung.nguyen@moccafe.vn',  '1996-05-12', N'Quận 1, TP.HCM',     '2022-03-01', 5, 1), -- Quản lý
-('NV002', N'Lê Mỹ Hạnh',      'hanh.le',     'Cafe@123', '0912345678', 'hanh.le@moccafe.vn',      '2000-09-20', N'Quận 3, TP.HCM',     '2022-06-15', 2, 1), -- Thu ngân
-('NV003', N'Trần Đình Nam',   'nam.tran',    'Cafe@123', '0988567890', 'nam.tran@moccafe.vn',     '2001-11-04', N'Bình Thạnh, TP.HCM', '2023-01-10', 1, 1), -- Phục vụ
-('NV004', N'Ngô Thùy Linh',   'linh.ngo',    'Cafe@123', '0934998112', 'linh.ngo@moccafe.vn',     '2002-02-18', N'Thủ Đức, TP.HCM',    '2023-05-20', 3, 1), -- Quản kho
-('NV005', N'Võ Minh Trí',     'tri.vo',      'Cafe@123', '0977441230', 'tri.vo@moccafe.vn',       '1999-07-10', N'Gò Vấp, TP.HCM',     '2023-08-01', 4, 0), -- Pha chế (Tạm khóa)
-('NV006', N'Hoàng Bách',      'bach.hoang',  'Cafe@123', '0903881772', 'bach.hoang@moccafe.vn',   '2001-04-22', N'Phú Nhuận, TP.HCM',  '2023-10-15', 1, 1), -- Phục vụ
-('NV007', N'Đỗ Quỳnh Nga',    'nga.do',      'Cafe@123', '0918776554', 'nga.do@moccafe.vn',       '2002-12-01', N'Quận 7, TP.HCM',     '2024-01-08', 2, 1), -- Thu ngân
-('NV014', N'Phan Tuấn Anh',   'anh.phan',    'Cafe@123', '0966223901', 'anh.phan@moccafe.vn',     '1998-03-14', N'Tân Bình, TP.HCM',   '2021-07-01', 1, 0), -- Phục vụ (Đã nghỉ)
-('NV000', N'Trần Văn An',     'an.tran',     'Cafe@123', '0909998877', 'tranvanan.pos@lltqcafe.vn','1995-08-15',N'Quận 10, TP.HCM',    '2023-08-15', 5, 1); -- Quản lý (Acc demo login)
+('NV001', N'Nguyễn Văn Hưng', 'hung.nguyen', 'PBKDF2$100000$j/chIk1gqiMVBxMHuy9O4A==$hw4zX1Eocr9O3z840RTM44ZthsxisUxAaFEIGqoD3A4=', '0908123456', 'hung.nguyen@moccafe.vn',  '1996-05-12', N'Quận 1, TP.HCM',     '2022-03-01', 5, 1), -- Quản lý
+('NV002', N'Lê Mỹ Hạnh',      'hanh.le',     'PBKDF2$100000$j/chIk1gqiMVBxMHuy9O4A==$hw4zX1Eocr9O3z840RTM44ZthsxisUxAaFEIGqoD3A4=', '0912345678', 'hanh.le@moccafe.vn',      '2000-09-20', N'Quận 3, TP.HCM',     '2022-06-15', 2, 1), -- Thu ngân
+('NV003', N'Trần Đình Nam',   'nam.tran',    'PBKDF2$100000$j/chIk1gqiMVBxMHuy9O4A==$hw4zX1Eocr9O3z840RTM44ZthsxisUxAaFEIGqoD3A4=', '0988567890', 'nam.tran@moccafe.vn',     '2001-11-04', N'Bình Thạnh, TP.HCM', '2023-01-10', 1, 1), -- Phục vụ
+('NV004', N'Ngô Thùy Linh',   'linh.ngo',    'PBKDF2$100000$j/chIk1gqiMVBxMHuy9O4A==$hw4zX1Eocr9O3z840RTM44ZthsxisUxAaFEIGqoD3A4=', '0934998112', 'linh.ngo@moccafe.vn',     '2002-02-18', N'Thủ Đức, TP.HCM',    '2023-05-20', 3, 1), -- Quản kho
+('NV005', N'Võ Minh Trí',     'tri.vo',      'PBKDF2$100000$j/chIk1gqiMVBxMHuy9O4A==$hw4zX1Eocr9O3z840RTM44ZthsxisUxAaFEIGqoD3A4=', '0977441230', 'tri.vo@moccafe.vn',       '1999-07-10', N'Gò Vấp, TP.HCM',     '2023-08-01', 4, 0), -- Pha chế (Tạm khóa)
+('NV006', N'Hoàng Bách',      'bach.hoang',  'PBKDF2$100000$j/chIk1gqiMVBxMHuy9O4A==$hw4zX1Eocr9O3z840RTM44ZthsxisUxAaFEIGqoD3A4=', '0903881772', 'bach.hoang@moccafe.vn',   '2001-04-22', N'Phú Nhuận, TP.HCM',  '2023-10-15', 1, 1), -- Phục vụ
+('NV007', N'Đỗ Quỳnh Nga',    'nga.do',      'PBKDF2$100000$j/chIk1gqiMVBxMHuy9O4A==$hw4zX1Eocr9O3z840RTM44ZthsxisUxAaFEIGqoD3A4=', '0918776554', 'nga.do@moccafe.vn',       '2002-12-01', N'Quận 7, TP.HCM',     '2024-01-08', 2, 1), -- Thu ngân
+('NV014', N'Phan Tuấn Anh',   'anh.phan',    'PBKDF2$100000$j/chIk1gqiMVBxMHuy9O4A==$hw4zX1Eocr9O3z840RTM44ZthsxisUxAaFEIGqoD3A4=', '0966223901', 'anh.phan@moccafe.vn',     '1998-03-14', N'Tân Bình, TP.HCM',   '2021-07-01', 1, 0), -- Phục vụ (Đã nghỉ)
+('NV000', N'Trần Văn An',     'an.tran',     'PBKDF2$100000$j/chIk1gqiMVBxMHuy9O4A==$hw4zX1Eocr9O3z840RTM44ZthsxisUxAaFEIGqoD3A4=', '0909998877', 'tranvanan.pos@lltqcafe.vn','1995-08-15',N'Quận 10, TP.HCM',    '2023-08-15', 5, 1); -- Quản lý (Acc demo login)
 GO
 
 -- AreaId: 1 = Tầng 1, 2 = Tầng 2, 3 = Sân vườn

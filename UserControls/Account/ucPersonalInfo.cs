@@ -1,18 +1,22 @@
 using System.Text.RegularExpressions;
+using DoAnLapTrinhTrucQuan.BLL;
+using DoAnLapTrinhTrucQuan.Helpers;
+using DoAnLapTrinhTrucQuan.Models.Account;
 
 namespace DoAnLapTrinhTrucQuan
 {
     public partial class ucPersonalInfo : UserControl
     {
-        // ── Dữ liệu mẫu (hardcode) ──────────────────────────────────────
-        private string fullName  = "Trần Văn An";
-        private string username  = "an.tran";
-        private string role      = "Nhân viên";
-        private string phone     = "0912 345 678";
-        private string email     = "tranvanan.pos@lltqcafe.vn";
-        private string shift     = "Ca sáng (06:30 - 14:30)";
-        private string employeeId = "NV-202308-042";
-        private string joinDate  = "15/08/2023";
+        private readonly AccountBLL _accountBll = new();
+        private int _employeeId;
+        private string fullName = string.Empty;
+        private string username = string.Empty;
+        private string role = string.Empty;
+        private string phone = string.Empty;
+        private string email = string.Empty;
+        private string shift = string.Empty;
+        private string employeeCode = string.Empty;
+        private string joinDate = string.Empty;
 
         public string DisplayName => fullName;
 
@@ -46,9 +50,43 @@ namespace DoAnLapTrinhTrucQuan
         // ── Nạp dữ liệu vào form ────────────────────────────────────────
         private void LoadData()
         {
+            try
+            {
+                EmployeeAccount? emp = _accountBll.GetCurrentProfile(out string shiftSummary);
+                if (emp != null)
+                {
+                    _employeeId = emp.EmployeeId;
+                    employeeCode = emp.Code;
+                    fullName = emp.FullName;
+                    username = emp.Username;
+                    role = emp.RoleName;
+                    phone = emp.Phone;
+                    email = emp.Email;
+                    shift = shiftSummary;
+                    joinDate = emp.HireDate?.ToString("dd/MM/yyyy") ?? "—";
+                    lblStatus.Text = emp.IsActive ? "● Đang làm việc" : "● Tạm khóa";
+                }
+                else
+                {
+                    _employeeId = Session.EmployeeId;
+                    employeeCode = Session.EmployeeCode;
+                    fullName = Session.FullName;
+                    username = Session.Username;
+                    role = Session.Role;
+                    phone = Session.Phone;
+                    email = Session.Email;
+                    shift = shiftSummary;
+                    joinDate = "—";
+                }
+            }
+            catch (Exception ex)
+            {
+                ShowMessage("Không thể tải hồ sơ từ cơ sở dữ liệu: " + ex.Message, isError: true);
+            }
+
             lblName.Text        = fullName;
-            lblRole.Text        = "Thu ngân chính / Nhân viên bán hàng";
-            lblEmployeeId.Text  = "Mã NV: " + employeeId;
+            lblRole.Text        = role;
+            lblEmployeeId.Text  = "Mã NV: " + employeeCode;
             lblJoinDate.Text    = "Ngày vào: " + joinDate;
 
             txtFullName.Text  = fullName;
@@ -66,19 +104,9 @@ namespace DoAnLapTrinhTrucQuan
             string newPhone = txtPhone.Text.Trim();
             string newEmail = txtEmail.Text.Trim();
 
-            if (newName.Length < 2)
+            if (!_accountBll.UpdateProfile(_employeeId, newName, newPhone, newEmail, out string errorMessage))
             {
-                ShowMessage("Họ và tên phải có ít nhất 2 ký tự.", isError: true);
-                return;
-            }
-            if (string.IsNullOrWhiteSpace(newPhone))
-            {
-                ShowMessage("Số điện thoại không được để trống.", isError: true);
-                return;
-            }
-            if (!IsValidEmail(newEmail))
-            {
-                ShowMessage("Địa chỉ email không hợp lệ.", isError: true);
+                ShowMessage(errorMessage, isError: true);
                 return;
             }
 

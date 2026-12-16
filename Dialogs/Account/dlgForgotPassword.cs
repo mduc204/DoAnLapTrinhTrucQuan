@@ -2,11 +2,14 @@ using System;
 using System.Drawing;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
+using DoAnLapTrinhTrucQuan.BLL;
 
 namespace DoAnLapTrinhTrucQuan
 {
     public partial class dlgForgotPassword : Form
     {
+        private readonly AccountBLL _accountBll = new();
+        private int _resetEmployeeId = 0;
         private bool _isStep2 = false;
 
         [DllImport("user32.dll")]
@@ -53,7 +56,10 @@ namespace DoAnLapTrinhTrucQuan
 
         private void btnSendOTP_Click(object sender, EventArgs e)
         {
-            if (string.IsNullOrWhiteSpace(txtFPUsername.Text.Trim()))
+            string username = txtFPUsername.Text.Trim();
+            string contact = txtFPContact.Text.Trim();
+
+            if (string.IsNullOrWhiteSpace(username))
             {
                 MessageBox.Show("Vui lòng nhập tên đăng nhập.", "Thông báo",
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -61,7 +67,7 @@ namespace DoAnLapTrinhTrucQuan
                 return;
             }
 
-            if (string.IsNullOrWhiteSpace(txtFPContact.Text.Trim()))
+            if (string.IsNullOrWhiteSpace(contact))
             {
                 MessageBox.Show("Vui lòng nhập số điện thoại hoặc email.", "Thông báo",
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -69,7 +75,17 @@ namespace DoAnLapTrinhTrucQuan
                 return;
             }
 
-            using (dlgOTP formOTP = new dlgOTP(txtFPContact.Text.Trim()))
+            if (!_accountBll.RequestPasswordResetOtp(username, contact, out int employeeId, out string generatedOtp, out string errorMessage))
+            {
+                MessageBox.Show(errorMessage, "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            _resetEmployeeId = employeeId;
+            MessageBox.Show($"Mã OTP xác thực của bạn là: {generatedOtp}\n(Hiệu lực trong 5 phút)",
+                "Mã OTP khôi phục mật khẩu", MessageBoxButtons.OK, MessageBoxIcon.Information);
+
+            using (dlgOTP formOTP = new dlgOTP(_resetEmployeeId, username, contact))
             {
                 DialogResult result;
                 Opacity = 0.62;
@@ -97,24 +113,17 @@ namespace DoAnLapTrinhTrucQuan
         private void btnChangePassword_Click(object sender, EventArgs e)
         {
             string newPassword = txtNewPassword.Text.Trim();
-            if (newPassword.Length < 8 ||
-                !System.Text.RegularExpressions.Regex.IsMatch(newPassword, "[A-Z]") ||
-                !System.Text.RegularExpressions.Regex.IsMatch(newPassword, "[0-9]"))
+            string confirmPassword = txtConfirmPassword.Text.Trim();
+
+            if (!_accountBll.ResetPassword(_resetEmployeeId, newPassword, confirmPassword, out string errorMessage))
             {
-                MessageBox.Show("Mật khẩu mới cần ít nhất 8 ký tự, gồm chữ hoa và số.", "Thông báo",
+                MessageBox.Show(errorMessage, "Thông báo",
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                txtNewPassword.Focus();
                 return;
             }
 
-            if (txtNewPassword.Text != txtConfirmPassword.Text)
-            {
-                MessageBox.Show("Mật khẩu xác nhận không khớp. Vui lòng nhập lại.", "Thông báo",
-                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                txtConfirmPassword.Focus();
-                return;
-            }
-
+            MessageBox.Show("Đặt lại mật khẩu thành công! Vui lòng đăng nhập lại bằng mật khẩu mới.", "Thành công",
+                MessageBoxButtons.OK, MessageBoxIcon.Information);
             this.DialogResult = DialogResult.OK;
             this.Close();
         }
