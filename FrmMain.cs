@@ -1,6 +1,8 @@
 using DoAnLapTrinhTrucQuan.DAL;
+using DoAnLapTrinhTrucQuan.Helpers;
 using System;
 using System.Drawing;
+using System.Linq;
 using System.Windows.Forms;
 using DoAnLapTrinhTrucQuan.UserControls;
 using DoAnLapTrinhTrucQuan.UserControls.Sales;
@@ -16,7 +18,7 @@ namespace DoAnLapTrinhTrucQuan
         private Button? _activeNavButton = null;
         private System.Windows.Forms.Timer? _clockTimer;
 
-        public frmMain() : this("Quản lý ca")
+        public frmMain() : this(Session.FullName)
         {
         }
 
@@ -24,13 +26,19 @@ namespace DoAnLapTrinhTrucQuan
         {
             InitializeComponent();
 
-            currentUsername = string.IsNullOrWhiteSpace(username) ? "Quản lý ca" : username;
+            currentUsername = !string.IsNullOrWhiteSpace(Session.FullName)
+                ? Session.FullName
+                : (string.IsNullOrWhiteSpace(username) ? "Quản lý ca" : username);
             WindowState = FormWindowState.Maximized;
 
-            // Hiển thị tên người dùng trên topbar
+            // Hiển thị tên & vai trò người dùng trên topbar
             if (lbTentopbar != null)
             {
                 lbTentopbar.Text = currentUsername;
+            }
+            if (lbRoletopbar != null && !string.IsNullOrWhiteSpace(Session.Role))
+            {
+                lbRoletopbar.Text = Session.Role;
             }
 
             // Cấu hình layout sidebar & topbar
@@ -38,6 +46,8 @@ namespace DoAnLapTrinhTrucQuan
             flowLayoutPanel1.AutoScroll = true;
             flowLayoutPanel1.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             btnThongtincanhan.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+
+            ApplyRolePermissions();
 
             pnlSidebar.Resize += (_, _) => LayoutSidebar();
             pnlTopbar.Resize += (_, _) => LayoutTopbar();
@@ -47,6 +57,28 @@ namespace DoAnLapTrinhTrucQuan
             // Sidebar navigation
             KhoiTaoSuKien();
             KhoiTaoDongHo();
+        }
+
+        private void ApplyRolePermissions()
+        {
+            bool isAdmin = Session.IsAdmin;
+
+            // Các chức năng quản trị chỉ hiển thị với Quản lý (IsAdmin = true)
+            btnQuanlymon.Visible = isAdmin;
+            btnDanhmuc.Visible = isAdmin;
+            btnNguyenlieukho.Visible = isAdmin;
+            btnVoucher.Visible = isAdmin;
+            btnQuanlynhanvien.Visible = isAdmin;
+            btnXepca.Visible = isAdmin;
+            btnQuanlyban.Visible = isAdmin;
+            btnBaocao.Visible = isAdmin;
+
+            // Các chức năng vận hành hiển thị cho tất cả nhân viên
+            btnSodoban.Visible = true;
+            btnBanhang.Visible = true;
+            btnDonhang.Visible = true;
+            btnHoadon.Visible = true;
+            btnLichlam.Visible = true;
         }
 
         private readonly ucTableMap tableMap = new();
@@ -132,8 +164,15 @@ namespace DoAnLapTrinhTrucQuan
             // Module M07: Quản lý bàn & khu vực
             btnQuanlyban.Click += (_, _) => LoadControl(new ucTable(), btnQuanlyban);
 
-            // Mặc định khi mở phần mềm: Tải màn hình Quản lý kho (M02)
-            LoadControl(new ucInventory(), btnNguyenlieukho);
+            // Mặc định khi mở phần mềm: Admin -> Quản lý kho, Nhân viên -> Sơ đồ bàn
+            if (Session.IsAdmin)
+            {
+                LoadControl(new ucInventory(), btnNguyenlieukho);
+            }
+            else
+            {
+                ShowTables();
+            }
         }
 
         // ── Load profile panel ──────────────────────────────────────────
@@ -162,6 +201,7 @@ namespace DoAnLapTrinhTrucQuan
 
             if (result == DialogResult.Yes)
             {
+                Session.Logout();
                 Application.Restart();
             }
         }
@@ -170,6 +210,7 @@ namespace DoAnLapTrinhTrucQuan
         private void LayoutSidebar()
         {
             const int navItemHeight = 51;
+            int visibleCount = flowLayoutPanel1.Controls.Cast<Control>().Count(c => c.Visible);
             flowLayoutPanel1.Location = new Point(0, pnlLogo.Height);
             flowLayoutPanel1.Size = new Size(
                 pnlSidebar.ClientSize.Width,
@@ -182,7 +223,7 @@ namespace DoAnLapTrinhTrucQuan
                 pnlSidebar.ClientSize.Height - panel1.Height - btnThongtincanhan.Height);
             btnThongtincanhan.Width = pnlSidebar.ClientSize.Width;
             flowLayoutPanel1.AutoScrollMinSize =
-                new Size(0, flowLayoutPanel1.Controls.Count * navItemHeight);
+                new Size(0, visibleCount * navItemHeight);
         }
 
         private void LayoutTopbar()
@@ -207,6 +248,14 @@ namespace DoAnLapTrinhTrucQuan
         // ── Load UserControl into content panel ──────────────────────────
         private void LoadControl(UserControl uc, Button? navBtn = null)
         {
+            if (navBtn != null && !Session.IsAdmin && navBtn.Name is
+                "btnQuanlymon" or "btnDanhmuc" or "btnNguyenlieukho" or "btnVoucher" or
+                "btnQuanlynhanvien" or "btnXepca" or "btnQuanlyban" or "btnBaocao")
+            {
+                MessageBox.Show("Bạn không có quyền truy cập chức năng này.", "Phân quyền", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
             pnlContent.SuspendLayout();
             pnlContent.Controls.Clear();
             uc.Dock = DockStyle.Fill;

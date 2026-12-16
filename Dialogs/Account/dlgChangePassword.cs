@@ -1,13 +1,15 @@
+using DoAnLapTrinhTrucQuan.BLL;
+using DoAnLapTrinhTrucQuan.Helpers;
+
 namespace DoAnLapTrinhTrucQuan
 {
     /// <summary>
     /// Form dialog "Đổi mật khẩu tài khoản".
-    /// Demo password: Cafe@123
     /// Closes with DialogResult.OK on success.
     /// </summary>
     public partial class dlgChangePassword : Form
     {
-        private const string DemoCurrentPassword = "Cafe@123";
+        private readonly AccountBLL _accountBll = new();
 
         public dlgChangePassword()
         {
@@ -54,38 +56,38 @@ namespace DoAnLapTrinhTrucQuan
             lblErrorNew.Visible     = false;
             lblErrorConfirm.Visible = false;
 
-            bool ok = true;
-
-            if (txtCurrentPassword.Text != DemoCurrentPassword)
-            {
-                lblErrorCurrent.Text    = "Mật khẩu hiện tại không đúng.";
-                lblErrorCurrent.Visible = true;
-                ok = false;
-            }
-
-            if (txtNewPassword.Text.Length < 8 ||
-                !System.Text.RegularExpressions.Regex.IsMatch(txtNewPassword.Text, @"[A-Z]") ||
-                !System.Text.RegularExpressions.Regex.IsMatch(txtNewPassword.Text, @"[a-z]") ||
-                !System.Text.RegularExpressions.Regex.IsMatch(txtNewPassword.Text, @"[0-9]"))
-            {
-                lblErrorNew.Text    = "Mật khẩu mới chưa đủ yêu cầu (≥8 ký tự, chữ hoa, chữ thường, số).";
-                lblErrorNew.Visible = true;
-                ok = false;
-            }
-
-            if (txtConfirmPassword.Text != txtNewPassword.Text)
-            {
-                lblErrorConfirm.Text    = "Mật khẩu xác nhận không khớp.";
-                lblErrorConfirm.Visible = true;
-                ok = false;
-            }
-
-            if (ok)
+            if (_accountBll.ChangePassword(
+                Session.EmployeeId,
+                txtCurrentPassword.Text,
+                txtNewPassword.Text,
+                txtConfirmPassword.Text,
+                out int errorField,
+                out string errorMessage))
             {
                 MessageBox.Show("Đổi mật khẩu thành công!", "Thành công",
                     MessageBoxButtons.OK, MessageBoxIcon.Information);
                 DialogResult = DialogResult.OK;
                 Close();
+                return;
+            }
+
+            switch (errorField)
+            {
+                case 1:
+                    lblErrorCurrent.Text = errorMessage;
+                    lblErrorCurrent.Visible = true;
+                    break;
+                case 2:
+                    lblErrorNew.Text = errorMessage;
+                    lblErrorNew.Visible = true;
+                    break;
+                case 3:
+                    lblErrorConfirm.Text = errorMessage;
+                    lblErrorConfirm.Visible = true;
+                    break;
+                default:
+                    MessageBox.Show(errorMessage, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    break;
             }
         }
     }
