@@ -1,15 +1,15 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
+using System;
 using System.Drawing;
-using System.Text;
 using System.Windows.Forms;
+using DoAnLapTrinhTrucQuan.BLL;
+using DoAnLapTrinhTrucQuan.Helpers;
 
 namespace DoAnLapTrinhTrucQuan
 {
     public partial class dlgLogin : Form
     {
+        private readonly AccountBLL _accountBll = new();
+
         /// <summary>Tên / email đăng nhập thành công, dùng bởi Program.cs</summary>
         public string LoggedInUsername { get; private set; } = string.Empty;
 
@@ -66,19 +66,19 @@ namespace DoAnLapTrinhTrucQuan
 
         private void btnLogin_Click(object? sender, EventArgs e)
         {
-            const string demoUsername = "an.tran";
-            const string demoPassword = "Cafe@123";
+            pnlError.Visible = false;
+            string username = txtUsername.Text.Trim();
+            string password = txtPassword.Text;
 
-            if (string.Equals(txtUsername.Text.Trim(), demoUsername, StringComparison.OrdinalIgnoreCase) &&
-                txtPassword.Text == demoPassword)
+            if (_accountBll.Login(username, password, out string errorMessage))
             {
-                LoggedInUsername = "Trần Văn An";
+                LoggedInUsername = Session.FullName;
                 DialogResult = DialogResult.OK;
                 Close();
                 return;
             }
 
-            lblErrorMsg.Text = "Tên đăng nhập hoặc mật khẩu không chính xác.";
+            lblErrorMsg.Text = errorMessage;
             pnlError.Visible = true;
             txtPassword.Clear();
             txtPassword.Focus();

@@ -2,22 +2,34 @@ using System;
 using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
+using DoAnLapTrinhTrucQuan.BLL;
 
 namespace DoAnLapTrinhTrucQuan
 {
     public partial class dlgOTP : Form
     {
+        private readonly AccountBLL _accountBll = new();
+        private readonly int _employeeId;
+        private readonly string _username = string.Empty;
+        private readonly string _contact = string.Empty;
         private System.Windows.Forms.Timer _countdownTimer;
         private int _secondsLeft = 60;
         private System.Windows.Forms.TextBox[] otpBoxes;
 
-        public dlgOTP() : this("số *** *** 678")
+        public dlgOTP() : this(0, string.Empty, "số *** *** 678")
         {
         }
 
-        public dlgOTP(string recipient)
+        public dlgOTP(string recipient) : this(0, string.Empty, recipient)
+        {
+        }
+
+        public dlgOTP(int employeeId, string username, string recipient)
         {
             InitializeComponent();
+            _employeeId = employeeId;
+            _username = username;
+            _contact = recipient;
             otpBoxes = new[] { otpBox0, otpBox1, otpBox2, otpBox3, otpBox4, otpBox5 };
             lblOTPSubtitle.Text = $"Mã gồm 6 số đã được gửi đến {MaskRecipient(recipient)}";
             CancelButton = btnCancel;
@@ -115,15 +127,9 @@ namespace DoAnLapTrinhTrucQuan
         {
             string otp = string.Concat(otpBoxes.Select(t => t.Text));
 
-            if (otp.Length < 6)
+            if (!_accountBll.VerifyOtp(_employeeId, otp, out string errorMessage))
             {
-                MessageBox.Show("Vui lòng nhập đủ 6 chữ số OTP.", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
-
-            if (otp != "123456")
-            {
-                MessageBox.Show("Mã OTP không chính xác. Vui lòng thử lại.", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(errorMessage, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
@@ -134,6 +140,12 @@ namespace DoAnLapTrinhTrucQuan
 
         private void lnkResend_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
         {
+            if (!_accountBll.RequestPasswordResetOtp(_username, _contact, out _, out string newOtp, out string errorMessage))
+            {
+                MessageBox.Show(errorMessage, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
             _secondsLeft = 60;
             _countdownTimer.Start();
             lblCountdown.Text = "Mã hết hạn sau 01:00";
@@ -145,6 +157,7 @@ namespace DoAnLapTrinhTrucQuan
             }
 
             otpBoxes[0].Focus();
+            MessageBox.Show($"Mã OTP mới (Demo): {newOtp}", "Gửi lại OTP", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         protected override void OnFormClosing(FormClosingEventArgs e)
