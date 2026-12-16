@@ -1,3 +1,4 @@
+using DoAnLapTrinhTrucQuan.Helpers;
 using System.Globalization;
 using DoAnLapTrinhTrucQuan.Models;
 
@@ -18,9 +19,27 @@ public partial class dlgPayment : Form
         dgvBill.Columns.Add("colAmount", "Thành tiền");
         dgvBill.Columns[0].FillWeight = 170;
         dgvBill.Columns[1].FillWeight = 42;
-        foreach (Button method in tlpMethods.Controls)
+        SalesStyle.Page(this, lblHeading, "Thanh toán");
+        SalesStyle.Card(tlpBill);
+        SalesStyle.Card(tlpTender);
+        txtTender.BorderStyle = BorderStyle.None;
+        SalesStyle.Card(txtTender, 4);
+        SalesStyle.Grid(dgvBill, 1, 2, 3);
+        tlpBill.BackColor = Color.White;
+        SalesStyle.Summary(lblDue);
+        lblDue.Font = UIHelper.FontTitleMedium;
+        SalesStyle.ActionButton(btnConfirm, true);
+        SalesStyle.ActionButton(btnCancel);
+        foreach (RoundedButton key in tlpKeypad.Controls)
+        {
+            SalesStyle.ActionButton(key);
+            key.Font = UIHelper.FontTitleMedium;
+        }
+        foreach (RoundedButton amount in tlpAmounts.Controls)
+            SalesStyle.ActionButton(amount);
+        foreach (RoundedButton method in tlpMethods.Controls)
             method.Click += (_, _) => SelectMethod(method);
-        foreach (Button key in tlpKeypad.Controls)
+        foreach (RoundedButton key in tlpKeypad.Controls)
             key.Click += (_, _) => EnterAmount(key);
         btnExact.Click += (_, _) => SetAmount(_due);
         btnTwoHundred.Click += (_, _) => SetAmount(200000);
@@ -54,8 +73,8 @@ public partial class dlgPayment : Form
     {
         _method = method;
         bool cash = method == btnCash;
-        foreach (Button button in tlpMethods.Controls)
-            button.BackColor = button == method ? Color.BurlyWood : Color.WhiteSmoke;
+        foreach (RoundedButton button in tlpMethods.Controls)
+            SalesStyle.ActionButton(button, button == method);
         txtTender.Enabled = tlpAmounts.Enabled = tlpKeypad.Enabled = cash;
         chkReceived.Visible = !cash;
         chkReceived.Checked = false;
@@ -78,7 +97,7 @@ public partial class dlgPayment : Form
         decimal received = ReadAmount();
         bool cash = _method == btnCash;
         btnConfirm.Enabled = _due > 0 && (cash ? received >= _due : chkReceived.Checked);
-        lblChange.BackColor = btnConfirm.Enabled ? Color.Honeydew : Color.SeaShell;
+        lblChange.BackColor = btnConfirm.Enabled ? UIHelper.BadgeGreenBg : UIHelper.HeaderBg;
         lblChange.Text = !cash ? $"Thanh toán qua {_method.Text}: {Invoice.Money(_due)}"
             : received < 0 ? "Nhập số tiền bằng chữ số."
             : received < _due ? $"Còn thiếu     {Invoice.Money(_due - received)}"

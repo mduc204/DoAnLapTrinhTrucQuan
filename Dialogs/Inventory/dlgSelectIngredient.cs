@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Windows.Forms;
-using DoAnLapTrinhTrucQuan.Data;
+using DoAnLapTrinhTrucQuan.BLL;
 using DoAnLapTrinhTrucQuan.Helpers;
 using DoAnLapTrinhTrucQuan.Models.Inventory;
 
@@ -22,7 +22,7 @@ namespace DoAnLapTrinhTrucQuan.Dialogs
         {
             InitializeComponent();
             _productId = productId;
-            _ingredients = MockDataService.Instance.DanhSachNguyenLieu.Cast<Ingredient>().ToList();
+            _ingredients = new InventoryBLL().LoadIngredients();
 
             LoadIngredients();
             btnConfirm.Click += BtnConfirm_Click;

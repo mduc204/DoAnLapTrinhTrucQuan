@@ -1,3 +1,4 @@
+using DoAnLapTrinhTrucQuan.Helpers;
 namespace DoAnLapTrinhTrucQuan.UserControls.Sales;
 
 partial class ucOrders
@@ -7,10 +8,10 @@ partial class ucOrders
         tlpPage = new TableLayoutPanel();
         tlpHeader = new TableLayoutPanel();
         lblTitle = new Label();
-        btnRefresh = new Button();
-        btnCreateOrder = new Button();
+        btnRefresh = new RoundedButton();
+        btnCreateOrder = new RoundedButton();
         tlpFilters = new TableLayoutPanel();
-        txtSearch = new TextBox();
+        txtSearch = new RoundedTextBox();
         cboService = new ComboBox();
         cboPayment = new ComboBox();
         cboKitchen = new ComboBox();
@@ -20,10 +21,10 @@ partial class ucOrders
         tlpDetail = new TableLayoutPanel();
         lblDetail = new Label();
         dgvItems = new DataGridView();
-        btnAdvance = new Button();
-        btnPrintKitchen = new Button();
-        btnAddItems = new Button();
-        btnCancel = new Button();
+        btnAdvance = new RoundedButton();
+        btnPrintKitchen = new RoundedButton();
+        btnAddItems = new RoundedButton();
+        btnCancel = new RoundedButton();
         SuspendLayout();
         tlpPage.Name = "tlpPage";
         tlpPage.Dock = DockStyle.Fill;
@@ -32,7 +33,7 @@ partial class ucOrders
         tlpPage.RowCount = 4;
         tlpPage.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
         tlpPage.RowStyles.Add(new RowStyle(SizeType.Absolute, 44F));
-        tlpPage.RowStyles.Add(new RowStyle(SizeType.Absolute, 40F));
+        tlpPage.RowStyles.Add(new RowStyle(SizeType.Absolute, 44F));
         tlpPage.RowStyles.Add(new RowStyle(SizeType.Absolute, 44F));
         tlpPage.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
         tlpHeader.Name = "tlpHeader";
@@ -195,10 +196,10 @@ partial class ucOrders
     private TableLayoutPanel tlpPage = null!;
     private TableLayoutPanel tlpHeader = null!;
     private Label lblTitle = null!;
-    private Button btnRefresh = null!;
-    private Button btnCreateOrder = null!;
+    private RoundedButton btnRefresh = null!;
+    private RoundedButton btnCreateOrder = null!;
     private TableLayoutPanel tlpFilters = null!;
-    private TextBox txtSearch = null!;
+    private RoundedTextBox txtSearch = null!;
     private ComboBox cboService = null!;
     private ComboBox cboPayment = null!;
     private ComboBox cboKitchen = null!;
@@ -208,8 +209,8 @@ partial class ucOrders
     private TableLayoutPanel tlpDetail = null!;
     private Label lblDetail = null!;
     private DataGridView dgvItems = null!;
-    private Button btnAdvance = null!;
-    private Button btnPrintKitchen = null!;
-    private Button btnAddItems = null!;
-    private Button btnCancel = null!;
+    private RoundedButton btnAdvance = null!;
+    private RoundedButton btnPrintKitchen = null!;
+    private RoundedButton btnAddItems = null!;
+    private RoundedButton btnCancel = null!;
 }

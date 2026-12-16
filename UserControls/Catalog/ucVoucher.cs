@@ -668,7 +668,16 @@ namespace DoAnLapTrinhTrucQuan.UserControls
             lblDetailTitle.Text = "🏷 Tạo Voucher mới";
             toggleKichHoat.Checked = true;
 
-            string newCode = MockDataService.Instance.SinhMaVoucherTuDong();
+            int maxSo = 0;
+            foreach (var v in _voucherBLL.LoadVouchers())
+            {
+                if (v.VoucherCode.StartsWith("KM", StringComparison.OrdinalIgnoreCase) &&
+                    int.TryParse(v.VoucherCode.Substring(2), out int so) && so > maxSo)
+                {
+                    maxSo = so;
+                }
+            }
+            string newCode = $"KM{maxSo + 1:D2}";
             txtVoucherCode.Text = newCode;
             txtVoucherCode.ReadOnly = false;
             txtProgramName.Text = "Khuyến mãi mới - Mộc Café";

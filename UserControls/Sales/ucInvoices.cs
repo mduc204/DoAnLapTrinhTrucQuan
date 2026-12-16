@@ -1,3 +1,4 @@
+using DoAnLapTrinhTrucQuan.Helpers;
 using ClosedXML.Excel;
 using DoAnLapTrinhTrucQuan.Models;
 using DoAnLapTrinhTrucQuan.Dialogs;
@@ -15,6 +16,25 @@ public partial class ucInvoices : UserControl
         InitializeComponent();
         foreach (string header in Headers) dgvInvoices.Columns.Add("col" + dgvInvoices.Columns.Count, header);
         cboService.Items.AddRange(["Mọi hình thức", "Tại quán", "Mang về"]);
+        SalesStyle.Page(this, lblTitle, "Hóa đơn");
+        SalesStyle.Card(cboService, 4);
+        SalesStyle.Card(cboMethod, 4);
+        SalesStyle.Card(dtpFrom, 4);
+        SalesStyle.Card(dtpTo, 4);
+        SalesStyle.Card(dgvInvoices);
+        SalesStyle.Card(tlpDetail);
+        SalesStyle.Grid(dgvInvoices, -1, 6);
+        dgvInvoices.Columns[3].DefaultCellStyle.WrapMode = DataGridViewTriState.True;
+        tlpDetail.BackColor = Color.White;
+        txtReceipt.BackColor = Color.White;
+        txtReceipt.ForeColor = UIHelper.TextMain;
+        txtReceipt.BorderStyle = BorderStyle.None;
+        txtReceipt.Margin = new Padding(12);
+        SalesStyle.Summary(lblSummary);
+        SalesStyle.Summary(lblDetail);
+        SalesStyle.ActionButton(btnRefresh);
+        SalesStyle.ActionButton(btnExportExcel, true);
+        SalesStyle.ActionButton(btnPrint);
         cboMethod.Items.AddRange(["Mọi phương thức", "Tiền mặt", "Chuyển khoản", "Thẻ POS"]);
         cboMethod.SelectedIndex = cboService.SelectedIndex = 0;
         dtpFrom.AccessibleName = "Từ ngày";
@@ -60,6 +80,7 @@ public partial class ucInvoices : UserControl
         lblSummary.Text = dtpFrom.Value.Date > dtpTo.Value.Date ? "Ngày kết thúc phải từ ngày bắt đầu trở đi." :
             $"{_visible.Length} hóa đơn    ·    Doanh thu {Invoice.Money(_visible.Sum(i => i.Order.Total))}";
         btnExportExcel.Enabled = _visible.Length > 0;
+        btnExportExcel.NormalBackColor = btnExportExcel.Enabled ? UIHelper.PrimaryCoffee : UIHelper.BadgeGrayBg;
         RenderPreview();
     }
 
