@@ -519,13 +519,21 @@ namespace DoAnLapTrinhTrucQuan
 
         private void BtnThemBan_Click(object? sender, EventArgs e)
         {
+            string? area = null;
+            if (!SalesDAL.Run(() => area = DbHelper.ExecuteScalar(
+                "SELECT TOP 1 Name FROM Area WHERE IsActive=1 ORDER BY AreaId") as string)) return;
+            if (area == null)
+            {
+                MessageBox.Show("Hãy thêm khu vực trước khi thêm bàn.");
+                return;
+            }
             string newMa = Microsoft.VisualBasic.Interaction.InputBox("Mã bàn mới", "Thêm bàn").Trim();
             if (newMa.Length == 0) return;
             var newTable = new TableInfo
             {
                 Ma = newMa,
                 TenHienThi = $"Bàn {newMa} - Mới",
-                KhuVuc = "Tầng 1 – Trong nhà",
+                KhuVuc = area,
                 TrangThai = "Hoạt động",
                 X = 50,
                 Y = 50

@@ -25,7 +25,7 @@ namespace DoAnLapTrinhTrucQuan.DAL
             };
         }
 
-        private static int ResolveEmployeeId(SqlConnection conn, SqlTransaction tx, string performedBy)
+        private static object ResolveEmployeeId(SqlConnection conn, SqlTransaction tx, string performedBy)
         {
             if (!string.IsNullOrWhiteSpace(performedBy))
             {
@@ -35,9 +35,7 @@ namespace DoAnLapTrinhTrucQuan.DAL
                 if (res != null && res != DBNull.Value) return Convert.ToInt32(res);
             }
 
-            using var cmdDefault = new SqlCommand("SELECT TOP 1 EmployeeId FROM Employee ORDER BY EmployeeId", conn, tx);
-            object? fallback = cmdDefault.ExecuteScalar();
-            return fallback != null && fallback != DBNull.Value ? Convert.ToInt32(fallback) : 1;
+            return DBNull.Value;
         }
 
         private static string NextTxCode(SqlConnection conn, SqlTransaction tx, string prefix)
@@ -113,7 +111,7 @@ namespace DoAnLapTrinhTrucQuan.DAL
 
                 if (ingredient.StockQuantity > 0)
                 {
-                    int empId = ResolveEmployeeId(conn, tx, performedBy);
+                    var empId = ResolveEmployeeId(conn, tx, performedBy);
                     string txCode = NextTxCode(conn, tx, "PN");
                     int txId;
                     using (var cmdTx = new SqlCommand(
@@ -208,7 +206,7 @@ namespace DoAnLapTrinhTrucQuan.DAL
                     cmdUpd.ExecuteNonQuery();
                 }
 
-                int empId = ResolveEmployeeId(conn, tx, performedBy);
+                var empId = ResolveEmployeeId(conn, tx, performedBy);
                 string txCode = NextTxCode(conn, tx, "DC");
                 int txId;
                 using (var cmdTx = new SqlCommand(
@@ -320,7 +318,7 @@ namespace DoAnLapTrinhTrucQuan.DAL
                     ingId = Convert.ToInt32(res);
                 }
 
-                int empId = ResolveEmployeeId(conn, tx, performedBy);
+                var empId = ResolveEmployeeId(conn, tx, performedBy);
                 string txCode = NextTxCode(conn, tx, "PN");
                 int txId;
                 using (var cmdTx = new SqlCommand(
@@ -374,7 +372,7 @@ namespace DoAnLapTrinhTrucQuan.DAL
                     ingId = Convert.ToInt32(res);
                 }
 
-                int empId = ResolveEmployeeId(conn, tx, performedBy);
+                var empId = ResolveEmployeeId(conn, tx, performedBy);
                 string txCode = NextTxCode(conn, tx, "PX");
                 string fullNote = string.IsNullOrWhiteSpace(reason) ? note : (string.IsNullOrWhiteSpace(note) ? reason : $"{reason} - {note}");
 
