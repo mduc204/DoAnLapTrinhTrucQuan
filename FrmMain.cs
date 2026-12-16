@@ -248,6 +248,14 @@ namespace DoAnLapTrinhTrucQuan
         // ── Load UserControl into content panel ──────────────────────────
         private void LoadControl(UserControl uc, Button? navBtn = null)
         {
+            if (navBtn != null && !Session.IsAdmin && navBtn.Name is
+                "btnQuanlymon" or "btnDanhmuc" or "btnNguyenlieukho" or "btnVoucher" or
+                "btnQuanlynhanvien" or "btnXepca" or "btnQuanlyban" or "btnBaocao")
+            {
+                MessageBox.Show("Bạn không có quyền truy cập chức năng này.", "Phân quyền", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
             pnlContent.SuspendLayout();
             pnlContent.Controls.Clear();
             uc.Dock = DockStyle.Fill;

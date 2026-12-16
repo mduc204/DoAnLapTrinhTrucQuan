@@ -1,6 +1,7 @@
 using DoAnLapTrinhTrucQuan.DAL;
 using DoAnLapTrinhTrucQuan.BLL;
 using DoAnLapTrinhTrucQuan.Dialogs;
+using DoAnLapTrinhTrucQuan.Helpers;
 using DoAnLapTrinhTrucQuan.Models;
 
 namespace DoAnLapTrinhTrucQuan.UserControls.Sales;
@@ -142,10 +143,10 @@ public partial class ucPos : UserControl
     {
         Products = new ProductBLL().LoadProducts().Where(p => p.Status == "Đang bán")
             .Select(p => new Product(p.ProductId,p.ProductName,p.CategoryName,p.Price,"☕")).ToArray();
-        lstCategories.Items.Clear();
-        lstCategories.Items.Add("Tất cả món");
-        lstCategories.Items.AddRange(Products.Select(p => p.Category).Distinct().ToArray());
-        lstCategories.SelectedIndex = 0;
+        cboCategory.Items.Clear();
+        cboCategory.Items.Add("Tất cả món");
+        cboCategory.Items.AddRange(Products.Select(p => p.Category).Distinct().ToArray());
+        cboCategory.SelectedIndex = 0;
         RenderProducts();
         var choices = tables.Where(t => t.State is TableState.Serving or TableState.Empty).Append(_takeaway).ToArray();
         _loading = true;

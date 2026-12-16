@@ -58,6 +58,40 @@ namespace DoAnLapTrinhTrucQuan.BLL
             }
         }
 
+        public bool CreateEmployee(EmployeeAccount employee, string password, out string errorMessage)
+        {
+            errorMessage = string.Empty;
+
+            if (string.IsNullOrWhiteSpace(employee.FullName) || string.IsNullOrWhiteSpace(employee.Username)
+                || string.IsNullOrWhiteSpace(employee.Phone) || password.Length < 6)
+            {
+                errorMessage = "Vui lòng nhập đầy đủ thông tin và mật khẩu tối thiểu 6 ký tự.";
+                return false;
+            }
+
+            if (_accountDal.GetByUsername(employee.Username) != null)
+            {
+                errorMessage = "Tên đăng nhập đã tồn tại.";
+                return false;
+            }
+
+            try
+            {
+                if (_accountDal.ExistsPhoneOrEmailForOther(0, employee.Phone, employee.Email, out string conflict))
+                {
+                    errorMessage = $"{conflict} đã được sử dụng bởi nhân viên khác.";
+                    return false;
+                }
+
+                return _accountDal.CreateEmployee(employee, PasswordHelper.HashPassword(password));
+            }
+            catch (Exception ex)
+            {
+                errorMessage = "Không thể tạo nhân viên: " + ex.Message;
+                return false;
+            }
+        }
+
         public bool RequestPasswordResetOtp(
             string username,
             string contact,

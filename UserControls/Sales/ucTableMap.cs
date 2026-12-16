@@ -56,15 +56,18 @@ namespace DoAnLapTrinhTrucQuan.UserControls.Sales
 
             cboTableStatus.Items.AddRange(["Tất cả trạng thái", "Trống", "Đang phục vụ", "Chờ dọn", "Tạm khóa"]);
             cboTableStatus.SelectedIndex = 0;
+            cboArea.Items.AddRange(["Tất cả khu vực", "Trong nhà", "Sân vườn", "Máy lạnh"]);
+            cboArea.SelectedIndex = 0;
 
 
-            btnFilterAllAreas.Click += (_, _) => FilterArea(null);
-            btnFilterIndoor.Click += (_, _) => FilterArea(Area.Indoor);
-            btnFilterGarden.Click += (_, _) => FilterArea(Area.Garden);
-            btnFilterAirConditioned.Click += (_, _) => FilterArea(Area.AirConditioned);
             btnRefresh.Click += (_, _) => RefreshRequested?.Invoke();
             btnConfigureTables.Click += (_, _) => ConfigureRequested?.Invoke();
             cboTableStatus.SelectedIndexChanged += (_, _) => RenderTables();
+            cboArea.SelectedIndexChanged += (_, _) =>
+            {
+                _selectedArea = cboArea.SelectedIndex <= 0 ? null : (Area)(cboArea.SelectedIndex - 1);
+                RenderTables();
+            };
             txtSearch.TextChanged += (_, _) => RenderTables();
             flpTables.SizeChanged += (_, _) => ResizeTableCards();
             RenderTables();
@@ -387,6 +390,16 @@ namespace DoAnLapTrinhTrucQuan.UserControls.Sales
         private void ShowPendingScreen(string screen)
         {
             MessageBox.Show(this, $"Màn hình {screen} chưa được tích hợp vào bản S01.", "Mộc Café", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+
+        private void FilterArea(Area? area)
+        {
+            _selectedArea = area;
+            if (area is null)
+                cboArea.SelectedIndex = 0;
+            else
+                cboArea.SelectedIndex = (int)area + 1;
+            RenderTables();
         }
 
         private static string AreaName(Area area) => area switch

@@ -46,6 +46,81 @@ namespace DoAnLapTrinhTrucQuan.DAL
             return dt.Rows.Count > 0 ? MapEmployee(dt.Rows[0]) : null;
         }
 
+        public DataTable GetAllEmployees()
+        {
+            const string sql = @"
+                SELECT e.EmployeeId, e.Code, e.FullName, e.Username, e.PasswordHash,
+                       e.Phone, e.Email, e.BirthDate, e.Address, e.HireDate,
+                       e.RoleId, r.Name AS RoleName, e.IsActive
+                FROM Employee e
+                INNER JOIN Role r ON e.RoleId = r.RoleId
+                ORDER BY e.EmployeeId";
+
+            return DbHelper.ExecuteQuery(sql);
+        }
+
+        public bool CreateEmployee(EmployeeAccount employee, string passwordHash)
+        {
+            object? maxCodeNumber = DbHelper.ExecuteScalar("SELECT ISNULL(MAX(CAST(SUBSTRING(Code, 3, 20) AS INT)), 0) FROM Employee WHERE Code LIKE 'NV[0-9][0-9][0-9]'", null);
+            string code = $"NV{Convert.ToInt32(maxCodeNumber) + 1:000}";
+
+            const string sql = @"
+                INSERT INTO Employee
+                    (Code, FullName, Username, PasswordHash, Phone, Email, BirthDate, Address, HireDate, RoleId, IsActive)
+                VALUES
+                    (@Code, @FullName, @Username, @PasswordHash, @Phone, @Email, @BirthDate, @Address, @HireDate, @RoleId, 1);
+                SELECT CAST(SCOPE_IDENTITY() AS INT);";
+
+            object? id = DbHelper.ExecuteScalar(sql, new[]
+            {
+                new SqlParameter("@Code", code),
+                new SqlParameter("@FullName", employee.FullName),
+                new SqlParameter("@Username", employee.Username),
+                new SqlParameter("@PasswordHash", passwordHash),
+                new SqlParameter("@Phone", string.IsNullOrWhiteSpace(employee.Phone) ? DBNull.Value : employee.Phone),
+                new SqlParameter("@Email", string.IsNullOrWhiteSpace(employee.Email) ? DBNull.Value : employee.Email),
+                new SqlParameter("@BirthDate", employee.BirthDate.HasValue ? employee.BirthDate.Value : DBNull.Value),
+                new SqlParameter("@Address", string.IsNullOrWhiteSpace(employee.Address) ? DBNull.Value : employee.Address),
+                new SqlParameter("@HireDate", employee.HireDate.HasValue ? employee.HireDate.Value : DBNull.Value),
+                new SqlParameter("@RoleId", employee.RoleId)
+            });
+
+            return id != null;
+        }
+
+        public bool UpdateEmployee(int employeeId, string fullName, string phone, string email, DateTime? hireDate, int roleId)
+        {
+            const string sql = @"
+                UPDATE Employee
+                SET FullName = @FullName,
+                    Phone = @Phone,
+                    Email = @Email,
+                    HireDate = @HireDate,
+                    RoleId = @RoleId
+                WHERE EmployeeId = @EmployeeId";
+
+            return DbHelper.ExecuteNonQuery(sql, new[]
+            {
+                new SqlParameter("@FullName", fullName),
+                new SqlParameter("@Phone", string.IsNullOrWhiteSpace(phone) ? DBNull.Value : phone),
+                new SqlParameter("@Email", string.IsNullOrWhiteSpace(email) ? DBNull.Value : email),
+                new SqlParameter("@HireDate", hireDate.HasValue ? hireDate.Value : DBNull.Value),
+                new SqlParameter("@RoleId", roleId),
+                new SqlParameter("@EmployeeId", employeeId)
+            }) > 0;
+        }
+
+        public bool SetEmployeeActive(int employeeId, bool isActive)
+        {
+            return DbHelper.ExecuteNonQuery(
+                "UPDATE Employee SET IsActive = @IsActive WHERE EmployeeId = @EmployeeId",
+                new[]
+                {
+                    new SqlParameter("@IsActive", isActive),
+                    new SqlParameter("@EmployeeId", employeeId)
+                }) > 0;
+        }
+
         public EmployeeAccount? GetById(int employeeId)
         {
             const string sql = @"
