@@ -32,25 +32,19 @@ namespace DoAnLapTrinhTrucQuan
         private readonly List<TableInfo> allTables = new();
         private TableInfo? selectedTable;
         private string activeFilter = "Tất cả";
-        private int currentPage = 1;
-        private readonly Dictionary<string, Button> filterButtons = new();
+        private bool updatingFilterOptions;
 
-        private static readonly Color Espresso = Color.FromArgb(44, 29, 22);
-        private static readonly Color Brown = Color.FromArgb(92, 56, 36);
-        private static readonly Color Green = Color.FromArgb(21, 128, 61);
-        private static readonly Color GreenBg = Color.FromArgb(151, 244, 148);
-        private static readonly Color GreenLight = Color.FromArgb(134, 239, 172);
-        private static readonly Color RedBg = Color.FromArgb(255, 214, 214);
-        private static readonly Color Red = Color.FromArgb(185, 28, 28);
-        private static readonly Color BorderWarm = Color.FromArgb(229, 220, 214);
-        private static readonly Color PillWarm = Color.FromArgb(250, 238, 232);
+        private static readonly Color Espresso = UIHelper.TextMain;
+        private static readonly Color Brown = UIHelper.PrimaryCoffee;
+        private static readonly Color Green = UIHelper.BadgeGreenText;
+        private static readonly Color Red = UIHelper.DangerRed;
+        private static readonly Color PillWarm = UIHelper.RowSelected;
 
         private bool suppressSelection;
-        private static readonly Color FieldBorder = Color.FromArgb(236, 226, 220);
+        private static readonly Color FieldBorder = UIHelper.BorderColor;
 
         private static readonly Font FontCellBold = new("Segoe UI", 8.5f, FontStyle.Bold);
         private static readonly Font FontCell = new("Segoe UI", 8.5f, FontStyle.Regular);
-        private static readonly Font FontCellStrike = new("Segoe UI", 8.5f, FontStyle.Strikeout);
         private static readonly Font FontSmall = new("Segoe UI", 8f, FontStyle.Regular);
         private static readonly Font FontPill = new("Segoe UI", 7.5f, FontStyle.Bold);
         private static readonly Font FontIcon = new("Segoe UI", 10f, FontStyle.Regular);
@@ -58,6 +52,11 @@ namespace DoAnLapTrinhTrucQuan
         public ucTable()
         {
             InitializeComponent();
+            UIHelper.StyleDataGridView(dgvBan);
+            dgvBan.Columns["colMa"].HeaderCell.Style.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            dgvBan.Columns["colMa"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            dgvBan.Columns["colPhuThu"].Visible = false;
+            dgvBan.Columns["colMayIn"].Visible = false;
             SalesDAL.Run(LoadStoredTables);
             WireEvents();
         }
@@ -84,7 +83,7 @@ namespace DoAnLapTrinhTrucQuan
                 icon.BringToFront();
             }
 
-            BuildFilterTabs();
+            BuildFilterComboBox();
             LoadTableList();
 
             // Mặc định chọn B03 giống thiết kế Figma
@@ -100,7 +99,7 @@ namespace DoAnLapTrinhTrucQuan
 
         private const int RowHeight = 56;
 
-        // ─── Seed data ───────────────────────────────────────────────────────
+        // ─── Load tables ───────────────────────────────────────────────────────
         private void LoadStoredTables()
         {
             allTables.Clear();
@@ -125,64 +124,40 @@ namespace DoAnLapTrinhTrucQuan
             if (name.Length == 0) return;
             string group = Microsoft.VisualBasic.Interaction.InputBox("0 = Trong nhà, 1 = Sân vườn, 2 = Máy lạnh", "Nhóm trên sơ đồ", "0");
             if (!int.TryParse(group, out var area) || area < 0 || area > 2) return;
-            if (Write("INSERT Areas(AreaName,MapArea) VALUES(@name,@area)",new("@name",name),new("@area",area)))
+            if (Write("INSERT Areas(Name,MapArea) VALUES(@name,@area)",new("@name",name),new("@area",area)))
                 MessageBox.Show("Đã thêm khu vực " + name);
         }
 
-        private void BuildFilterTabs()
+        // ─── Filter options ───────────────────────────────────────────────────
+        private void BuildFilterComboBox()
         {
             var filters = new[]
             {
-                ("Tất cả",   allTables.Count),
-                ("Tầng 1",   allTables.Count(t => t.KhuVuc.StartsWith("Tầng 1"))),
-                ("Tầng 2",   allTables.Count(t => t.KhuVuc.StartsWith("Tầng 2"))),
-                ("Sân vườn", allTables.Count(t => t.KhuVuc.StartsWith("Sân vườn"))),
+                (Label: "Tất cả", Count: allTables.Count),
+                (Label: "Tầng 1", Count: allTables.Count(t => t.KhuVuc.StartsWith("Tầng 1"))),
+                (Label: "Tầng 2", Count: allTables.Count(t => t.KhuVuc.StartsWith("Tầng 2"))),
+                (Label: "Sân vườn", Count: allTables.Count(t => t.KhuVuc.StartsWith("Sân vườn"))),
             };
 
-            pnlFilterTabs.SuspendLayout();
-            foreach (Control c in pnlFilterTabs.Controls.Cast<Control>().ToList()) c.Dispose();
-            pnlFilterTabs.Controls.Clear();
-            filterButtons.Clear();
-            foreach (var (label, count) in filters)
+            int selectedIndex = Array.FindIndex(filters, filter => filter.Label == activeFilter);
+            if (selectedIndex < 0)
+                selectedIndex = 0;
+            activeFilter = filters[selectedIndex].Label;
+
+            updatingFilterOptions = true;
+            cboFilterZone.BeginUpdate();
+            try
             {
-                var btn = new Button
-                {
-                    Text = $"{label} ({count})",
-                    AutoSize = true,
-                    AutoSizeMode = AutoSizeMode.GrowAndShrink,
-                    Padding = new Padding(S(6), 0, S(6), 0),
-                    Margin = new Padding(0, 0, S(2), 0),
-                    FlatStyle = FlatStyle.Flat,
-                    Cursor = Cursors.Hand,
-                };
-                btn.FlatAppearance.BorderSize = 0;
-                SetTabStyle(btn, label == activeFilter);
-                string capturedLabel = label;
-                btn.Click += (_, _) =>
-                {
-                    activeFilter = capturedLabel;
-                    currentPage = 1;
-                    RefreshFilterTabStyles();
-                    LoadTableList();
-                };
-                pnlFilterTabs.Controls.Add(btn);
-                filterButtons[label] = btn;
+                cboFilterZone.Items.Clear();
+                foreach (var filter in filters)
+                    cboFilterZone.Items.Add($"{filter.Label} ({filter.Count})");
+                cboFilterZone.SelectedIndex = selectedIndex;
             }
-            pnlFilterTabs.ResumeLayout(true);
-        }
-
-        private static void SetTabStyle(Button btn, bool active)
-        {
-            btn.BackColor = active ? Espresso : Color.FromArgb(250, 245, 242);
-            btn.ForeColor = active ? Color.White : Color.FromArgb(70, 55, 48);
-            btn.FlatAppearance.MouseOverBackColor = active ? Espresso : Color.FromArgb(244, 234, 228);
-            btn.Font = active ? FontCellBold : FontCell;
-        }
-
-        private void RefreshFilterTabStyles()
-        {
-            foreach (var kv in filterButtons)
-                SetTabStyle(kv.Value, kv.Key == activeFilter);
+            finally
+            {
+                cboFilterZone.EndUpdate();
+                updatingFilterOptions = false;
+            }
         }
 
         // ─── Load table into DataGridView ────────────────────────────────────
@@ -195,16 +170,12 @@ namespace DoAnLapTrinhTrucQuan
             if (!string.IsNullOrEmpty(search))
                 filtered = filtered.Where(t => t.Ma.ToLower().Contains(search) || t.TenHienThi.ToLower().Contains(search));
 
-            const int perPage = 8;
             var list = filtered.ToList();
             int total = list.Count;
-            int totalPages = Math.Max(1, (int)Math.Ceiling(total / (double)perPage));
-            if (currentPage > totalPages) currentPage = 1;
-            var paged = list.Skip((currentPage - 1) * perPage).Take(perPage).ToList();
 
             suppressSelection = true;
             dgvBan.Rows.Clear();
-            foreach (var t in paged)
+            foreach (var t in list)
             {
                 int idx = dgvBan.Rows.Add(t.Ma, t.TenHienThi, t.KhuVuc, "", $"{t.PhuThu:N0} đ", t.MayIn, t.TrangThai, "");
                 var row = dgvBan.Rows[idx];
@@ -215,18 +186,15 @@ namespace DoAnLapTrinhTrucQuan
             dgvBan.ClearSelection();
             suppressSelection = false;
 
-            lblPager.Text = $"Hiển thị {paged.Count} / {total} bàn";
-            btnPrevPage.Enabled = currentPage > 1;
-            btnNextPage.Enabled = currentPage < totalPages;
-            lblPageNum.Text = $"{currentPage}";
+            lblPager.Text = $"Hiển thị {list.Count} / {total} bàn";
 
             UpdateStatCards();
         }
 
         private void ApplyRowStyle(DataGridViewRow row, TableInfo t)
         {
-            Color bg = t.TrangThai == "Tạm ngưng" ? Color.FromArgb(253, 236, 236)
-                     : t == selectedTable ? Color.FromArgb(253, 233, 224)
+            Color bg = t == selectedTable ? UIHelper.RowSelected
+                     : t.TrangThai == "Tạm ngưng" ? UIHelper.BadgeRedBg
                      : Color.White;
             row.DefaultCellStyle.BackColor = bg;
             row.DefaultCellStyle.SelectionBackColor = bg;
@@ -265,7 +233,7 @@ namespace DoAnLapTrinhTrucQuan
             lblStatTamNgungSub.Text = tamNgung.Count > 0 ? $"({string.Join(", ", tamNgung.Select(t => $"Bàn {t.Ma}"))})" : "(không có)";
 
             bool hasIssue = tamNgung.Count > 0;
-            pnlStatTamNgung.BackColor = hasIssue ? Color.FromArgb(255, 235, 235) : Color.FromArgb(240, 253, 244);
+            pnlStatTamNgung.BackColor = hasIssue ? UIHelper.BadgeRedBg : UIHelper.BadgeGreenBg;
             lblStatTamNgungTitle.ForeColor = hasIssue ? Red : Green;
             lblStatTamNgung.ForeColor = hasIssue ? Red : Green;
         }
@@ -274,17 +242,33 @@ namespace DoAnLapTrinhTrucQuan
         private void WireEvents()
         {
             // Viền mảnh cho các thẻ / ô nhập giống Figma
-            foreach (var c in new Control[] { pnlStatTotal, pnlStatT1, pnlStatT2, pnlStatSV, pnlLeft, pnlDetail,
-                                              boxSearch, boxMa, boxTen, boxKhuVuc, boxLoaiBan, boxSucChua })
+            foreach (var c in new Control[] { pnlStatTotal, pnlStatT1, pnlStatT2, pnlStatSV, pnlDetail,
+                                              boxMa, boxTen, boxKhuVuc, boxLoaiBan, boxSucChua })
                 c.Paint += PaintBorder;
-            pnlStatTamNgung.Paint += (s, e) => PaintBorder(s, e, Color.FromArgb(252, 200, 200));
 
-            txtSearch.TextChanged += (_, _) => { currentPage = 1; LoadTableList(); };
+            ApplyRoundedCorners(pnlLeft, S(12));
+            ApplyRoundedCorners(boxSearch, S(8));
+            ApplyRoundedCorners(pnlFilterCombo, S(8));
+            pnlLeft.Paint += (s, e) => PaintRoundedBorder(s, e, S(12), FieldBorder);
+            boxSearch.Paint += (s, e) => PaintRoundedBorder(s, e, S(8), FieldBorder);
+            pnlFilterCombo.Paint += (s, e) => PaintRoundedBorder(s, e, S(8), FieldBorder);
+            pnlStatTamNgung.Paint += (s, e) => PaintBorder(s, e, UIHelper.BadgeRedBg);
+
+            txtSearch.TextChanged += (_, _) => LoadTableList();
+            cboFilterZone.SelectedIndexChanged += (_, _) =>
+            {
+                if (updatingFilterOptions || cboFilterZone.SelectedIndex < 0) return;
+                activeFilter = cboFilterZone.SelectedIndex switch
+                {
+                    1 => "Tầng 1",
+                    2 => "Tầng 2",
+                    3 => "Sân vườn",
+                    _ => "Tất cả"
+                };
+                LoadTableList();
+            };
             dgvBan.SelectionChanged += DgvBan_SelectionChanged;
             dgvBan.CellPainting += DgvBan_CellPainting;
-
-            btnPrevPage.Click += (_, _) => { currentPage--; LoadTableList(); };
-            btnNextPage.Click += (_, _) => { currentPage++; LoadTableList(); };
 
             btnThemBan.Click += BtnThemBan_Click;
             btnThemKhuVuc.Click += (_, _) => AddArea();
@@ -314,6 +298,33 @@ namespace DoAnLapTrinhTrucQuan
             e.Graphics.DrawRectangle(pen, 0, 0, c.ClientSize.Width - 1, c.ClientSize.Height - 1);
         }
 
+        private void ApplyRoundedCorners(Control control, int radius)
+        {
+            void UpdateRegion(object? sender, EventArgs e)
+            {
+                if (control.Width <= 0 || control.Height <= 0) return;
+
+                using var path = CreateRoundedPath(new Rectangle(0, 0, control.Width, control.Height), radius);
+                var previousRegion = control.Region;
+                control.Region = new Region(path);
+                previousRegion?.Dispose();
+            }
+
+            control.Resize += UpdateRegion;
+            UpdateRegion(control, EventArgs.Empty);
+        }
+
+        private static void PaintRoundedBorder(object? sender, PaintEventArgs e, int radius, Color color)
+        {
+            if (sender is not Control c || c.ClientSize.Width <= 0 || c.ClientSize.Height <= 0) return;
+
+            var bounds = new Rectangle(0, 0, c.ClientSize.Width - 1, c.ClientSize.Height - 1);
+            using var path = CreateRoundedPath(bounds, radius);
+            using var pen = new Pen(color);
+            e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+            e.Graphics.DrawPath(pen, path);
+        }
+
         // ─── DGV events & custom painting ────────────────────────────────────
         private void DgvBan_SelectionChanged(object? sender, EventArgs e)
         {
@@ -337,10 +348,9 @@ namespace DoAnLapTrinhTrucQuan
             string colName = dgvBan.Columns[e.ColumnIndex].Name;
             bool isSelected = tt == selectedTable;
             bool isSuspended = tt.TrangThai == "Tạm ngưng";
-            var muted = Color.FromArgb(120, 100, 90);
-            var faded = Color.FromArgb(150, 130, 120);
+            var muted = UIHelper.TextMuted;
+            var faded = UIHelper.TextMuted;
             var leftFlags = TextFormatFlags.WordBreak | TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.NoPadding;
-            var centerFlags = TextFormatFlags.WordBreak | TextFormatFlags.VerticalCenter | TextFormatFlags.HorizontalCenter | TextFormatFlags.NoPadding;
             Rectangle Inset(int dx, int dy) => new(cb.X + S(dx), cb.Y + S(dy), cb.Width - S(dx) * 2, cb.Height - S(dy) * 2);
 
             e.PaintBackground(cb, false);
@@ -350,42 +360,21 @@ namespace DoAnLapTrinhTrucQuan
             {
                 case "colMa":
                 {
-                    if (isSelected)
-                    {
-                        using var bar = new SolidBrush(Brown);
-                        using var p = CreateRoundedPath(new Rectangle(cb.X + S(6), cb.Y + cb.Height / 2 - S(7), S(4), S(14)), S(2));
-                        g.FillPath(bar, p);
-                    }
                     var fg = isSuspended ? Red : isSelected ? Brown : Espresso;
-                    TextRenderer.DrawText(g, tt.Ma, FontCellBold, Inset(isSelected ? 7 : 2, 0), fg,
+                    TextRenderer.DrawText(g, tt.Ma, FontCell, Inset(isSelected ? 7 : 2, 0), fg,
                         TextFormatFlags.VerticalCenter | TextFormatFlags.HorizontalCenter);
                     break;
                 }
                 case "colTenHienThi":
                 {
                     var rect = Inset(4, 4);
-                    if (isSelected)
-                    {
-                        var textRect = new Rectangle(rect.X, rect.Y, rect.Width, rect.Height - S(18));
-                        TextRenderer.DrawText(g, tt.TenHienThi, FontCellBold, textRect, Espresso, leftFlags);
-                        const string badge = "Đang chọn";
-                        var sz = TextRenderer.MeasureText(badge, FontPill);
-                        var badgeRect = new Rectangle(rect.X, rect.Bottom - S(17), sz.Width + S(4), S(16));
-                        using var bb = new SolidBrush(Color.FromArgb(254, 240, 199));
-                        g.FillRectangle(bb, badgeRect);
-                        TextRenderer.DrawText(g, badge, FontPill, badgeRect, Color.FromArgb(146, 64, 14),
-                            TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
-                    }
-                    else
-                    {
-                        TextRenderer.DrawText(g, tt.TenHienThi, isSuspended ? FontCellStrike : FontCell, rect,
-                            isSuspended ? faded : Espresso, leftFlags);
-                    }
+                    TextRenderer.DrawText(g, tt.TenHienThi.ToUpperInvariant(), FontCellBold, rect,
+                        isSuspended && !isSelected ? faded : Espresso, leftFlags);
                     break;
                 }
                 case "colKhuVuc":
                     TextRenderer.DrawText(g, tt.KhuVuc.Replace("–", "-"), FontSmall, Inset(4, 4),
-                        isSuspended ? faded : Color.FromArgb(80, 65, 58), leftFlags);
+                        isSuspended ? faded : UIHelper.TextMuted, leftFlags);
                     break;
                 case "colSucChua":
                 {
@@ -395,9 +384,9 @@ namespace DoAnLapTrinhTrucQuan
                     var rect = new Rectangle(cb.X + (cb.Width - w) / 2, cb.Y + (cb.Height - h) / 2, w, h);
                     bool big = tt.SucChuaMax >= 10;
                     using var path = CreateRoundedPath(rect, S(4));
-                    using var brush = new SolidBrush(big ? Color.FromArgb(254, 226, 196) : PillWarm);
+                    using var brush = new SolidBrush(big ? UIHelper.BadgeOrangeBg : PillWarm);
                     g.FillPath(brush, path);
-                    TextRenderer.DrawText(g, scText, FontPill, rect, big ? Color.FromArgb(154, 52, 18) : Espresso,
+                    TextRenderer.DrawText(g, scText, FontPill, rect, big ? UIHelper.BadgeOrangeText : Espresso,
                         TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
                     break;
                 }
@@ -411,23 +400,17 @@ namespace DoAnLapTrinhTrucQuan
                     TextRenderer.DrawText(g, "🖶", FontSmall, new Rectangle(rect.X, rect.Y, S(16), rect.Height),
                         isSelected ? Brown : muted, TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.NoPadding);
                     TextRenderer.DrawText(g, tt.MayIn, FontSmall, new Rectangle(rect.X + S(16), rect.Y, rect.Width - S(16), rect.Height),
-                        isSuspended ? faded : Color.FromArgb(80, 65, 58), leftFlags);
+                        isSuspended ? faded : UIHelper.TextMuted, leftFlags);
                     break;
                 }
                 case "colTrangThai":
                 {
                     bool active = !isSuspended;
-                    var fgColor = active ? Green : Red;
-                    string text = active ? "Hoạt\nđộng" : "Tạm\nngưng\n(Bảo trì)";
-                    var rect = Inset(6, active ? 14 : 8);
-                    using var path = CreateRoundedPath(rect, S(4));
-                    using var brush = new SolidBrush(active ? GreenBg : RedBg);
-                    g.FillPath(brush, path);
-                    using var dot = new SolidBrush(fgColor);
-                    int d = S(5);
-                    g.FillEllipse(dot, rect.X + S(7), rect.Y + rect.Height / 2 - d / 2, d, d);
-                    TextRenderer.DrawText(g, text, FontPill, new Rectangle(rect.X + S(12), rect.Y, rect.Width - S(12), rect.Height),
-                        fgColor, centerFlags);
+                    string text = active ? "Hoạt động" : "Tạm ngưng";
+                    Color background = active ? UIHelper.BadgeGreenBg : UIHelper.BadgeRedBg;
+                    Color foreground = active ? UIHelper.BadgeGreenText : UIHelper.BadgeRedText;
+                    Color dotColor = foreground;
+                    UIHelper.DrawStatusBadge(g, cb, text, background, foreground, dotColor);
                     break;
                 }
                 case "colThaoTac":
@@ -462,7 +445,7 @@ namespace DoAnLapTrinhTrucQuan
             pnlDetail.Visible = true;
             lblDetailTitle.Text = $"☷  Thông tin bàn {t.Ma}";
             lblDetailStatus.Text = t.TrangThai == "Hoạt động" ? "● Đồng bộ POS sẵn sàng" : "▌Tạm ngưng phục vụ";
-            lblDetailStatus.ForeColor = t.TrangThai == "Hoạt động" ? GreenLight : Color.FromArgb(252, 165, 165);
+            lblDetailStatus.ForeColor = t.TrangThai == "Hoạt động" ? UIHelper.BadgeGreenBg : UIHelper.BadgeRedBg;
 
             txtDetailMa.Text = t.Ma;
             txtDetailTen.Text = t.TenHienThi;
@@ -473,7 +456,7 @@ namespace DoAnLapTrinhTrucQuan
 
             btnTamNgung.Text = t.TrangThai == "Hoạt động" ? "⏸  Tạm ngưng phục vụ" : "✓  Kích hoạt lại";
             btnTamNgung.ForeColor = t.TrangThai == "Hoạt động" ? Red : Green;
-            btnTamNgung.FlatAppearance.BorderColor = t.TrangThai == "Hoạt động" ? Color.FromArgb(254, 202, 202) : Green;
+            btnTamNgung.FlatAppearance.BorderColor = t.TrangThai == "Hoạt động" ? UIHelper.BadgeRedBg : Green;
         }
 
         private void ClearDetail()
@@ -488,7 +471,7 @@ namespace DoAnLapTrinhTrucQuan
             if (selectedTable == null) return;
             if (!int.TryParse(txtDetailSucChua.Text,out var seats) || !int.TryParse(txtDetailSucChuaMax.Text,out var max)
                 || seats < 1 || max < seats) { MessageBox.Show("Sức chứa không hợp lệ."); return; }
-            if (!Write("UPDATE DiningTables SET TableName=@name,AreaName=@area,TableType=@type,Seats=@s,MaxSeats=@m WHERE TableId=@id AND Archived=0",
+            if (!Write("UPDATE DiningTables SET TableName=@name,AreaId=(SELECT AreaId FROM Areas WHERE Name=@area),TableType=@type,Capacity=@s,MaxSeats=@m WHERE Code=@id AND IsActive=1",
                 new("@name",txtDetailTen.Text.Trim()),new("@area",txtDetailKhuVuc.Text.Trim()),new("@type",txtDetailLoaiBan.Text.Trim()),
                 new("@s",seats),new("@m",max),new("@id",selectedTable.Ma))) return;
             selectedTable.TenHienThi = txtDetailTen.Text.Trim();
@@ -497,7 +480,7 @@ namespace DoAnLapTrinhTrucQuan
             if (int.TryParse(txtDetailSucChua.Text, out int sc)) selectedTable.SucChua = sc;
             if (int.TryParse(txtDetailSucChuaMax.Text, out int scm)) selectedTable.SucChuaMax = scm;
 
-            BuildFilterTabs();
+            BuildFilterComboBox();
             LoadTableList();
             SelectRowForTable(selectedTable);
             MessageBox.Show($"Đã lưu thông tin bàn {selectedTable.Ma}.", "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -511,7 +494,7 @@ namespace DoAnLapTrinhTrucQuan
             var result = MessageBox.Show($"Bạn có muốn {action} bàn {selectedTable.Ma}?", "Xác nhận", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
             if (result == DialogResult.Yes)
             {
-                if (!Write("UPDATE DiningTables SET State=@next WHERE TableId=@id AND State=@old AND Archived=0",
+                if (!Write("UPDATE DiningTables SET State=@next WHERE Code=@id AND State=@old AND IsActive=1",
                     new("@next",wasActive ? 3 : 0),new("@old",wasActive ? 0 : 3),new("@id",selectedTable.Ma))) return;
                 selectedTable.TrangThai = wasActive ? "Tạm ngưng" : "Hoạt động";
                 LoadDetail(selectedTable);
@@ -526,34 +509,42 @@ namespace DoAnLapTrinhTrucQuan
             var result = MessageBox.Show($"Bạn có chắc muốn xóa bàn {selectedTable.Ma}?\nHành động này không thể hoàn tác.", "Xác nhận xóa", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
             if (result == DialogResult.Yes)
             {
-                if (!Write("UPDATE DiningTables SET Archived=1 WHERE TableId=@id AND State IN (0,3) AND Archived=0",new SqlParameter("@id",selectedTable.Ma))) return;
+                if (!Write("UPDATE DiningTables SET IsActive=0 WHERE Code=@id AND State IN (0,3) AND IsActive=1",new SqlParameter("@id",selectedTable.Ma))) return;
                 allTables.Remove(selectedTable);
                 ClearDetail();
-                BuildFilterTabs();
+                BuildFilterComboBox();
                 LoadTableList();
             }
         }
 
         private void BtnThemBan_Click(object? sender, EventArgs e)
         {
+            string? area = null;
+            if (!SalesDAL.Run(() => area = DbHelper.ExecuteScalar(
+                "SELECT TOP 1 Name FROM Areas WHERE IsActive=1 ORDER BY AreaId") as string)) return;
+            if (area == null)
+            {
+                MessageBox.Show("Hãy thêm khu vực trước khi thêm bàn.");
+                return;
+            }
             string newMa = Microsoft.VisualBasic.Interaction.InputBox("Mã bàn mới", "Thêm bàn").Trim();
             if (newMa.Length == 0) return;
             var newTable = new TableInfo
             {
                 Ma = newMa,
                 TenHienThi = $"Bàn {newMa} - Mới",
-                KhuVuc = "Tầng 1 – Trong nhà",
+                KhuVuc = area,
                 TrangThai = "Hoạt động",
                 X = 50,
                 Y = 50
             };
-            if (!Write("INSERT DiningTables(TableId,TableName,AreaName,TableType,Seats,MaxSeats) VALUES(@id,@name,@area,@type,@s,@m)",
+            if (!Write("INSERT DiningTables(Code,TableName,AreaId,TableType,Capacity,MaxSeats) VALUES(@id,@name,(SELECT AreaId FROM Areas WHERE Name=@area),@type,@s,@m)",
                 new("@id",newMa),new("@name",newTable.TenHienThi),new("@area",newTable.KhuVuc),new("@type",newTable.LoaiBan),
                 new("@s",newTable.SucChua),new("@m",newTable.SucChuaMax))) return;
             allTables.Add(newTable);
             activeFilter = "Tất cả";
             LoadDetail(newTable);
-            BuildFilterTabs();
+            BuildFilterComboBox();
             LoadTableList();
             SelectRowForTable(newTable);
         }

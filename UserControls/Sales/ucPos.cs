@@ -2,6 +2,7 @@ using DoAnLapTrinhTrucQuan.DAL;
 using DoAnLapTrinhTrucQuan.BLL;
 using DoAnLapTrinhTrucQuan.Dialogs;
 using DoAnLapTrinhTrucQuan.Models;
+using DoAnLapTrinhTrucQuan.Helpers;
 
 namespace DoAnLapTrinhTrucQuan.UserControls.Sales;
 
@@ -57,8 +58,6 @@ public partial class ucPos : UserControl
     {
         InitializeComponent();
         cboCategory.Items.Add("Tất cả món");
-        foreach (string category in Products.Select(product => product.Category).Distinct())
-            cboCategory.Items.Add(category);
         cboCategory.SelectedIndex = 0;
         cboStock.Items.AddRange(["Tất cả trạng thái", "Còn bán", "Hết món"]);
         cboStock.SelectedIndex = 0;
@@ -125,7 +124,7 @@ public partial class ucPos : UserControl
         {
             if (_table is null) return;
             var draft = _drafts[_table];
-            _drafts[_table] = _table.Order ?? (draft with { Lines = [], Voucher = "" });
+            _drafts[_table] = _table.Order ?? (draft with { Lines = [], Voucher = "", Discount = 0 });
             RenderCart();
         };
         btnPrintEstimate.Click += (_, _) =>
@@ -142,11 +141,10 @@ public partial class ucPos : UserControl
     {
         Products = new ProductBLL().LoadProducts().Where(p => p.Status == "Đang bán")
             .Select(p => new Product(p.ProductId,p.ProductName,p.CategoryName,p.Price,"☕")).ToArray();
-        lstCategories.Items.Clear();
-        lstCategories.Items.Add("Tất cả món");
-        lstCategories.Items.AddRange(Products.Select(p => p.Category).Distinct().ToArray());
-        lstCategories.SelectedIndex = 0;
-        RenderProducts();
+        cboCategory.Items.Clear();
+        cboCategory.Items.Add("Tất cả món");
+        cboCategory.Items.AddRange(Products.Select(p => p.Category).Distinct().ToArray());
+        cboCategory.SelectedIndex = 0;
         var choices = tables.Where(t => t.State is TableState.Serving or TableState.Empty).Append(_takeaway).ToArray();
         _loading = true;
         cboService.Items.Clear();
@@ -241,7 +239,7 @@ public partial class ucPos : UserControl
         int index = lines.FindIndex(l => l.ProductId == product.Code && l.Note == "" && l.UnitPrice == product.Price);
         if (index < 0) lines.Add(new OrderLine(product.Name, 1, product.Price, product.Code));
         else lines[index] = lines[index] with { Quantity = lines[index].Quantity + 1 };
-        _drafts[_table] = order with { Lines = lines.ToArray() };
+        _drafts[_table] = order with { Lines = lines.ToArray(), Voucher = "", Discount = 0 };
         RenderCart(index < 0 ? lines.Count - 1 : index);
     }
 
@@ -258,7 +256,7 @@ public partial class ucPos : UserControl
         int quantity = Math.Max(SentQuantity(line), line.Quantity + delta);
         if (quantity == 0) lines.RemoveAt(index);
         else lines[index] = line with { Quantity = quantity };
-        _drafts[_table] = order with { Lines = lines.ToArray() };
+        _drafts[_table] = order with { Lines = lines.ToArray(), Voucher = "", Discount = 0 };
         RenderCart(index);
     }
 
@@ -266,12 +264,14 @@ public partial class ucPos : UserControl
     {
         if (_table is null) return;
         string code = txtVoucher.Text.Trim().ToUpperInvariant();
-        if (code != "" && code != "MOC10")
+        var order = _drafts[_table];
+        decimal discount = 0;
+        if (code != "")
         {
-            MessageBox.Show(this, "Mã chưa hợp lệ. MOC10 giảm 10%, tối đa 30.000 đ.");
-            return;
+            if (!SalesDAL.Run(() => discount = SalesDAL.Discount(new VoucherDAL().GetByCode(code), order.Subtotal, _table == _takeaway)))
+                return;
         }
-        _drafts[_table] = _drafts[_table] with { Voucher = code };
+        _drafts[_table] = order with { Voucher = code, Discount = discount };
         RenderCart();
     }
 
