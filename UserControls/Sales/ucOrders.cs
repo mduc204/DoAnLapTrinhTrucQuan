@@ -1,5 +1,5 @@
-using DoAnLapTrinhTrucQuan.Helpers;
 using DoAnLapTrinhTrucQuan.Dialogs;
+using DoAnLapTrinhTrucQuan.Helpers;
 using DoAnLapTrinhTrucQuan.Models;
 
 namespace DoAnLapTrinhTrucQuan.UserControls.Sales;
@@ -24,9 +24,6 @@ public partial class ucOrders : UserControl
         dgvItems.Columns.Add("colStage", "Tiến độ");
         dgvItems.Columns[1].FillWeight = 36;
         SalesStyle.Page(this, lblTitle, "Đơn hàng");
-        SalesStyle.Card(cboService, 4);
-        SalesStyle.Card(cboPayment, 4);
-        SalesStyle.Card(cboKitchen, 4);
         SalesStyle.Card(dgvOrders);
         SalesStyle.Card(tlpDetail);
         SalesStyle.Grid(dgvOrders, -1, 3);

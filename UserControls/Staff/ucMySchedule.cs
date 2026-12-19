@@ -7,6 +7,7 @@ using System.Drawing.Drawing2D;
 using System.Globalization;
 using System.Text;
 using System.Windows.Forms;
+using DoAnLapTrinhTrucQuan.Helpers;
 
 namespace DoAnLapTrinhTrucQuan.UserControls.Staff
 {
@@ -26,11 +27,11 @@ namespace DoAnLapTrinhTrucQuan.UserControls.Staff
 
             summaryPanel = new Panel
             {
-                BackColor = Color.FromArgb(255, 248, 246)
+                BackColor = UIHelper.BgMain
             };
             summaryStack = new FlowLayoutPanel
             {
-                BackColor = Color.FromArgb(255, 248, 246),
+                BackColor = UIHelper.BgMain,
                 Dock = DockStyle.Fill,
                 FlowDirection = FlowDirection.TopDown,
                 Padding = new Padding(0),
@@ -62,29 +63,29 @@ namespace DoAnLapTrinhTrucQuan.UserControls.Staff
         private void CreateSummaryCards()
         {
             var todayCard = CreateSummaryCard(140);
-            AddCardLabel(todayCard, $"Ca hôm nay - {GetVietnameseDay(DateTime.Today.DayOfWeek)}, {DateTime.Today:dd/MM}", 14, 12, 9F, FontStyle.Regular, Color.FromArgb(110, 92, 83), 290, 22);
-            AddCardLabel(todayCard, "Ca chiều", 14, 36, 17F, FontStyle.Bold, Color.FromArgb(39, 19, 16), 290, 38);
-            AddCardLabel(todayCard, "12:00 - 17:00", 14, 78, 10F, FontStyle.Regular, Color.FromArgb(39, 19, 16), 290, 20);
-            AddCardLabel(todayCard, "Nghỉ giữa ca: 14:30 - 15:00", 14, 102, 9F, FontStyle.Regular, Color.FromArgb(110, 92, 83), 290, 20);
+            AddCardLabel(todayCard, $"Ca hôm nay - {GetVietnameseDay(DateTime.Today.DayOfWeek)}, {DateTime.Today:dd/MM}", 14, 12, 9F, FontStyle.Regular, UIHelper.TextMuted, 290, 22);
+            AddCardLabel(todayCard, "Ca chiều", 14, 36, 17F, FontStyle.Bold, UIHelper.TextMain, 290, 38);
+            AddCardLabel(todayCard, "12:00 - 17:00", 14, 78, 10F, FontStyle.Regular, UIHelper.TextMain, 290, 20);
+            AddCardLabel(todayCard, "Nghỉ giữa ca: 14:30 - 15:00", 14, 102, 9F, FontStyle.Regular, UIHelper.TextMuted, 290, 20);
 
             var weekCard = CreateSummaryCard(105);
-            AddCardLabel(weekCard, "Tổng kết tuần", 14, 12, 9F, FontStyle.Regular, Color.FromArgb(110, 92, 83), 290, 20);
-            AddCardLabel(weekCard, "5", 14, 40, 13F, FontStyle.Bold, Color.FromArgb(39, 19, 16), 90, 28);
-            AddCardLabel(weekCard, "22,5", 120, 40, 13F, FontStyle.Bold, Color.FromArgb(39, 19, 16), 95, 28);
-            AddCardLabel(weekCard, "2", 226, 40, 13F, FontStyle.Bold, Color.FromArgb(39, 19, 16), 90, 28);
-            AddCardLabel(weekCard, "ca", 14, 69, 8F, FontStyle.Regular, Color.FromArgb(110, 92, 83), 90, 18);
-            AddCardLabel(weekCard, "giờ", 120, 69, 8F, FontStyle.Regular, Color.FromArgb(110, 92, 83), 95, 18);
-            AddCardLabel(weekCard, "ngày nghỉ", 226, 69, 8F, FontStyle.Regular, Color.FromArgb(110, 92, 83), 100, 18);
+            AddCardLabel(weekCard, "Tổng kết tuần", 14, 12, 9F, FontStyle.Regular, UIHelper.TextMuted, 290, 20);
+            AddCardLabel(weekCard, "5", 14, 40, 13F, FontStyle.Bold, UIHelper.TextMain, 90, 28);
+            AddCardLabel(weekCard, "22,5", 120, 40, 13F, FontStyle.Bold, UIHelper.TextMain, 95, 28);
+            AddCardLabel(weekCard, "2", 226, 40, 13F, FontStyle.Bold, UIHelper.TextMain, 90, 28);
+            AddCardLabel(weekCard, "ca", 14, 69, 8F, FontStyle.Regular, UIHelper.TextMuted, 90, 18);
+            AddCardLabel(weekCard, "giờ", 120, 69, 8F, FontStyle.Regular, UIHelper.TextMuted, 95, 18);
+            AddCardLabel(weekCard, "ngày nghỉ", 226, 69, 8F, FontStyle.Regular, UIHelper.TextMuted, 100, 18);
 
             var breakCard = CreateSummaryCard(170);
-            AddCardLabel(breakCard, "Giờ nghỉ giữa ca (30 phút)", 14, 12, 9F, FontStyle.Regular, Color.FromArgb(110, 92, 83), 300, 22);
-            AddCardLabel(breakCard, "Ca sáng", 14, 43, 9F, FontStyle.Regular, Color.FromArgb(39, 19, 16), 120, 20);
-            AddCardLabel(breakCard, "09:30 - 10:00", 150, 43, 9F, FontStyle.Bold, Color.FromArgb(39, 19, 16), 145, 20);
-            AddCardLabel(breakCard, "Ca chiều", 14, 69, 9F, FontStyle.Regular, Color.FromArgb(39, 19, 16), 120, 20);
-            AddCardLabel(breakCard, "14:30 - 15:00", 150, 69, 9F, FontStyle.Bold, Color.FromArgb(39, 19, 16), 145, 20);
-            AddCardLabel(breakCard, "Ca tối", 14, 95, 9F, FontStyle.Regular, Color.FromArgb(39, 19, 16), 120, 20);
-            AddCardLabel(breakCard, "19:30 - 20:00", 150, 95, 9F, FontStyle.Bold, Color.FromArgb(39, 19, 16), 145, 20);
-            AddCardLabel(breakCard, "Phân sọc trắng trên lịch là giờ nghỉ.", 14, 129, 8F, FontStyle.Regular, Color.FromArgb(110, 92, 83), 300, 24);
+            AddCardLabel(breakCard, "Giờ nghỉ giữa ca (30 phút)", 14, 12, 9F, FontStyle.Regular, UIHelper.TextMuted, 300, 22);
+            AddCardLabel(breakCard, "Ca sáng", 14, 43, 9F, FontStyle.Regular, UIHelper.TextMain, 120, 20);
+            AddCardLabel(breakCard, "09:30 - 10:00", 150, 43, 9F, FontStyle.Bold, UIHelper.TextMain, 145, 20);
+            AddCardLabel(breakCard, "Ca chiều", 14, 69, 9F, FontStyle.Regular, UIHelper.TextMain, 120, 20);
+            AddCardLabel(breakCard, "14:30 - 15:00", 150, 69, 9F, FontStyle.Bold, UIHelper.TextMain, 145, 20);
+            AddCardLabel(breakCard, "Ca tối", 14, 95, 9F, FontStyle.Regular, UIHelper.TextMain, 120, 20);
+            AddCardLabel(breakCard, "19:30 - 20:00", 150, 95, 9F, FontStyle.Bold, UIHelper.TextMain, 145, 20);
+            AddCardLabel(breakCard, "Phân sọc trắng trên lịch là giờ nghỉ.", 14, 129, 8F, FontStyle.Regular, UIHelper.TextMuted, 300, 24);
         }
 
         private Panel CreateSummaryCard(int height)
@@ -118,7 +119,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls.Staff
         {
             const int dotSize = 10;
             e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
-            using var brush = new SolidBrush(Color.FromArgb(0, 100, 25));
+            using var brush = new SolidBrush(UIHelper.BadgeGreenText);
             e.Graphics.FillEllipse(brush, 16, (label47.Height - dotSize) / 2, dotSize, dotSize);
         }
 

@@ -15,10 +15,9 @@ namespace DoAnLapTrinhTrucQuan.Models
         public Order? Order { get; set; } = order;
     }
 
-    internal sealed record Order(string Code, string OpenedAt, int Guests, OrderLine[] Lines, string Voucher = "", int Revision = 0)
+    internal sealed record Order(string Code, string OpenedAt, int Guests, OrderLine[] Lines, string Voucher = "", int Revision = 0, decimal Discount = 0)
     {
         public decimal Subtotal => Lines.Sum(line => line.Amount);
-        public decimal Discount => Voucher == "MOC10" ? Math.Min(30_000m, Subtotal * 0.1m) : 0;
         public decimal Total => Subtotal - Discount;
     }
 

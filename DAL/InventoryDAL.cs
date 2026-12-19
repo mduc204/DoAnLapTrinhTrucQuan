@@ -25,19 +25,17 @@ namespace DoAnLapTrinhTrucQuan.DAL
             };
         }
 
-        private static int ResolveEmployeeId(SqlConnection conn, SqlTransaction tx, string performedBy)
+        private static object ResolveEmployeeId(SqlConnection conn, SqlTransaction tx, string performedBy)
         {
             if (!string.IsNullOrWhiteSpace(performedBy))
             {
-                using var cmd = new SqlCommand("SELECT TOP 1 EmployeeId FROM Employee WHERE FullName = @Name OR Username = @Name", conn, tx);
+                using var cmd = new SqlCommand("SELECT TOP 1 EmployeeId FROM Employees WHERE FullName = @Name OR Username = @Name", conn, tx);
                 cmd.Parameters.AddWithValue("@Name", performedBy.Trim());
                 object? res = cmd.ExecuteScalar();
                 if (res != null && res != DBNull.Value) return Convert.ToInt32(res);
             }
 
-            using var cmdDefault = new SqlCommand("SELECT TOP 1 EmployeeId FROM Employee ORDER BY EmployeeId", conn, tx);
-            object? fallback = cmdDefault.ExecuteScalar();
-            return fallback != null && fallback != DBNull.Value ? Convert.ToInt32(fallback) : 1;
+            return DBNull.Value;
         }
 
         private static string NextTxCode(SqlConnection conn, SqlTransaction tx, string prefix)
@@ -47,7 +45,7 @@ namespace DoAnLapTrinhTrucQuan.DAL
             int suffix = 0;
             while (true)
             {
-                using var cmd = new SqlCommand("SELECT COUNT(1) FROM StockTransaction WHERE Code = @Code", conn, tx);
+                using var cmd = new SqlCommand("SELECT COUNT(1) FROM StockTransactions WHERE Code = @Code", conn, tx);
                 cmd.Parameters.AddWithValue("@Code", code);
                 if (Convert.ToInt32(cmd.ExecuteScalar()) == 0) return code;
                 suffix++;
@@ -59,7 +57,7 @@ namespace DoAnLapTrinhTrucQuan.DAL
         {
             const string sql = @"
                 SELECT Code, Name, GroupName, Unit, ImportPrice, StockQuantity, MinStock, WarehouseLocation, IsActive
-                FROM Ingredient
+                FROM Ingredients
                 ORDER BY IngredientId";
 
             DataTable dt = DbHelper.ExecuteQuery(sql);
@@ -75,7 +73,7 @@ namespace DoAnLapTrinhTrucQuan.DAL
         {
             const string sql = @"
                 SELECT Code, Name, GroupName, Unit, ImportPrice, StockQuantity, MinStock, WarehouseLocation, IsActive
-                FROM Ingredient
+                FROM Ingredients
                 WHERE Code = @Code";
 
             DataTable dt = DbHelper.ExecuteQuery(sql, new[] { new SqlParameter("@Code", id) });
@@ -92,7 +90,7 @@ namespace DoAnLapTrinhTrucQuan.DAL
             try
             {
                 const string sqlIns = @"
-                    INSERT INTO Ingredient (Code, Name, GroupName, Unit, ImportPrice, StockQuantity, MinStock, WarehouseLocation, IsActive)
+                    INSERT INTO Ingredients (Code, Name, GroupName, Unit, ImportPrice, StockQuantity, MinStock, WarehouseLocation, IsActive)
                     VALUES (@Code, @Name, @GroupName, @Unit, @ImportPrice, @StockQuantity, @MinStock, @WarehouseLocation, @IsActive);
                     SELECT CAST(SCOPE_IDENTITY() AS INT);";
 
@@ -113,11 +111,11 @@ namespace DoAnLapTrinhTrucQuan.DAL
 
                 if (ingredient.StockQuantity > 0)
                 {
-                    int empId = ResolveEmployeeId(conn, tx, performedBy);
+                    var empId = ResolveEmployeeId(conn, tx, performedBy);
                     string txCode = NextTxCode(conn, tx, "PN");
                     int txId;
                     using (var cmdTx = new SqlCommand(
-                        "INSERT INTO StockTransaction (Code, Type, SupplierId, EmployeeId, Note) VALUES (@Code, 'Import', NULL, @EmpId, @Note); SELECT CAST(SCOPE_IDENTITY() AS INT);",
+                        "INSERT INTO StockTransactions (Code, Type, SupplierId, EmployeeId, Note) VALUES (@Code, 'Import', NULL, @EmpId, @Note); SELECT CAST(SCOPE_IDENTITY() AS INT);",
                         conn, tx))
                     {
                         cmdTx.Parameters.AddWithValue("@Code", txCode);
@@ -127,7 +125,7 @@ namespace DoAnLapTrinhTrucQuan.DAL
                     }
 
                     using var cmdDet = new SqlCommand(
-                        "INSERT INTO StockTransactionDetail (StockTransactionId, IngredientId, Quantity, UnitCost) VALUES (@TxId, @IngId, @Qty, @Cost)",
+                        "INSERT INTO StockTransactionDetails (StockTransactionId, IngredientId, Quantity, UnitCost) VALUES (@TxId, @IngId, @Qty, @Cost)",
                         conn, tx);
                     cmdDet.Parameters.AddWithValue("@TxId", txId);
                     cmdDet.Parameters.AddWithValue("@IngId", ingId);
@@ -149,7 +147,7 @@ namespace DoAnLapTrinhTrucQuan.DAL
         public bool Update(Ingredient ingredient)
         {
             const string sql = @"
-                UPDATE Ingredient
+                UPDATE Ingredients
                 SET Name = @Name,
                     GroupName = @GroupName,
                     Unit = @Unit,
@@ -182,7 +180,7 @@ namespace DoAnLapTrinhTrucQuan.DAL
             {
                 int ingId;
                 decimal oldStock;
-                using (var cmdGet = new SqlCommand("SELECT IngredientId, StockQuantity FROM Ingredient WHERE Code = @Code", conn, tx))
+                using (var cmdGet = new SqlCommand("SELECT IngredientId, StockQuantity FROM Ingredients WHERE Code = @Code", conn, tx))
                 {
                     cmdGet.Parameters.AddWithValue("@Code", item.IngredientId);
                     using var reader = cmdGet.ExecuteReader();
@@ -193,7 +191,7 @@ namespace DoAnLapTrinhTrucQuan.DAL
 
                 decimal diff = item.StockQuantity - oldStock;
                 using (var cmdUpd = new SqlCommand(@"
-                    UPDATE Ingredient
+                    UPDATE Ingredients
                     SET StockQuantity = @Stock,
                         ImportPrice = CASE WHEN @Price > 0 THEN @Price ELSE ImportPrice END,
                         GroupName = CASE WHEN @GroupName <> '' THEN @GroupName ELSE GroupName END,
@@ -208,11 +206,11 @@ namespace DoAnLapTrinhTrucQuan.DAL
                     cmdUpd.ExecuteNonQuery();
                 }
 
-                int empId = ResolveEmployeeId(conn, tx, performedBy);
+                var empId = ResolveEmployeeId(conn, tx, performedBy);
                 string txCode = NextTxCode(conn, tx, "DC");
                 int txId;
                 using (var cmdTx = new SqlCommand(
-                    "INSERT INTO StockTransaction (Code, Type, SupplierId, EmployeeId, Note) VALUES (@Code, 'Adjust', NULL, @EmpId, @Note); SELECT CAST(SCOPE_IDENTITY() AS INT);",
+                    "INSERT INTO StockTransactions (Code, Type, SupplierId, EmployeeId, Note) VALUES (@Code, 'Adjust', NULL, @EmpId, @Note); SELECT CAST(SCOPE_IDENTITY() AS INT);",
                     conn, tx))
                 {
                     cmdTx.Parameters.AddWithValue("@Code", txCode);
@@ -222,7 +220,7 @@ namespace DoAnLapTrinhTrucQuan.DAL
                 }
 
                 using (var cmdDet = new SqlCommand(
-                    "INSERT INTO StockTransactionDetail (StockTransactionId, IngredientId, Quantity, UnitCost) VALUES (@TxId, @IngId, @Qty, @Cost)",
+                    "INSERT INTO StockTransactionDetails (StockTransactionId, IngredientId, Quantity, UnitCost) VALUES (@TxId, @IngId, @Qty, @Cost)",
                     conn, tx))
                 {
                     cmdDet.Parameters.AddWithValue("@TxId", txId);
@@ -248,10 +246,10 @@ namespace DoAnLapTrinhTrucQuan.DAL
                        st.Type, d.Quantity, st.Note,
                        ISNULL(e.FullName, N'Quản lý ca') AS PerformedBy,
                        i.StockQuantity AS CurrentStock
-                FROM StockTransactionDetail d
-                JOIN StockTransaction st ON d.StockTransactionId = st.StockTransactionId
-                JOIN Ingredient i ON d.IngredientId = i.IngredientId
-                LEFT JOIN Employee e ON st.EmployeeId = e.EmployeeId
+                FROM StockTransactionDetails d
+                JOIN StockTransactions st ON d.StockTransactionId = st.StockTransactionId
+                JOIN Ingredients i ON d.IngredientId = i.IngredientId
+                LEFT JOIN Employees e ON st.EmployeeId = e.EmployeeId
                 WHERE i.Code = @Code
                 ORDER BY st.CreatedAt DESC, d.DetailId DESC";
 
@@ -306,7 +304,7 @@ namespace DoAnLapTrinhTrucQuan.DAL
             {
                 int ingId;
                 using (var cmdUpd = new SqlCommand(@"
-                    UPDATE Ingredient
+                    UPDATE Ingredients
                     SET StockQuantity = StockQuantity + @Qty,
                         ImportPrice = CASE WHEN @Price > 0 THEN @Price ELSE ImportPrice END
                     OUTPUT INSERTED.IngredientId
@@ -320,11 +318,11 @@ namespace DoAnLapTrinhTrucQuan.DAL
                     ingId = Convert.ToInt32(res);
                 }
 
-                int empId = ResolveEmployeeId(conn, tx, performedBy);
+                var empId = ResolveEmployeeId(conn, tx, performedBy);
                 string txCode = NextTxCode(conn, tx, "PN");
                 int txId;
                 using (var cmdTx = new SqlCommand(
-                    "INSERT INTO StockTransaction (Code, Type, SupplierId, EmployeeId, Note) VALUES (@Code, 'Import', NULL, @EmpId, @Note); SELECT CAST(SCOPE_IDENTITY() AS INT);",
+                    "INSERT INTO StockTransactions (Code, Type, SupplierId, EmployeeId, Note) VALUES (@Code, 'Import', NULL, @EmpId, @Note); SELECT CAST(SCOPE_IDENTITY() AS INT);",
                     conn, tx))
                 {
                     cmdTx.Parameters.AddWithValue("@Code", txCode);
@@ -334,7 +332,7 @@ namespace DoAnLapTrinhTrucQuan.DAL
                 }
 
                 using (var cmdDet = new SqlCommand(
-                    "INSERT INTO StockTransactionDetail (StockTransactionId, IngredientId, Quantity, UnitCost) VALUES (@TxId, @IngId, @Qty, @Cost)",
+                    "INSERT INTO StockTransactionDetails (StockTransactionId, IngredientId, Quantity, UnitCost) VALUES (@TxId, @IngId, @Qty, @Cost)",
                     conn, tx))
                 {
                     cmdDet.Parameters.AddWithValue("@TxId", txId);
@@ -362,7 +360,7 @@ namespace DoAnLapTrinhTrucQuan.DAL
             {
                 int ingId;
                 using (var cmdUpd = new SqlCommand(@"
-                    UPDATE Ingredient
+                    UPDATE Ingredients
                     SET StockQuantity = CASE WHEN StockQuantity - @Qty < 0 THEN 0 ELSE StockQuantity - @Qty END
                     OUTPUT INSERTED.IngredientId
                     WHERE Code = @Code", conn, tx))
@@ -374,13 +372,13 @@ namespace DoAnLapTrinhTrucQuan.DAL
                     ingId = Convert.ToInt32(res);
                 }
 
-                int empId = ResolveEmployeeId(conn, tx, performedBy);
+                var empId = ResolveEmployeeId(conn, tx, performedBy);
                 string txCode = NextTxCode(conn, tx, "PX");
                 string fullNote = string.IsNullOrWhiteSpace(reason) ? note : (string.IsNullOrWhiteSpace(note) ? reason : $"{reason} - {note}");
 
                 int txId;
                 using (var cmdTx = new SqlCommand(
-                    "INSERT INTO StockTransaction (Code, Type, SupplierId, EmployeeId, Note) VALUES (@Code, 'Export', NULL, @EmpId, @Note); SELECT CAST(SCOPE_IDENTITY() AS INT);",
+                    "INSERT INTO StockTransactions (Code, Type, SupplierId, EmployeeId, Note) VALUES (@Code, 'Export', NULL, @EmpId, @Note); SELECT CAST(SCOPE_IDENTITY() AS INT);",
                     conn, tx))
                 {
                     cmdTx.Parameters.AddWithValue("@Code", txCode);
@@ -390,7 +388,7 @@ namespace DoAnLapTrinhTrucQuan.DAL
                 }
 
                 using (var cmdDet = new SqlCommand(
-                    "INSERT INTO StockTransactionDetail (StockTransactionId, IngredientId, Quantity, UnitCost) VALUES (@TxId, @IngId, @Qty, NULL)",
+                    "INSERT INTO StockTransactionDetails (StockTransactionId, IngredientId, Quantity, UnitCost) VALUES (@TxId, @IngId, @Qty, NULL)",
                     conn, tx))
                 {
                     cmdDet.Parameters.AddWithValue("@TxId", txId);
@@ -411,7 +409,7 @@ namespace DoAnLapTrinhTrucQuan.DAL
         public bool ToggleActive(string id)
         {
             const string sql = @"
-                UPDATE Ingredient
+                UPDATE Ingredients
                 SET IsActive = CASE WHEN IsActive = 1 THEN 0 ELSE 1 END
                 WHERE Code = @Code";
             return DbHelper.ExecuteNonQuery(sql, new[] { new SqlParameter("@Code", id) }) > 0;

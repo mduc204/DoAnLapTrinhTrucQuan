@@ -8,6 +8,7 @@ using DoAnLapTrinhTrucQuan.UserControls;
 using DoAnLapTrinhTrucQuan.UserControls.Sales;
 using DoAnLapTrinhTrucQuan.Models;
 using DoAnLapTrinhTrucQuan.UserControls.Staff;
+using Microsoft.Data.SqlClient;
 
 namespace DoAnLapTrinhTrucQuan
 {
@@ -121,16 +122,16 @@ namespace DoAnLapTrinhTrucQuan
             // Module M05: Quản lý nhân viên (Click đã gắn trong Designer)
 
             // Module M01: Quản lý món
-            btnQuanlymon.Click += (s, e) => LoadControl(new ucProduct(), btnQuanlymon);
+            btnQuanlymon.Click += (_, _) => OpenModule(() => new ucProduct(), btnQuanlymon);
 
             // Module M04: Quản lý Voucher & Khuyến mãi
-            btnVoucher.Click += (s, e) => LoadControl(new ucVoucher(), btnVoucher);
+            btnVoucher.Click += (_, _) => OpenModule(() => new ucVoucher(), btnVoucher);
 
             // Module Danh mục
-            btnDanhmuc.Click += (s, e) => LoadControl(new ucDanhMuc(), btnDanhmuc);
+            btnDanhmuc.Click += (_, _) => OpenModule(() => new ucDanhMuc(), btnDanhmuc);
 
             // Module M02 & M03: Tồn kho, Nguyên liệu & Nhập xuất Excel
-            btnNguyenlieukho.Click += (s, e) => LoadControl(new ucInventory(), btnNguyenlieukho);
+            btnNguyenlieukho.Click += (_, _) => OpenModule(() => new ucInventory(), btnNguyenlieukho);
 
             // Module Bán hàng & Sơ đồ bàn (UcS01 của thành viên cùng nhóm)
             components ??= new System.ComponentModel.Container();
@@ -164,14 +165,35 @@ namespace DoAnLapTrinhTrucQuan
             // Module M07: Quản lý bàn & khu vực
             btnQuanlyban.Click += (_, _) => LoadControl(new ucTable(), btnQuanlyban);
 
-            // Mặc định khi mở phần mềm: Admin -> Quản lý kho, Nhân viên -> Sơ đồ bàn
-            if (Session.IsAdmin)
+            Shown += (_, _) =>
             {
-                LoadControl(new ucInventory(), btnNguyenlieukho);
+                if (Session.IsAdmin)
+                    btnNguyenlieukho.PerformClick();
+                else
+                    ShowTables();
+            };
+        }
+
+        private void OpenModule(Func<UserControl> create, Button button)
+        {
+            try
+            {
+                LoadControl(create(), button);
             }
-            else
+            catch (SqlException ex)
             {
-                ShowTables();
+                string hint = ex.Number is 207 or 208
+                    ? "Kiểm tra cấu trúc MocCafeDB theo DB/DataBase_DoAn.sql."
+                    : "Kiểm tra kết nối SQL Server và quyền truy cập MocCafeDB.";
+                var error = new UserControl();
+                error.Controls.Add(new Label
+                {
+                    Dock = DockStyle.Fill,
+                    Padding = new Padding(24),
+                    TextAlign = ContentAlignment.MiddleCenter,
+                    Text = $"Không tải được {button.Text.Trim()}.\n{hint}\nChọn lại mục này trong menu để thử lại.\n\nLỗi SQL {ex.Number}: {ex.Message}"
+                });
+                LoadControl(error, button);
             }
         }
 

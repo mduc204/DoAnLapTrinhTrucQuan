@@ -51,6 +51,7 @@ namespace DoAnLapTrinhTrucQuan.Helpers
         public static readonly Font FontRegular = new Font("Segoe UI", 9.5f, FontStyle.Regular);
         public static readonly Font FontSmall = new Font("Segoe UI", 8.5f, FontStyle.Regular);
         public static readonly Font FontSmallBold = new Font("Segoe UI", 8.5f, FontStyle.Bold);
+        public static readonly Font FontStatusBadge = new Font("Segoe UI", 10f, FontStyle.Bold);
         #endregion
 
         #region Helper GDI+ Paths
@@ -98,6 +99,81 @@ namespace DoAnLapTrinhTrucQuan.Helpers
             return GetRoundedPath(rect, radius);
         }
 
+        public static void DrawStatusBadge(Graphics graphics, Rectangle cellBounds, string text,
+            Color backgroundColor, Color textColor, Color dotColor, Font? font = null)
+        {
+            font ??= FontStatusBadge;
+            Size textSize = TextRenderer.MeasureText(text, font, Size.Empty, TextFormatFlags.NoPadding);
+            int pillWidth = Math.Min(cellBounds.Width - 16, textSize.Width + 32);
+            int pillHeight = Math.Min(28, cellBounds.Height - 12);
+            if (pillWidth <= 0 || pillHeight <= 0)
+                return;
+
+            Rectangle pillBounds = new(
+                cellBounds.Left + 8,
+                cellBounds.Top + (cellBounds.Height - pillHeight) / 2,
+                pillWidth,
+                pillHeight);
+
+            graphics.SmoothingMode = SmoothingMode.AntiAlias;
+            using (GraphicsPath path = GetCapsulePath(pillBounds))
+            using (SolidBrush backgroundBrush = new(backgroundColor))
+            {
+                graphics.FillPath(backgroundBrush, path);
+            }
+
+            const int dotSize = 7;
+            using (SolidBrush dotBrush = new(dotColor))
+            {
+                graphics.FillEllipse(dotBrush, pillBounds.Left + 9,
+                    pillBounds.Top + (pillBounds.Height - dotSize) / 2, dotSize, dotSize);
+            }
+
+            int textX = pillBounds.Left + 21;
+            Rectangle textBounds = new(textX, pillBounds.Top, pillBounds.Right - textX - 6, pillBounds.Height);
+            TextRenderer.DrawText(graphics, text, font, textBounds, textColor,
+                TextFormatFlags.NoPadding | TextFormatFlags.VerticalCenter | TextFormatFlags.Left | TextFormatFlags.EndEllipsis);
+        }
+
+        public sealed class CenteredStatusBadgeOptions
+        {
+            public required Color BackgroundColor { get; init; }
+            public required Color TextColor { get; init; }
+            public int? Width { get; init; }
+            public int MaxWidth { get; init; } = 106;
+            public int HorizontalInset { get; init; } = 12;
+            public int Height { get; init; } = 24;
+            public string DotText { get; init; } = "● ";
+            public Font? Font { get; init; }
+            public TextFormatFlags TextFormatFlags { get; init; } =
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter;
+        }
+
+        public static void DrawCenteredStatusBadge(Graphics graphics, Rectangle cellBounds, string text,
+            CenteredStatusBadgeOptions options)
+        {
+            int badgeWidth = options.Width ?? Math.Min(cellBounds.Width - options.HorizontalInset, options.MaxWidth);
+            if (badgeWidth <= 0 || options.Height <= 0)
+                return;
+
+            Rectangle badgeBounds = new(
+                cellBounds.X + (cellBounds.Width - badgeWidth) / 2,
+                cellBounds.Y + (cellBounds.Height - options.Height) / 2,
+                badgeWidth,
+                options.Height);
+
+            graphics.SmoothingMode = SmoothingMode.AntiAlias;
+
+            using (GraphicsPath path = GetCapsulePath(badgeBounds))
+            using (SolidBrush brush = new(options.BackgroundColor))
+            {
+                graphics.FillPath(brush, path);
+            }
+
+            TextRenderer.DrawText(graphics, options.DotText + text, options.Font ?? FontSmallBold, badgeBounds,
+                options.TextColor, options.TextFormatFlags);
+        }
+
         /// <summary>
         /// Định dạng tiền tệ VND (VD: 35.000 đ)
         /// </summary>
@@ -114,6 +190,7 @@ namespace DoAnLapTrinhTrucQuan.Helpers
             dgv.BackgroundColor = Color.White;
             dgv.BorderStyle = BorderStyle.None;
             dgv.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
+            dgv.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None;
             dgv.GridColor = ColorTranslator.FromHtml("#EFE8E0");
             dgv.EnableHeadersVisualStyles = false;
             dgv.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
@@ -141,6 +218,27 @@ namespace DoAnLapTrinhTrucQuan.Helpers
             dgv.DefaultCellStyle.SelectionForeColor = TextMain;
             dgv.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleLeft;
             dgv.RowTemplate.Height = 48;
+
+            dgv.RowPostPaint -= DrawSelectedRowIndicator;
+            dgv.RowPostPaint += DrawSelectedRowIndicator;
+        }
+
+        private static void DrawSelectedRowIndicator(object? sender, DataGridViewRowPostPaintEventArgs e)
+        {
+            if (sender is not DataGridView dgv || e.RowIndex < 0 || !dgv.Rows[e.RowIndex].Selected)
+                return;
+
+            DataGridViewColumn? firstColumn = dgv.Columns.GetFirstColumn(DataGridViewElementStates.Visible);
+            if (firstColumn == null)
+                return;
+
+            Rectangle cellBounds = dgv.GetCellDisplayRectangle(firstColumn.Index, e.RowIndex, false);
+            if (cellBounds.Width <= 0 || e.RowBounds.Height <= 0)
+                return;
+
+            Rectangle markerBounds = new(cellBounds.Left, e.RowBounds.Top, Math.Min(4, cellBounds.Width), e.RowBounds.Height);
+            using SolidBrush markerBrush = new(AccentOrange);
+            e.Graphics.FillRectangle(markerBrush, markerBounds);
         }
         #endregion
     }

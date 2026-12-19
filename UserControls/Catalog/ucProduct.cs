@@ -270,22 +270,22 @@ namespace DoAnLapTrinhTrucQuan.UserControls
             if (status == "Đang bán")
             {
                 btnToggleStatus.Text = "Tạm ngưng bán món này";
-                btnToggleStatus.NormalBackColor = ColorTranslator.FromHtml("#FDF0F0");
-                btnToggleStatus.HoverBackColor = ColorTranslator.FromHtml("#F9D5D5");
-                btnToggleStatus.DownBackColor = ColorTranslator.FromHtml("#F5B7B7");
-                btnToggleStatus.BorderColor = ColorTranslator.FromHtml("#F5C6CB");
+                btnToggleStatus.NormalBackColor = UIHelper.DangerBg;
+                btnToggleStatus.HoverBackColor = UIHelper.BadgeRedBg;
+                btnToggleStatus.DownBackColor = UIHelper.DangerRed;
+                btnToggleStatus.BorderColor = UIHelper.BadgeRedBg;
                 btnToggleStatus.BorderWidth = 1;
-                btnToggleStatus.ForeColor = ColorTranslator.FromHtml("#C0392B");
+                btnToggleStatus.ForeColor = UIHelper.BadgeRedText;
             }
             else
             {
                 btnToggleStatus.Text = "Mở bán lại món này";
-                btnToggleStatus.NormalBackColor = ColorTranslator.FromHtml("#E8F8EE");
-                btnToggleStatus.HoverBackColor = ColorTranslator.FromHtml("#D4F0DF");
-                btnToggleStatus.DownBackColor = ColorTranslator.FromHtml("#BEE5CD");
-                btnToggleStatus.BorderColor = ColorTranslator.FromHtml("#C3E6CB");
+                btnToggleStatus.NormalBackColor = UIHelper.BadgeGreenBg;
+                btnToggleStatus.HoverBackColor = UIHelper.BadgeGreenBg;
+                btnToggleStatus.DownBackColor = UIHelper.BadgeGreenText;
+                btnToggleStatus.BorderColor = UIHelper.BadgeGreenBg;
                 btnToggleStatus.BorderWidth = 1;
-                btnToggleStatus.ForeColor = ColorTranslator.FromHtml("#1B7C3F");
+                btnToggleStatus.ForeColor = UIHelper.BadgeGreenText;
             }
         }
 
@@ -361,17 +361,9 @@ namespace DoAnLapTrinhTrucQuan.UserControls
                 g.FillRectangle(bgBrush, cellBounds);
             }
 
-            using (Pen linePen = new Pen(ColorTranslator.FromHtml("#F0EAE1"), 1f))
+                using (Pen linePen = new Pen(UIHelper.BorderColor, 1f))
             {
                 g.DrawLine(linePen, cellBounds.Left, cellBounds.Bottom - 1, cellBounds.Right, cellBounds.Bottom - 1);
-            }
-
-            if (isSelected && e.ColumnIndex == 0)
-            {
-                using (SolidBrush orangeBrush = new SolidBrush(UIHelper.AccentOrange))
-                {
-                    g.FillRectangle(orangeBrush, cellBounds.Left, cellBounds.Top, 4, cellBounds.Height);
-                }
             }
 
             if (dgvProduct.Columns[e.ColumnIndex].Name == "colTenMon")
@@ -405,21 +397,16 @@ namespace DoAnLapTrinhTrucQuan.UserControls
             {
                 string val = e.Value?.ToString() ?? "Đang bán";
                 bool isDangBan = val == "Đang bán";
-                Rectangle badgeRect = new Rectangle(cellBounds.Left + (cellBounds.Width - 100) / 2, cellBounds.Top + (cellBounds.Height - 24) / 2, 100, 24);
 
                 Color bColor = isDangBan ? UIHelper.BadgeGreenBg : UIHelper.BadgeRedBg;
-                Color tColor = isDangBan ? UIHelper.BadgeGreenText : ColorTranslator.FromHtml("#C0392B");
+                Color tColor = isDangBan ? UIHelper.BadgeGreenText : UIHelper.BadgeRedText;
 
-                using (GraphicsPath path = UIHelper.GetCapsulePath(badgeRect))
-                using (SolidBrush bgB = new SolidBrush(bColor))
+                UIHelper.DrawCenteredStatusBadge(g, cellBounds, val, new UIHelper.CenteredStatusBadgeOptions
                 {
-                    g.FillPath(bgB, path);
-                }
-
-                // Vẽ chữ kèm chấm tròn đồng nhất, không bị đè lên chữ
-                string dotText = "● " + val;
-                TextRenderer.DrawText(g, dotText, UIHelper.FontSmallBold, badgeRect, tColor,
-                    TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
+                    BackgroundColor = bColor,
+                    TextColor = tColor,
+                    Width = 100
+                });
                 e.Handled = true;
                 return;
             }
@@ -441,7 +428,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls
                 g.FillRectangle(bgBrush, cellBounds);
             }
 
-            using (Pen linePen = new Pen(ColorTranslator.FromHtml("#F0EAE1"), 1f))
+                using (Pen linePen = new Pen(UIHelper.BorderColor, 1f))
             {
                 g.DrawLine(linePen, cellBounds.Left, cellBounds.Bottom - 1, cellBounds.Right, cellBounds.Bottom - 1);
             }
@@ -476,7 +463,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls
 
                 using (GraphicsPath path = UIHelper.GetRoundedPath(inputRect, 6))
                 {
-                    using (SolidBrush fillB = new SolidBrush(Color.FromArgb(250, 248, 245)))
+                using (SolidBrush fillB = new SolidBrush(UIHelper.BgMain))
                     {
                         g.FillPath(fillB, path);
                     }

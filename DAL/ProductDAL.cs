@@ -28,7 +28,7 @@ namespace DoAnLapTrinhTrucQuan.DAL
             if (!string.IsNullOrWhiteSpace(categoryName))
             {
                 object? res = DbHelper.ExecuteScalar(
-                    "SELECT CategoryId FROM Category WHERE Name = @Name",
+                    "SELECT CategoryId FROM Categories WHERE Name = @Name",
                     new[] { new SqlParameter("@Name", categoryName) });
                 if (res != null && res != DBNull.Value)
                 {
@@ -94,12 +94,12 @@ namespace DoAnLapTrinhTrucQuan.DAL
                 SELECT m.MenuItemId, m.Code, m.Name, m.CategoryId, c.Name AS CategoryName,
                        m.Price, m.ImageUrl, m.Description, m.IsActive,
                        ISNULL((SELECT SUM(ROUND(r.Quantity * i.ImportPrice, 0))
-                               FROM Recipe r
-                               JOIN Ingredient i ON r.IngredientId = i.IngredientId
+                               FROM Recipes r
+                               JOIN Ingredients i ON r.IngredientId = i.IngredientId
                                WHERE r.MenuItemId = m.MenuItemId), 0) AS CostPrice,
-                       CASE WHEN EXISTS (SELECT 1 FROM Recipe r WHERE r.MenuItemId = m.MenuItemId) THEN 1 ELSE 0 END AS HasRecipe
-                FROM MenuItem m
-                JOIN Category c ON m.CategoryId = c.CategoryId
+                       CASE WHEN EXISTS (SELECT 1 FROM Recipes r WHERE r.MenuItemId = m.MenuItemId) THEN 1 ELSE 0 END AS HasRecipe
+                FROM MenuItems m
+                JOIN Categories c ON m.CategoryId = c.CategoryId
                 ORDER BY m.CategoryId, m.Code";
 
             DataTable dt = DbHelper.ExecuteQuery(sql);
@@ -117,12 +117,12 @@ namespace DoAnLapTrinhTrucQuan.DAL
                 SELECT m.MenuItemId, m.Code, m.Name, m.CategoryId, c.Name AS CategoryName,
                        m.Price, m.ImageUrl, m.Description, m.IsActive,
                        ISNULL((SELECT SUM(ROUND(r.Quantity * i.ImportPrice, 0))
-                               FROM Recipe r
-                               JOIN Ingredient i ON r.IngredientId = i.IngredientId
+                               FROM Recipes r
+                               JOIN Ingredients i ON r.IngredientId = i.IngredientId
                                WHERE r.MenuItemId = m.MenuItemId), 0) AS CostPrice,
-                       CASE WHEN EXISTS (SELECT 1 FROM Recipe r WHERE r.MenuItemId = m.MenuItemId) THEN 1 ELSE 0 END AS HasRecipe
-                FROM MenuItem m
-                JOIN Category c ON m.CategoryId = c.CategoryId
+                       CASE WHEN EXISTS (SELECT 1 FROM Recipes r WHERE r.MenuItemId = m.MenuItemId) THEN 1 ELSE 0 END AS HasRecipe
+                FROM MenuItems m
+                JOIN Categories c ON m.CategoryId = c.CategoryId
                 WHERE m.Code = @Code";
 
             DataTable dt = DbHelper.ExecuteQuery(sql, new[] { new SqlParameter("@Code", productId) });
@@ -137,7 +137,7 @@ namespace DoAnLapTrinhTrucQuan.DAL
             bool isActive = !string.Equals(product.Status, "Tạm ngưng", StringComparison.OrdinalIgnoreCase);
 
             const string sql = @"
-                INSERT INTO MenuItem (Code, Name, CategoryId, Price, ImageUrl, Description, IsActive)
+                INSERT INTO MenuItems (Code, Name, CategoryId, Price, ImageUrl, Description, IsActive)
                 VALUES (@Code, @Name, @CategoryId, @Price, @ImageUrl, @Description, @IsActive)";
 
             int rows = DbHelper.ExecuteNonQuery(sql, new[]
@@ -159,7 +159,7 @@ namespace DoAnLapTrinhTrucQuan.DAL
             bool isActive = !string.Equals(product.Status, "Tạm ngưng", StringComparison.OrdinalIgnoreCase);
 
             const string sql = @"
-                UPDATE MenuItem
+                UPDATE MenuItems
                 SET Name = @Name,
                     CategoryId = @CategoryId,
                     Price = @Price,
@@ -188,19 +188,19 @@ namespace DoAnLapTrinhTrucQuan.DAL
             using SqlTransaction tx = conn.BeginTransaction();
             try
             {
-                using var cmdId = new SqlCommand("SELECT MenuItemId FROM MenuItem WHERE Code = @Code", conn, tx);
+                using var cmdId = new SqlCommand("SELECT MenuItemId FROM MenuItems WHERE Code = @Code", conn, tx);
                 cmdId.Parameters.AddWithValue("@Code", productId);
                 object? idObj = cmdId.ExecuteScalar();
                 if (idObj == null || idObj == DBNull.Value) return false;
                 int menuItemId = Convert.ToInt32(idObj);
 
-                using (var cmdDelBom = new SqlCommand("DELETE FROM Recipe WHERE MenuItemId = @Id", conn, tx))
+                using (var cmdDelBom = new SqlCommand("DELETE FROM Recipes WHERE MenuItemId = @Id", conn, tx))
                 {
                     cmdDelBom.Parameters.AddWithValue("@Id", menuItemId);
                     cmdDelBom.ExecuteNonQuery();
                 }
 
-                using (var cmdDel = new SqlCommand("DELETE FROM MenuItem WHERE MenuItemId = @Id", conn, tx))
+                using (var cmdDel = new SqlCommand("DELETE FROM MenuItems WHERE MenuItemId = @Id", conn, tx))
                 {
                     cmdDel.Parameters.AddWithValue("@Id", menuItemId);
                     cmdDel.ExecuteNonQuery();
@@ -221,9 +221,9 @@ namespace DoAnLapTrinhTrucQuan.DAL
             const string sql = @"
                 SELECT m.Code AS ProductCode, i.Code AS IngredientCode, i.Name AS IngredientName,
                        i.WarehouseLocation, r.Quantity, i.Unit, i.ImportPrice
-                FROM Recipe r
-                JOIN MenuItem m ON r.MenuItemId = m.MenuItemId
-                JOIN Ingredient i ON r.IngredientId = i.IngredientId
+                FROM Recipes r
+                JOIN MenuItems m ON r.MenuItemId = m.MenuItemId
+                JOIN Ingredients i ON r.IngredientId = i.IngredientId
                 WHERE m.Code = @Code
                 ORDER BY i.Code";
 
@@ -252,13 +252,13 @@ namespace DoAnLapTrinhTrucQuan.DAL
             using SqlTransaction tx = conn.BeginTransaction();
             try
             {
-                using var cmdId = new SqlCommand("SELECT MenuItemId FROM MenuItem WHERE Code = @Code", conn, tx);
+                using var cmdId = new SqlCommand("SELECT MenuItemId FROM MenuItems WHERE Code = @Code", conn, tx);
                 cmdId.Parameters.AddWithValue("@Code", productId);
                 object? idObj = cmdId.ExecuteScalar();
                 if (idObj == null || idObj == DBNull.Value) return false;
                 int menuItemId = Convert.ToInt32(idObj);
 
-                using (var cmdDel = new SqlCommand("DELETE FROM Recipe WHERE MenuItemId = @MenuItemId", conn, tx))
+                using (var cmdDel = new SqlCommand("DELETE FROM Recipes WHERE MenuItemId = @MenuItemId", conn, tx))
                 {
                     cmdDel.Parameters.AddWithValue("@MenuItemId", menuItemId);
                     cmdDel.ExecuteNonQuery();
@@ -267,13 +267,13 @@ namespace DoAnLapTrinhTrucQuan.DAL
                 foreach (var bom in bomList)
                 {
                     if (bom.Quantity <= 0) continue;
-                    using var cmdIng = new SqlCommand("SELECT IngredientId FROM Ingredient WHERE Code = @IngCode", conn, tx);
+                    using var cmdIng = new SqlCommand("SELECT IngredientId FROM Ingredients WHERE Code = @IngCode", conn, tx);
                     cmdIng.Parameters.AddWithValue("@IngCode", bom.IngredientId);
                     object? ingObj = cmdIng.ExecuteScalar();
                     if (ingObj == null || ingObj == DBNull.Value) continue;
 
                     using var cmdIns = new SqlCommand(
-                        "INSERT INTO Recipe (MenuItemId, IngredientId, Quantity) VALUES (@MenuItemId, @IngredientId, @Quantity)",
+                        "INSERT INTO Recipes (MenuItemId, IngredientId, Quantity) VALUES (@MenuItemId, @IngredientId, @Quantity)",
                         conn, tx);
                     cmdIns.Parameters.AddWithValue("@MenuItemId", menuItemId);
                     cmdIns.Parameters.AddWithValue("@IngredientId", Convert.ToInt32(ingObj));
@@ -296,8 +296,8 @@ namespace DoAnLapTrinhTrucQuan.DAL
             const string sql = @"
                 SELECT c.CategoryId, c.Name,
                        COUNT(m.MenuItemId) AS ProductCount
-                FROM Category c
-                LEFT JOIN MenuItem m ON m.CategoryId = c.CategoryId
+                FROM Categories c
+                LEFT JOIN MenuItems m ON m.CategoryId = c.CategoryId
                 WHERE c.IsActive = 1
                 GROUP BY c.CategoryId, c.Name
                 ORDER BY c.CategoryId";
