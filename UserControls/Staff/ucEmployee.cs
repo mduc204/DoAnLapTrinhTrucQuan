@@ -7,13 +7,18 @@ using System.Drawing.Drawing2D;
 using System.Globalization;
 using System.Text;
 using System.Windows.Forms;
+using DoAnLapTrinhTrucQuan.BLL;
+using DoAnLapTrinhTrucQuan.DAL;
 using DoAnLapTrinhTrucQuan.Forms;
 using DoAnLapTrinhTrucQuan.Helpers;
+using DoAnLapTrinhTrucQuan.Models.Account;
 
 namespace DoAnLapTrinhTrucQuan
 {
     public partial class ucEmployee : UserControl
     {
+        private readonly AccountDAL _accountDal = new();
+        private readonly AccountBLL _accountBll = new();
         private DataGridViewRow? selectedEmployeeRow;
 
         public ucEmployee()
@@ -38,14 +43,11 @@ namespace DoAnLapTrinhTrucQuan
             ApplyRoundedCorners();
             dgvNhanvien.CellPainting += dgvNhanvien_CellPainting;
 
-            dgvNhanvien.Rows.Add("NV001", "Nguyễn Văn Hưng", "0908 123 456", "Quản lý", "Đang làm việc");
-            dgvNhanvien.Rows.Add("NV002", "Lê Mỹ Hạnh", "0912 345 678", "Nhân viên", "Đang làm việc");
-            dgvNhanvien.Rows.Add("NV003", "Trần Đình Nam", "0988 567 890", "Nhân viên", "Đang làm việc");
-            dgvNhanvien.Rows.Add("NV004", "Ngô Thùy Linh", "0934 998 112", "Nhân viên", "Đang làm việc");
-            dgvNhanvien.Rows.Add("NV005", "Võ Minh Trí", "0977 441 230", "Nhân viên", "Tạm khóa");
-            dgvNhanvien.Rows.Add("NV006", "Hoàng Bách", "0903 881 772", "Nhân viên", "Đang làm việc");
-            dgvNhanvien.Rows.Add("NV007", "Đỗ Quỳnh Nga", "0918 776 554", "Nhân viên", "Đang làm việc");
-            dgvNhanvien.Rows.Add("NV014", "Phan Tuấn Anh", "0966 223 901", "Nhân viên", "Đã nghỉ việc");
+            cbVaitro.Items.Clear();
+            cbVaitro.Items.AddRange(["Tất cả", "Phục vụ", "Thu ngân", "Quản kho", "Pha chế", "Quản lý"]);
+            tbVaitro.Items.Clear();
+            tbVaitro.Items.AddRange(["Phục vụ", "Thu ngân", "Quản kho", "Pha chế", "Quản lý"]);
+            LoadEmployees();
 
             cbTrangthai.Items.Insert(0, "Tất cả");
             cbVaitro.SelectedIndex = 0;
@@ -55,6 +57,8 @@ namespace DoAnLapTrinhTrucQuan
             dgvNhanvien.SelectionChanged += (_, _) => LoadSelectedEmployee();
             btnLuu.Click += (_, _) => SaveSelectedEmployee();
             btnKhoa.Click += (_, _) => LockSelectedEmployee();
+            btnDatlaimatkhau.Click += (_, _) => ResetSelectedEmployeePassword();
+            tbSearch.TextChanged += (_, _) => ApplyFilters();
             btnHuy.Click += (_, _) => CancelEmployeeEdit();
             pnlTrong.Visible = false;
             dgvNhanvien.Rows[0].Selected = true;
@@ -71,15 +75,16 @@ namespace DoAnLapTrinhTrucQuan
             tbManhanvien.Text = (row.Cells[MaNV.Index].Value?.ToString() ?? string.Empty).ToLowerInvariant();
             tbHoten.Text = row.Cells[HoTen.Index].Value?.ToString() ?? string.Empty;
             textBox2.Text = row.Cells[SDT.Index].Value?.ToString() ?? string.Empty;
-            var role = row.Cells[VaiTro.Index].Value?.ToString();
-            tbVaitro.SelectedItem = role is "Nhân viên" or "Quản lý" ? role : null;
+            var employee = row.Tag as EmployeeAccount;
+            var role = employee?.RoleName ?? row.Cells[VaiTro.Index].Value?.ToString();
+            tbVaitro.SelectedItem = role;
             lbManvmain.Text = tbManhanvien.Text;
             LbTennvmain.Text = tbHoten.Text;
 
             var employeeData = row.Tag as NewEmployeeData;
-            dateTimePicker1.Value = ParseHireDate(employeeData?.HireDate ?? row.Tag) ?? DateTime.Today;
-            tbEmail.Text = employeeData?.Email ?? string.Empty;
-            tbUsername.Text = employeeData?.Username ?? string.Empty;
+            dateTimePicker1.Value = employee?.HireDate ?? ParseHireDate(employeeData?.HireDate ?? row.Tag) ?? DateTime.Today;
+            tbEmail.Text = employee?.Email ?? employeeData?.Email ?? string.Empty;
+            tbUsername.Text = employee?.Username ?? employeeData?.Username ?? string.Empty;
 
             pnlTrong.Visible = false;
             pnlChinhsua.Visible = true;
@@ -104,9 +109,26 @@ namespace DoAnLapTrinhTrucQuan
                 return;
             }
 
+            if (selectedEmployeeRow.Tag is EmployeeAccount employee)
+            {
+                int roleId = RoleId(role);
+                string email = tbEmail.Text.Trim();
+                if (!_accountDal.UpdateEmployee(employee.EmployeeId, name, phone, email, hireDate, roleId))
+                {
+                    MessageBox.Show("Không thể lưu thay đổi nhân viên vào cơ sở dữ liệu.", "Quản lý nhân viên", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return;
+                }
+                employee.FullName = name;
+                employee.Phone = phone;
+                employee.Email = email;
+                employee.HireDate = hireDate;
+                employee.RoleId = roleId;
+                employee.RoleName = role;
+            }
+
             selectedEmployeeRow.Cells[HoTen.Index].Value = name;
             selectedEmployeeRow.Cells[SDT.Index].Value = phone;
-            selectedEmployeeRow.Cells[VaiTro.Index].Value = role;
+            selectedEmployeeRow.Cells[VaiTro.Index].Value = RoleDisplay(role);
             selectedEmployeeRow.Tag = selectedEmployeeRow.Tag is NewEmployeeData employeeData
                 ? employeeData with { Name = name, Phone = phone, HireDate = hireDate ?? employeeData.HireDate, Role = role }
                 : hireDate;
@@ -120,6 +142,75 @@ namespace DoAnLapTrinhTrucQuan
                 savedRow.Selected = true;
             MessageBox.Show("Đã lưu thay đổi thông tin nhân viên.", "Quản lý nhân viên", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
+
+        private void LoadEmployees()
+        {
+            dgvNhanvien.Rows.Clear();
+            foreach (System.Data.DataRow row in _accountDal.GetAllEmployees().Rows)
+            {
+                var employee = new EmployeeAccount
+                {
+                    EmployeeId = Convert.ToInt32(row["EmployeeId"]),
+                    Code = row["Code"]?.ToString() ?? string.Empty,
+                    FullName = row["FullName"]?.ToString() ?? string.Empty,
+                    Username = row["Username"]?.ToString() ?? string.Empty,
+                    PasswordHash = row["PasswordHash"]?.ToString() ?? string.Empty,
+                    Phone = row["Phone"] == DBNull.Value ? string.Empty : row["Phone"]?.ToString() ?? string.Empty,
+                    Email = row["Email"] == DBNull.Value ? string.Empty : row["Email"]?.ToString() ?? string.Empty,
+                    HireDate = row["HireDate"] == DBNull.Value ? null : Convert.ToDateTime(row["HireDate"]),
+                    RoleId = Convert.ToInt32(row["RoleId"]),
+                    RoleName = row["RoleName"]?.ToString() ?? string.Empty,
+                    IsActive = Convert.ToBoolean(row["IsActive"])
+                };
+
+                int rowIndex = dgvNhanvien.Rows.Add(
+                    employee.Code,
+                    employee.FullName,
+                    employee.Phone,
+                    RoleDisplay(employee.RoleName),
+                    employee.IsActive ? "Đang làm việc" : "Tạm khóa");
+                dgvNhanvien.Rows[rowIndex].Tag = employee;
+            }
+
+            pnlTrong.Visible = dgvNhanvien.Rows.Count == 0;
+            if (dgvNhanvien.Rows.Count > 0)
+            {
+                dgvNhanvien.Rows[0].Selected = true;
+                LoadSelectedEmployee();
+            }
+        }
+
+        private void ResetSelectedEmployeePassword()
+        {
+            if (selectedEmployeeRow?.Tag is not EmployeeAccount employee)
+                return;
+
+            string password = Microsoft.VisualBasic.Interaction.InputBox(
+                "Nhập mật khẩu mới cho tài khoản " + employee.Username,
+                "Đặt lại mật khẩu",
+                "");
+            if (string.IsNullOrEmpty(password))
+                return;
+
+            if (!_accountBll.ResetPassword(employee.EmployeeId, password, password, out string errorMessage))
+            {
+                MessageBox.Show(errorMessage, "Đặt lại mật khẩu", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+
+            MessageBox.Show("Đã đặt lại mật khẩu tài khoản.", "Đặt lại mật khẩu", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+
+        private static int RoleId(string role) => role switch
+        {
+            "Thu ngân" => 2,
+            "Quản kho" => 3,
+            "Pha chế" => 4,
+            "Quản lý" => 5,
+            _ => 1
+        };
+
+        private static string RoleDisplay(string role) => role == "Quản lý" ? "Quản lý" : "Nhân viên";
 
         private static DateTime? ParseHireDate(object? value)
         {
@@ -143,6 +234,14 @@ namespace DoAnLapTrinhTrucQuan
             if (selectedEmployeeRow is null)
                 return;
 
+            if (selectedEmployeeRow.Tag is EmployeeAccount employee
+                && !_accountDal.SetEmployeeActive(employee.EmployeeId, false))
+            {
+                MessageBox.Show("Không thể khóa tài khoản trong cơ sở dữ liệu.", "Quản lý nhân viên", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+            if (selectedEmployeeRow.Tag is EmployeeAccount lockedEmployee)
+                lockedEmployee.IsActive = false;
             selectedEmployeeRow.Cells[TrangThai.Index].Value = "Tạm khóa";
             var lockedRow = selectedEmployeeRow;
             ApplyFilters();
@@ -168,6 +267,7 @@ namespace DoAnLapTrinhTrucQuan
             dgvNhanvien.ClearSelection();
             dgvNhanvien.CurrentCell = null;
 
+            string query = tbSearch.Text.Trim();
             foreach (DataGridViewRow row in dgvNhanvien.Rows)
             {
                 var role = row.Cells[VaiTro.Index].Value?.ToString();
@@ -176,7 +276,10 @@ namespace DoAnLapTrinhTrucQuan
                     || (selectedRole == "Quản lý" && role is "Quản lý" or "Admin")
                     || selectedRole == role;
                 var statusMatches = selectedStatus == "Tất cả" || selectedStatus == status;
-                row.Visible = roleMatches && statusMatches;
+                string searchable = string.Join(" ", row.Cells[MaNV.Index].Value, row.Cells[HoTen.Index].Value, row.Cells[SDT.Index].Value);
+                bool searchMatches = string.IsNullOrEmpty(query)
+                    || searchable.Contains(query, StringComparison.CurrentCultureIgnoreCase);
+                row.Visible = roleMatches && statusMatches && searchMatches;
             }
         }
 
@@ -310,15 +413,30 @@ namespace DoAnLapTrinhTrucQuan
                 if (frm.ShowDialog(this.FindForm()) != DialogResult.OK || frm.EmployeeData is not { } employee)
                     return;
 
-                var rowIndex = dgvNhanvien.Rows.Add(employee.Code, employee.Name, employee.Phone, employee.Role, "Đang làm việc");
-                dgvNhanvien.Rows[rowIndex].Tag = employee with { Password = string.Empty };
+                var account = new EmployeeAccount
+                {
+                    Code = employee.Code,
+                    FullName = employee.Name,
+                    Phone = employee.Phone,
+                    Email = employee.Email,
+                    HireDate = employee.HireDate,
+                    Username = employee.Username,
+                    RoleId = RoleId(employee.Role),
+                    RoleName = employee.Role,
+                    IsActive = true
+                };
+
+                if (!_accountBll.CreateEmployee(account, employee.Password, out string errorMessage))
+                {
+                    MessageBox.Show(errorMessage, "Thêm nhân viên", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    return;
+                }
+
+                LoadEmployees();
                 cbVaitro.SelectedIndex = 0;
                 cbTrangthai.SelectedIndex = 0;
                 ApplyFilters();
 
-                var newRow = dgvNhanvien.Rows[rowIndex];
-                newRow.Selected = true;
-                dgvNhanvien.CurrentCell = newRow.Cells[MaNV.Index];
             }
         }
 

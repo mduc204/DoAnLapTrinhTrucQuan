@@ -8,6 +8,8 @@ USE MocCafeDB;
 GO
 IF DB_NAME() <> N'MocCafeDB' OR @@TRANCOUNT <> 0
     THROW 50000, 'Select MocCafeDB and close any pending transaction first.', 1;
+-- Chỉ đặt 1 trên máy demo nếu cần tạo tài khoản khi bảng Employees trống.
+DECLARE @CreateDemoAccounts bit = 0;
 SET XACT_ABORT ON;
 SET NOCOUNT ON;
 SET ANSI_NULLS ON;
@@ -518,6 +520,36 @@ JOIN dbo.SaleOrders s ON s.Code=o.OrderId WHERE o.Status=2;
     IF OBJECT_ID('dbo.Employee') IS NULL EXEC('CREATE SYNONYM dbo.Employee FOR dbo.Employees');
     IF OBJECT_ID('dbo.Role') IS NULL EXEC('CREATE SYNONYM dbo.Role FOR dbo.Roles');
     IF OBJECT_ID('dbo.PasswordResetOtp') IS NULL EXEC('CREATE SYNONYM dbo.PasswordResetOtp FOR dbo.PasswordResetOtps');
+    -- 7. Phân quyền và nâng cấp tài khoản đăng nhập sau khi tạo hoặc đổi tên bảng.
+    EXEC sys.sp_executesql N'
+INSERT dbo.Roles(Name)
+SELECT r.Name FROM (VALUES (N''Phục vụ''),(N''Thu ngân''),(N''Quản kho''),(N''Pha chế''),(N''Quản lý'')) r(Name)
+WHERE NOT EXISTS(SELECT 1 FROM dbo.Roles WHERE Name=r.Name);
+
+SELECT d.*,r.RoleId INTO #LoginAccounts
+FROM (VALUES
+(''NV001'', N''Nguyễn Văn Hưng'', ''hung.nguyen'', ''PBKDF2$100000$j/chIk1gqiMVBxMHuy9O4A==$hw4zX1Eocr9O3z840RTM44ZthsxisUxAaFEIGqoD3A4='', ''0908123456'', ''hung.nguyen@moccafe.vn'',  ''1996-05-12'', N''Quận 1, TP.HCM'',     ''2022-03-01'', 5, 1),
+(''NV002'', N''Lê Mỹ Hạnh'',      ''hanh.le'',     ''PBKDF2$100000$j/chIk1gqiMVBxMHuy9O4A==$hw4zX1Eocr9O3z840RTM44ZthsxisUxAaFEIGqoD3A4='', ''0912345678'', ''hanh.le@moccafe.vn'',      ''2000-09-20'', N''Quận 3, TP.HCM'',     ''2022-06-15'', 2, 1),
+(''NV003'', N''Trần Đình Nam'',   ''nam.tran'',    ''PBKDF2$100000$j/chIk1gqiMVBxMHuy9O4A==$hw4zX1Eocr9O3z840RTM44ZthsxisUxAaFEIGqoD3A4='', ''0988567890'', ''nam.tran@moccafe.vn'',     ''2001-11-04'', N''Bình Thạnh, TP.HCM'', ''2023-01-10'', 1, 1),
+(''NV004'', N''Ngô Thùy Linh'',   ''linh.ngo'',    ''PBKDF2$100000$j/chIk1gqiMVBxMHuy9O4A==$hw4zX1Eocr9O3z840RTM44ZthsxisUxAaFEIGqoD3A4='', ''0934998112'', ''linh.ngo@moccafe.vn'',     ''2002-02-18'', N''Thủ Đức, TP.HCM'',    ''2023-05-20'', 3, 1),
+(''NV005'', N''Võ Minh Trí'',     ''tri.vo'',      ''PBKDF2$100000$j/chIk1gqiMVBxMHuy9O4A==$hw4zX1Eocr9O3z840RTM44ZthsxisUxAaFEIGqoD3A4='', ''0977441230'', ''tri.vo@moccafe.vn'',       ''1999-07-10'', N''Gò Vấp, TP.HCM'',     ''2023-08-01'', 4, 0),
+(''NV006'', N''Hoàng Bách'',      ''bach.hoang'',  ''PBKDF2$100000$j/chIk1gqiMVBxMHuy9O4A==$hw4zX1Eocr9O3z840RTM44ZthsxisUxAaFEIGqoD3A4='', ''0903881772'', ''bach.hoang@moccafe.vn'',   ''2001-04-22'', N''Phú Nhuận, TP.HCM'',  ''2023-10-15'', 1, 1),
+(''NV007'', N''Đỗ Quỳnh Nga'',    ''nga.do'',      ''PBKDF2$100000$j/chIk1gqiMVBxMHuy9O4A==$hw4zX1Eocr9O3z840RTM44ZthsxisUxAaFEIGqoD3A4='', ''0918776554'', ''nga.do@moccafe.vn'',       ''2002-12-01'', N''Quận 7, TP.HCM'',     ''2024-01-08'', 2, 1),
+(''NV014'', N''Phan Tuấn Anh'',   ''anh.phan'',    ''PBKDF2$100000$j/chIk1gqiMVBxMHuy9O4A==$hw4zX1Eocr9O3z840RTM44ZthsxisUxAaFEIGqoD3A4='', ''0966223901'', ''anh.phan@moccafe.vn'',     ''1998-03-14'', N''Tân Bình, TP.HCM'',   ''2021-07-01'', 1, 0),
+(''NV000'', N''Trần Văn An'',     ''an.tran'',     ''PBKDF2$100000$j/chIk1gqiMVBxMHuy9O4A==$hw4zX1Eocr9O3z840RTM44ZthsxisUxAaFEIGqoD3A4='', ''0909998877'', ''tranvanan.pos@lltqcafe.vn'',''1995-08-15'',N''Quận 10, TP.HCM'',    ''2023-08-15'', 5, 1)
+) d(Code,FullName,Username,PasswordHash,Phone,Email,BirthDate,Address,HireDate,RoleNumber,IsActive)
+JOIN dbo.Roles r ON r.Name=CHOOSE(d.RoleNumber,N''Phục vụ'',N''Thu ngân'',N''Quản kho'',N''Pha chế'',N''Quản lý'');
+
+-- Chỉ nâng cấp mật khẩu mặc định của đúng tài khoản mẫu cũ.
+UPDATE e SET PasswordHash=d.PasswordHash
+FROM dbo.Employees e JOIN #LoginAccounts d ON e.Code=d.Code AND e.Username=d.Username
+WHERE CONVERT(varbinary(100),e.PasswordHash)=CONVERT(varbinary(100),''Cafe@123'');
+
+IF @demo=1 AND NOT EXISTS(SELECT 1 FROM dbo.Employees)
+    INSERT dbo.Employees(Code,FullName,Username,PasswordHash,Phone,Email,BirthDate,Address,HireDate,RoleId,IsActive)
+    SELECT Code,FullName,Username,PasswordHash,Phone,Email,BirthDate,Address,HireDate,RoleId,IsActive
+    FROM #LoginAccounts;
+    ', N'@demo bit', @demo=@CreateDemoAccounts;
     COMMIT;
     PRINT N'Đồng bộ MocCafeDB thành công.';
 END TRY
