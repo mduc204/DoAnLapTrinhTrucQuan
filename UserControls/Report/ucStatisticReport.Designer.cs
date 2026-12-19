@@ -23,7 +23,7 @@ namespace DoAnLapTrinhTrucQuan
             btnXuatExcel = new RoundedButton();
             btnXuatPdf = new RoundedButton();
             btnInBaoCao = new RoundedButton();
-            pnlFilterCard = new Panel();
+            pnlFilterCard = new DoAnLapTrinhTrucQuan.Helpers.RoundedPanel();
             pnlTimeTabs = new Panel();
             pnlFilterControls = new Panel();
             lblDateRange = new Label();
@@ -33,30 +33,30 @@ namespace DoAnLapTrinhTrucQuan
             cboThuNgan = new ComboBox();
             btnApDung = new RoundedButton();
             pnlKpiRow = new Panel();
-            pnlKpi1 = new Panel();
-            pnlKpi2 = new Panel();
-            pnlKpi3 = new Panel();
-            pnlKpi4 = new Panel();
-            pnlKpi5 = new Panel();
+            pnlKpi1 = new DoAnLapTrinhTrucQuan.Helpers.RoundedPanel();
+            pnlKpi2 = new DoAnLapTrinhTrucQuan.Helpers.RoundedPanel();
+            pnlKpi3 = new DoAnLapTrinhTrucQuan.Helpers.RoundedPanel();
+            pnlKpi4 = new DoAnLapTrinhTrucQuan.Helpers.RoundedPanel();
+            pnlKpi5 = new DoAnLapTrinhTrucQuan.Helpers.RoundedPanel();
             pnlChartsRow = new Panel();
-            pnlHourlyCard = new Panel();
+            pnlHourlyCard = new DoAnLapTrinhTrucQuan.Helpers.RoundedPanel();
             lblHourlyTitle = new Label();
             lblHourlyLegend = new Label();
             pnlHourlyChart = new DoubleBufferedPanel();
-            pnlPaymentCard = new Panel();
+            pnlPaymentCard = new DoAnLapTrinhTrucQuan.Helpers.RoundedPanel();
             lblPaymentTitle = new Label();
             lblPaymentBadge = new Label();
             pnlDonutChart = new DoubleBufferedPanel();
             pnlPaymentList = new Panel();
             pnlBottomRow = new Panel();
-            pnlTop5Card = new Panel();
+            pnlTop5Card = new DoAnLapTrinhTrucQuan.Helpers.RoundedPanel();
             lblTop5Title = new Label();
             lblTop5Share = new Label();
             dgvTop5 = new DataGridView();
             pnlTop5Footer = new Panel();
             lblTop5Total = new Label();
             lnkViewAllMenu = new LinkLabel();
-            pnlCashCard = new Panel();
+            pnlCashCard = new DoAnLapTrinhTrucQuan.Helpers.RoundedPanel();
             lblCashTitle = new Label();
             lblCashStatusBadge = new Label();
             pnlCashBody = new Panel();
@@ -242,7 +242,6 @@ namespace DoAnLapTrinhTrucQuan
             // pnlFilterCard
             // 
             pnlFilterCard.BackColor = Color.White;
-            pnlFilterCard.BorderStyle = BorderStyle.FixedSingle;
             pnlFilterCard.Controls.Add(pnlTimeTabs);
             pnlFilterCard.Controls.Add(pnlFilterControls);
             pnlFilterCard.Location = new Point(37, 175);
@@ -425,7 +424,6 @@ namespace DoAnLapTrinhTrucQuan
             // pnlHourlyCard
             // 
             pnlHourlyCard.BackColor = Color.White;
-            pnlHourlyCard.BorderStyle = BorderStyle.FixedSingle;
             pnlHourlyCard.Controls.Add(lblHourlyTitle);
             pnlHourlyCard.Controls.Add(lblHourlyLegend);
             pnlHourlyCard.Controls.Add(pnlHourlyChart);
@@ -462,7 +460,6 @@ namespace DoAnLapTrinhTrucQuan
             // pnlPaymentCard
             // 
             pnlPaymentCard.BackColor = Color.White;
-            pnlPaymentCard.BorderStyle = BorderStyle.FixedSingle;
             pnlPaymentCard.Controls.Add(lblPaymentTitle);
             pnlPaymentCard.Controls.Add(lblPaymentBadge);
             pnlPaymentCard.Controls.Add(pnlDonutChart);
@@ -522,7 +519,6 @@ namespace DoAnLapTrinhTrucQuan
             // pnlTop5Card
             // 
             pnlTop5Card.BackColor = Color.White;
-            pnlTop5Card.BorderStyle = BorderStyle.FixedSingle;
             pnlTop5Card.Controls.Add(lblTop5Title);
             pnlTop5Card.Controls.Add(lblTop5Share);
             pnlTop5Card.Controls.Add(dgvTop5);
@@ -639,7 +635,6 @@ namespace DoAnLapTrinhTrucQuan
             // pnlCashCard
             // 
             pnlCashCard.BackColor = Color.White;
-            pnlCashCard.BorderStyle = BorderStyle.FixedSingle;
             pnlCashCard.Controls.Add(lblCashTitle);
             pnlCashCard.Controls.Add(lblCashStatusBadge);
             pnlCashCard.Controls.Add(pnlCashBody);
@@ -951,42 +946,54 @@ namespace DoAnLapTrinhTrucQuan
             // dataGridViewTextBoxColumn1
             // 
             dataGridViewTextBoxColumn1.MinimumWidth = 10;
-            dataGridViewTextBoxColumn1.Name = "dataGridViewTextBoxColumn1";
+            dataGridViewTextBoxColumn1.Name = "colHang";
+            dataGridViewTextBoxColumn1.HeaderText = "Hạng";
+            dataGridViewTextBoxColumn1.FillWeight = 55F;
             dataGridViewTextBoxColumn1.ReadOnly = true;
             dataGridViewTextBoxColumn1.Width = 200;
             // 
             // dataGridViewTextBoxColumn2
             // 
             dataGridViewTextBoxColumn2.MinimumWidth = 10;
-            dataGridViewTextBoxColumn2.Name = "dataGridViewTextBoxColumn2";
+            dataGridViewTextBoxColumn2.Name = "colMon";
+            dataGridViewTextBoxColumn2.HeaderText = "Tên món";
+            dataGridViewTextBoxColumn2.FillWeight = 165F;
             dataGridViewTextBoxColumn2.ReadOnly = true;
             dataGridViewTextBoxColumn2.Width = 200;
             // 
             // dataGridViewTextBoxColumn3
             // 
             dataGridViewTextBoxColumn3.MinimumWidth = 10;
-            dataGridViewTextBoxColumn3.Name = "dataGridViewTextBoxColumn3";
+            dataGridViewTextBoxColumn3.Name = "colSoLuong";
+            dataGridViewTextBoxColumn3.HeaderText = "SL";
+            dataGridViewTextBoxColumn3.FillWeight = 68F;
             dataGridViewTextBoxColumn3.ReadOnly = true;
             dataGridViewTextBoxColumn3.Width = 200;
             // 
             // dataGridViewTextBoxColumn4
             // 
             dataGridViewTextBoxColumn4.MinimumWidth = 10;
-            dataGridViewTextBoxColumn4.Name = "dataGridViewTextBoxColumn4";
+            dataGridViewTextBoxColumn4.Name = "colDonGia";
+            dataGridViewTextBoxColumn4.HeaderText = "Đơn giá";
+            dataGridViewTextBoxColumn4.FillWeight = 95F;
             dataGridViewTextBoxColumn4.ReadOnly = true;
             dataGridViewTextBoxColumn4.Width = 200;
             // 
             // dataGridViewTextBoxColumn5
             // 
             dataGridViewTextBoxColumn5.MinimumWidth = 10;
-            dataGridViewTextBoxColumn5.Name = "dataGridViewTextBoxColumn5";
+            dataGridViewTextBoxColumn5.Name = "colDoanhThu";
+            dataGridViewTextBoxColumn5.HeaderText = "Doanh thu";
+            dataGridViewTextBoxColumn5.FillWeight = 114F;
             dataGridViewTextBoxColumn5.ReadOnly = true;
             dataGridViewTextBoxColumn5.Width = 200;
             // 
             // dataGridViewTextBoxColumn6
             // 
             dataGridViewTextBoxColumn6.MinimumWidth = 10;
-            dataGridViewTextBoxColumn6.Name = "dataGridViewTextBoxColumn6";
+            dataGridViewTextBoxColumn6.Name = "colTyTrong";
+            dataGridViewTextBoxColumn6.HeaderText = "Tỷ trọng";
+            dataGridViewTextBoxColumn6.FillWeight = 85F;
             dataGridViewTextBoxColumn6.ReadOnly = true;
             dataGridViewTextBoxColumn6.Width = 200;
             // 
@@ -1125,7 +1132,6 @@ namespace DoAnLapTrinhTrucQuan
             string titleText, Color valColor, Color badgeBg, Color badgeFg)
         {
             card.BackColor = Color.White;
-            card.BorderStyle = BorderStyle.FixedSingle;
             card.Padding = new Padding(12, 10, 12, 10);
 
             title.Text = titleText;
@@ -1176,7 +1182,7 @@ namespace DoAnLapTrinhTrucQuan
         private RoundedButton btnXuatPdf = null!;
         private RoundedButton btnInBaoCao = null!;
 
-        private Panel pnlFilterCard = null!;
+        private DoAnLapTrinhTrucQuan.Helpers.RoundedPanel pnlFilterCard = null!;
         private Panel pnlTimeTabs = null!;
         private Panel pnlFilterControls = null!;
         private Label lblDateRange = null!;
@@ -1187,7 +1193,7 @@ namespace DoAnLapTrinhTrucQuan
         private RoundedButton btnApDung = null!;
 
         private Panel pnlKpiRow = null!;
-        private Panel pnlKpi1 = null!, pnlKpi2 = null!, pnlKpi3 = null!, pnlKpi4 = null!, pnlKpi5 = null!;
+        private DoAnLapTrinhTrucQuan.Helpers.RoundedPanel pnlKpi1 = null!, pnlKpi2 = null!, pnlKpi3 = null!, pnlKpi4 = null!, pnlKpi5 = null!;
         private Label lblKpi1Title = null!, lblKpi1Val = null!, lblKpi1Sub = null!, lblKpi1Badge = null!;
         private Label lblKpi2Title = null!, lblKpi2Val = null!, lblKpi2Sub = null!, lblKpi2Badge = null!;
         private Label lblKpi3Title = null!, lblKpi3Val = null!, lblKpi3Sub = null!, lblKpi3Badge = null!;
@@ -1195,19 +1201,19 @@ namespace DoAnLapTrinhTrucQuan
         private Label lblKpi5Title = null!, lblKpi5Val = null!, lblKpi5Sub = null!, lblKpi5Badge = null!;
 
         private Panel pnlChartsRow = null!;
-        private Panel pnlHourlyCard = null!;
+        private DoAnLapTrinhTrucQuan.Helpers.RoundedPanel pnlHourlyCard = null!;
         private Label lblHourlyTitle = null!;
         private Label lblHourlyLegend = null!;
         private DoubleBufferedPanel pnlHourlyChart = null!;
 
-        private Panel pnlPaymentCard = null!;
+        private DoAnLapTrinhTrucQuan.Helpers.RoundedPanel pnlPaymentCard = null!;
         private Label lblPaymentTitle = null!;
         private Label lblPaymentBadge = null!;
         private DoubleBufferedPanel pnlDonutChart = null!;
         private Panel pnlPaymentList = null!;
 
         private Panel pnlBottomRow = null!;
-        private Panel pnlTop5Card = null!;
+        private DoAnLapTrinhTrucQuan.Helpers.RoundedPanel pnlTop5Card = null!;
         private Label lblTop5Title = null!;
         private Label lblTop5Share = null!;
         private DataGridView dgvTop5 = null!;
@@ -1215,7 +1221,7 @@ namespace DoAnLapTrinhTrucQuan
         private Label lblTop5Total = null!;
         private LinkLabel lnkViewAllMenu = null!;
 
-        private Panel pnlCashCard = null!;
+        private DoAnLapTrinhTrucQuan.Helpers.RoundedPanel pnlCashCard = null!;
         private Label lblCashTitle = null!;
         private Label lblCashStatusBadge = null!;
         private Panel pnlCashBody = null!;

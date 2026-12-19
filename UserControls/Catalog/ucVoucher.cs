@@ -28,6 +28,13 @@ namespace DoAnLapTrinhTrucQuan.UserControls
         {
             InitializeComponent();
             pnlTopArea.BringToFront();
+            pnlTopArea.Height = 68;
+            pnlTopArea.Padding = new Padding(16, 0, 16, 0);
+            lblTitle.Location = new Point(0, 10);
+            btnAddVoucher.Text = "+ Tạo voucher";
+            btnExportExcel.Text = "Xuất Excel";
+            btnHistory.Text = "Lịch sử áp dụng";
+            btnSave.Text = "Lưu thay đổi";
             pnlTopActions.BringToFront();
             splitMasterDetail.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             pnlFilterBar.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
@@ -46,10 +53,10 @@ namespace DoAnLapTrinhTrucQuan.UserControls
 
         private void LayoutVoucherGridArea()
         {
-            const int horizontalInset = 12;
-            const int filterTopGap = 6;
-            const int filterHeight = 64;
-            const int gridGap = 6;
+            const int horizontalInset = 16;
+            const int filterTopGap = 0;
+            const int filterHeight = 48;
+            const int gridGap = 0;
 
             int width = Math.Max(0, ClientSize.Width - horizontalInset * 2);
             int filterTop = pnlTopArea.Bottom + filterTopGap;
@@ -57,18 +64,21 @@ namespace DoAnLapTrinhTrucQuan.UserControls
             int splitHeight = Math.Max(0, ClientSize.Height - splitTop);
 
             pnlFilterBar.SetBounds(horizontalInset, filterTop, width, filterHeight);
+            txtSearch.SetBounds(0, 6, 280, 36);
+            pnlFilterStatus.SetBounds(288, 6, 244, 36);
             splitMasterDetail.SetBounds(0, splitTop, ClientSize.Width, splitHeight);
         }
 
         private void LayoutVoucherHeader()
         {
-            const int titleAndButtonsHeight = 57;
+            const int titleAndButtonsHeight = 44;
             const int statsHeight = 20;
 
             int left = pnlTopArea.Padding.Left;
             int width = Math.Max(0, pnlTopArea.ClientSize.Width - pnlTopArea.Padding.Horizontal);
 
             pnlTitleAndButtons.SetBounds(left, 0, width, titleAndButtonsHeight);
+            lblTitle.Top = 10;
             pnlQuickStats.SetBounds(left, titleAndButtonsHeight, width, statsHeight);
         }
 
@@ -375,11 +385,11 @@ namespace DoAnLapTrinhTrucQuan.UserControls
 
             if (colName == "colTenChuongTrinh")
             {
-                Rectangle titleRect = new Rectangle(cellBounds.Left + 8, cellBounds.Top + 5, cellBounds.Width - 16, 22);
-                Rectangle subRect = new Rectangle(cellBounds.Left + 8, cellBounds.Top + 29, cellBounds.Width - 16, 22);
+                Rectangle titleRect = new Rectangle(cellBounds.Left + 8, cellBounds.Top + 3, cellBounds.Width - 16, 36);
+                Rectangle subRect = new Rectangle(cellBounds.Left + 8, cellBounds.Top + 39, cellBounds.Width - 16, 20);
 
                 TextRenderer.DrawText(g, v.ProgramName, UIHelper.FontBold, titleRect, UIHelper.TextMain,
-                    TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
+                    TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.WordBreak | TextFormatFlags.EndEllipsis);
 
                 TextRenderer.DrawText(g, v.ScheduleText, UIHelper.FontSmall, subRect, UIHelper.TextMuted,
                     TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);

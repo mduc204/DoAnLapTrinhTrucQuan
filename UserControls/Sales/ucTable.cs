@@ -52,6 +52,32 @@ namespace DoAnLapTrinhTrucQuan
         public ucTable()
         {
             InitializeComponent();
+            BackColor = pnlToolbar.BackColor = pnlTitleRow.BackColor = UIHelper.BgMain;
+            lblPageTitle.Font = UIHelper.FontTitleLarge;
+            lblPageTitle.ForeColor = UIHelper.TextMain;
+            btnThemBan.Text = "+ Thêm bàn";
+            btnThemKhuVuc.Text = "+ Thêm khu vực";
+            btnLuuToaDo.Text = "Lưu vị trí bàn";
+            btnXuatExcel.Text = "Xuất Excel/CSV";
+            btnLuuDetail.Text = "Lưu thông tin bàn";
+            SalesStyle.ActionButton(btnThemBan, true);
+            SalesStyle.ActionButton(btnLuuDetail, true);
+            SalesStyle.ActionButton(btnHuyDetail);
+            SalesStyle.ActionButton(btnThemKhuVuc);
+            SalesStyle.ActionButton(btnLuuToaDo);
+            SalesStyle.ActionButton(btnXuatExcel);
+            lblToolbarSep.Visible = false;
+            pnlToolbar.Dock = DockStyle.Right;
+            pnlToolbar.Width = 568;
+            pnlToolbar.Padding = new Padding(0, 16, 12, 0);
+            pnlTitleRow.Controls.Add(pnlToolbar);
+            pnlTitleRow.Height = 68;
+            foreach (Button action in pnlToolbar.Controls.OfType<Button>())
+            {
+                action.AutoSize = false;
+                action.Size = new Size(132, 36);
+                action.Margin = new Padding(2, 0, 2, 0);
+            }
             UIHelper.StyleDataGridView(dgvBan);
             dgvBan.Columns["colMa"].HeaderCell.Style.Alignment = DataGridViewContentAlignment.MiddleCenter;
             dgvBan.Columns["colMa"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;

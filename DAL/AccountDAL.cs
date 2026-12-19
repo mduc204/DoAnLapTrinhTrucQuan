@@ -238,8 +238,8 @@ namespace DoAnLapTrinhTrucQuan.DAL
         {
             const string sql = @"
                 SELECT TOP 1 s.Name, s.StartTime, s.EndTime, sa.WorkDate
-                FROM ShiftAssignment sa
-                INNER JOIN Shift s ON sa.ShiftId = s.ShiftId
+                FROM dbo.ShiftAssignments sa
+                INNER JOIN dbo.Shifts s ON sa.ShiftId = s.ShiftId
                 WHERE sa.EmployeeId = @EmployeeId
                 ORDER BY sa.WorkDate DESC, sa.AssignmentId DESC";
 

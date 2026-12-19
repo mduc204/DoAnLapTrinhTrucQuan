@@ -34,8 +34,8 @@ namespace DoAnLapTrinhTrucQuan
             DataGridViewCellStyle dataGridViewCellStyle2 = new DataGridViewCellStyle();
             DataGridViewCellStyle dataGridViewCellStyle3 = new DataGridViewCellStyle();
             lbQuanlynhanvien = new Label();
-            btnThemnhanvien = new Button();
-            btnXuatexcelnhanvien = new Button();
+            btnThemnhanvien = new DoAnLapTrinhTrucQuan.Helpers.RoundedButton();
+            btnXuatexcelnhanvien = new DoAnLapTrinhTrucQuan.Helpers.RoundedButton();
             pnlDanhsachnhanvien = new Panel();
             dgvNhanvien = new DataGridView();
             MaNV = new DataGridViewTextBoxColumn();
@@ -54,10 +54,10 @@ namespace DoAnLapTrinhTrucQuan
             lbTrangthai = new Label();
             pnlChinhsua = new Panel();
             tbUsername = new TextBox();
-            btnHuy = new Button();
-            btnKhoa = new Button();
-            btnLuu = new Button();
-            btnDatlaimatkhau = new Button();
+            btnHuy = new DoAnLapTrinhTrucQuan.Helpers.RoundedButton();
+            btnKhoa = new DoAnLapTrinhTrucQuan.Helpers.RoundedButton();
+            btnLuu = new DoAnLapTrinhTrucQuan.Helpers.RoundedButton();
+            btnDatlaimatkhau = new DoAnLapTrinhTrucQuan.Helpers.RoundedButton();
             lbTendangnhap = new Label();
             lbTaikhoanvabaomat = new Label();
             tbVaitro = new ComboBox();
@@ -256,8 +256,8 @@ namespace DoAnLapTrinhTrucQuan
             // 
             tlpFilter.ColumnCount = 3;
             tlpFilter.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 55F));
-            tlpFilter.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 21.2406F));
-            tlpFilter.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 23.7781963F));
+            tlpFilter.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 240F));
+            tlpFilter.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 275F));
             tlpFilter.Controls.Add(tbSearch, 0, 0);
             tlpFilter.Controls.Add(pnlVaitro, 1, 0);
             tlpFilter.Controls.Add(pnlTrangthai, 2, 0);
@@ -844,8 +844,8 @@ namespace DoAnLapTrinhTrucQuan
         #endregion
 
         private Label lbQuanlynhanvien;
-        private Button btnThemnhanvien;
-        private Button btnXuatexcelnhanvien;
+        private DoAnLapTrinhTrucQuan.Helpers.RoundedButton btnThemnhanvien;
+        private DoAnLapTrinhTrucQuan.Helpers.RoundedButton btnXuatexcelnhanvien;
         private Panel pnlDanhsachnhanvien;
         private Panel pnlSearchnhanvien;
         private TableLayoutPanel tlpFilter;
@@ -872,10 +872,10 @@ namespace DoAnLapTrinhTrucQuan
         private TextBox textBox2;
         private Label lbSDT;
         private Label lbTendangnhap;
-        private Button btnLuu;
-        private Button btnDatlaimatkhau;
-        private Button btnKhoa;
-        private Button btnHuy;
+        private DoAnLapTrinhTrucQuan.Helpers.RoundedButton btnLuu;
+        private DoAnLapTrinhTrucQuan.Helpers.RoundedButton btnDatlaimatkhau;
+        private DoAnLapTrinhTrucQuan.Helpers.RoundedButton btnKhoa;
+        private DoAnLapTrinhTrucQuan.Helpers.RoundedButton btnHuy;
         private RoundedPanel pnlTrangthai;
         private Label lbTrangthai;
         private ComboBox cbTrangthai;

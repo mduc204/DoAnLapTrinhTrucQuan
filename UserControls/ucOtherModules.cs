@@ -14,18 +14,26 @@ namespace DoAnLapTrinhTrucQuan.UserControls
         {
             BackColor = UIHelper.BgMain;
             Dock = DockStyle.Fill;
-            Font = new Font("Segoe UI", 11F);
-
-            Label lbl = new Label
+            Padding = new Padding(16, 12, 16, 12);
+            var card = new RoundedPanel { Dock = DockStyle.Fill };
+            card.Controls.Add(new Label
             {
-                Text = "📁 Module: Quản lý Danh mục món\n(Phần tính năng này đang để trống - Hiện tại tập trung hoàn thiện Module Quản lý món)",
-                Font = new Font("Segoe UI", 11F, FontStyle.Bold),
-                ForeColor = UIHelper.TextMain,
-                AutoSize = false,
+                Text = "Chức năng quản lý danh mục đang được phát triển",
+                Font = UIHelper.FontRegular,
+                ForeColor = UIHelper.TextMuted,
                 Dock = DockStyle.Fill,
                 TextAlign = ContentAlignment.MiddleCenter
-            };
-            Controls.Add(lbl);
+            });
+            Controls.Add(card);
+            Controls.Add(new Label
+            {
+                Text = "Danh mục món",
+                Font = UIHelper.FontTitleLarge,
+                ForeColor = UIHelper.TextMain,
+                Dock = DockStyle.Top,
+                Height = 56,
+                TextAlign = ContentAlignment.MiddleLeft
+            });
         }
     }
 }

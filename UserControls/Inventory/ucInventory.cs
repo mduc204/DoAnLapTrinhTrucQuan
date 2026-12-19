@@ -80,7 +80,11 @@ namespace DoAnLapTrinhTrucQuan.UserControls
 
             // Tùy chỉnh chi tiết DataGridView Thẻ kho (Lịch sử)
             dgvLichSuKho.ColumnHeadersHeight = 40;
-            dgvLichSuKho.RowTemplate.Height = 38;
+            dgvLichSuKho.RowTemplate.MinimumHeight = 38;
+            dgvLichSuKho.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCellsExceptHeaders;
+            colHistoryThoiGian.DefaultCellStyle.Padding = new Padding(8, 0, 0, 0);
+            colHistoryLoai.DefaultCellStyle.WrapMode = DataGridViewTriState.True;
+            colHistoryGhiChu.DefaultCellStyle.WrapMode = DataGridViewTriState.True;
             dgvLichSuKho.ColumnHeadersDefaultCellStyle.SelectionBackColor = UIHelper.HeaderBg;
             dgvLichSuKho.ColumnHeadersDefaultCellStyle.SelectionForeColor = UIHelper.TextMain;
 
@@ -570,12 +574,12 @@ namespace DoAnLapTrinhTrucQuan.UserControls
                 rect.Width -= 12;
 
                 // Dòng 1: Tên nguyên liệu
-                var rectTen = new Rectangle(rect.X, rect.Y + 6, rect.Width, 20);
+                var rectTen = new Rectangle(rect.X, rect.Y + 2, rect.Width, 36);
                 TextRenderer.DrawText(e.Graphics, ing.IngredientName, UIHelper.FontBold, rectTen, UIHelper.TextMain,
-                    TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
+                    TextFormatFlags.Left | TextFormatFlags.WordBreak | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
 
                 // Dòng 2: Nhóm nguyên liệu
-                var rectNhom = new Rectangle(rect.X, rect.Y + 26, rect.Width, 16);
+                var rectNhom = new Rectangle(rect.X, rect.Y + 38, rect.Width, 18);
                 TextRenderer.DrawText(e.Graphics, $"📂 {ing.GroupName}", UIHelper.FontSmall, rectNhom, UIHelper.TextMuted,
                     TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
                 return;

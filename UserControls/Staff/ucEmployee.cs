@@ -21,9 +21,40 @@ namespace DoAnLapTrinhTrucQuan
         private readonly AccountBLL _accountBll = new();
         private DataGridViewRow? selectedEmployeeRow;
 
+        private void LayoutEmployeePage()
+        {
+            int right = ClientSize.Width - 16;
+            int height = Math.Max(240, ClientSize.Height - 84);
+            int detailWidth = LogicalToDeviceUnits(408);
+            int listWidth = Math.Max(320, right - detailWidth - 28);
+            lbQuanlynhanvien.Location = new Point(16, 20);
+            btnXuatexcelnhanvien.SetBounds(right - 120, 20, 120, 36);
+            btnThemnhanvien.SetBounds(right - 288, 20, 160, 36);
+            pnlDanhsachnhanvien.SetBounds(16, 68, listWidth, height - 96);
+            pnlTongnhanvien.Location = new Point(16, pnlDanhsachnhanvien.Bottom + 12);
+            pnlDanglamviec.Location = new Point(pnlTongnhanvien.Right + 12, pnlTongnhanvien.Top);
+            pnlChinhsua.SetBounds(right - detailWidth, 68, detailWidth, height);
+            pnlTrong.Bounds = pnlChinhsua.Bounds;
+        }
+
         public ucEmployee()
         {
             InitializeComponent();
+            BackColor = UIHelper.BgMain;
+            lbQuanlynhanvien.Font = UIHelper.FontTitleLarge;
+            lbQuanlynhanvien.ForeColor = UIHelper.TextMain;
+            btnXuatexcelnhanvien.Text = "Xuất Excel";
+            btnThemnhanvien.Text = "+ Thêm nhân viên";
+            SalesStyle.ActionButton(btnThemnhanvien, true);
+            SalesStyle.ActionButton(btnXuatexcelnhanvien);
+            SalesStyle.ActionButton(btnLuu, true);
+            SalesStyle.ActionButton(btnHuy);
+            SalesStyle.ActionButton(btnDatlaimatkhau);
+            SalesStyle.ActionButton(btnKhoa);
+            btnKhoa.ForeColor = UIHelper.DangerRed;
+            pnlChinhsua.AutoScroll = true;
+            Resize += (_, _) => LayoutEmployeePage();
+            LayoutEmployeePage();
             UIHelper.StyleDataGridView(dgvNhanvien);
             dgvNhanvien.DefaultCellStyle.BackColor = Color.White;
             dgvNhanvien.DefaultCellStyle.SelectionBackColor = UIHelper.RowSelected;
@@ -40,6 +71,10 @@ namespace DoAnLapTrinhTrucQuan
             dgvNhanvien.DefaultCellStyle.Font = dgvNhanvien.AlternatingRowsDefaultCellStyle.Font ?? UIHelper.FontBold;
             dgvNhanvien.AlternatingRowsDefaultCellStyle.Font = dgvNhanvien.DefaultCellStyle.Font;
             MaNV.DefaultCellStyle.Font = new Font(dgvNhanvien.DefaultCellStyle.Font, FontStyle.Regular);
+            MaNV.FillWeight = 64;
+            HoTen.FillWeight = 125;
+            HoTen.DefaultCellStyle.WrapMode = DataGridViewTriState.True;
+            TrangThai.FillWeight = 121;
             ApplyRoundedCorners();
             dgvNhanvien.CellPainting += dgvNhanvien_CellPainting;
 
@@ -61,7 +96,7 @@ namespace DoAnLapTrinhTrucQuan
             tbSearch.TextChanged += (_, _) => ApplyFilters();
             btnHuy.Click += (_, _) => CancelEmployeeEdit();
             pnlTrong.Visible = false;
-            dgvNhanvien.Rows[0].Selected = true;
+            if (dgvNhanvien.Rows.Count > 0) dgvNhanvien.Rows[0].Selected = true;
             LoadSelectedEmployee();
         }
 
@@ -175,7 +210,7 @@ namespace DoAnLapTrinhTrucQuan
             pnlTrong.Visible = dgvNhanvien.Rows.Count == 0;
             if (dgvNhanvien.Rows.Count > 0)
             {
-                dgvNhanvien.Rows[0].Selected = true;
+                if (dgvNhanvien.Rows.Count > 0) dgvNhanvien.Rows[0].Selected = true;
                 LoadSelectedEmployee();
             }
         }
