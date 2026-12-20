@@ -49,6 +49,8 @@ namespace DoAnLapTrinhTrucQuan.UserControls.Sales
             SalesStyle.Page(this, lblTitle, "Sơ đồ bàn");
             SalesStyle.Card(cboArea, 4);
             SalesStyle.Card(cboTableStatus, 4);
+            SalesStyle.Filter(cboArea, "Khu vực");
+            SalesStyle.Filter(cboTableStatus, "Trạng thái");
             SalesStyle.Summary(lblSummary);
             lblIndoorSummary.BackColor = lblGardenSummary.BackColor = lblAirConditionedSummary.BackColor = Color.White;
             SalesStyle.ActionButton(btnRefresh);

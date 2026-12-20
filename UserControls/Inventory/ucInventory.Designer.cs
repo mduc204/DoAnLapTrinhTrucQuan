@@ -237,7 +237,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls
             pnlFilterTrangThai.Location = new Point(620, 6);
             pnlFilterTrangThai.Name = "pnlFilterTrangThai";
             pnlFilterTrangThai.Padding = new Padding(12);
-            pnlFilterTrangThai.Size = new Size(310, 44);
+            pnlFilterTrangThai.Size = new Size(344, 44);
             pnlFilterTrangThai.TabIndex = 2;
             // 
             // cboTrangThai
@@ -295,8 +295,8 @@ namespace DoAnLapTrinhTrucQuan.UserControls
             txtSearch.Name = "txtSearch";
             txtSearch.Padding = new Padding(12, 10, 12, 10);
             txtSearch.PlaceholderColor = Color.FromArgb(141, 131, 123);
-            txtSearch.PlaceholderText = "🔍 Tìm mã hoặc tên nguyên liệu...";
-            txtSearch.PrefixIcon = null;
+            txtSearch.PlaceholderText = "Tìm mã hoặc tên nguyên liệu...";
+            txtSearch.PrefixIcon = Properties.Resources.Icon__2_;
             txtSearch.ReadOnly = false;
             txtSearch.Size = new Size(340, 44);
             txtSearch.TabIndex = 0;

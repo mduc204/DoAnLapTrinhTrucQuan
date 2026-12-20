@@ -79,6 +79,7 @@ partial class ucTableMap
         tlpPage.Controls.Add(tlpFilters, 0, 1);
         txtSearch.Name = "txtSearch";
         txtSearch.Dock = DockStyle.Fill;
+        txtSearch.PrefixIcon = Properties.Resources.Icon__2_;
         txtSearch.PlaceholderText = "Tìm số bàn…";
         tlpFilters.Controls.Add(txtSearch, 0, 0);
         cboArea.Name = "cboArea";

@@ -277,8 +277,8 @@ namespace DoAnLapTrinhTrucQuan
             tbSearch.Margin = new Padding(3, 0, 10, 0);
             tbSearch.Name = "tbSearch";
             tbSearch.PlaceholderColor = Color.FromArgb(165, 153, 144);
-            tbSearch.PlaceholderText = "🔍 Tìm theo tên, SĐT, mã NV...";
-            tbSearch.PrefixIcon = null;
+            tbSearch.PlaceholderText = "Tên, SĐT, mã NV…";
+            tbSearch.PrefixIcon = Properties.Resources.Icon__2_;
             tbSearch.ReadOnly = false;
             tbSearch.Size = new Size(572, 48);
             tbSearch.TabIndex = 1;

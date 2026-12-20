@@ -31,7 +31,7 @@ namespace DoAnLapTrinhTrucQuan
 
         private readonly List<TableInfo> allTables = new();
         private TableInfo? selectedTable;
-        private const string AllZones = "Tất cả khu vực";
+        private const string AllZones = "Tất cả";
         private string activeFilter = AllZones;
         private bool updatingFilterOptions;
 

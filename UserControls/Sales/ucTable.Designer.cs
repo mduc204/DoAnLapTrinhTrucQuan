@@ -886,8 +886,8 @@ namespace DoAnLapTrinhTrucQuan
             // tlpFilterControls
             // 
             tlpFilterControls.ColumnCount = 2;
-            tlpFilterControls.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 69F));
-            tlpFilterControls.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 31F));
+            tlpFilterControls.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 62F));
+            tlpFilterControls.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 38F));
             tlpFilterControls.Controls.Add(pnlSearch, 0, 0);
             tlpFilterControls.Controls.Add(pnlFilterCombo, 1, 0);
             tlpFilterControls.Dock = DockStyle.Fill;
@@ -945,8 +945,8 @@ namespace DoAnLapTrinhTrucQuan
             lblSearchIcon.Name = "lblSearchIcon";
             lblSearchIcon.Size = new Size(25, 35);
             lblSearchIcon.TabIndex = 0;
-            lblSearchIcon.Text = "🔍";
-            lblSearchIcon.TextAlign = ContentAlignment.TopCenter;
+            lblSearchIcon.Image = Properties.Resources.Icon__2_;
+            lblSearchIcon.ImageAlign = ContentAlignment.TopCenter;
             // 
             // pnlFilterCombo
             // 

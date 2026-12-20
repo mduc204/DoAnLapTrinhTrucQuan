@@ -176,8 +176,8 @@ partial class ucOrders
         txtSearch.Name = "txtSearch";
         txtSearch.Padding = new Padding(10, 6, 10, 6);
         txtSearch.PlaceholderColor = Color.FromArgb(141, 131, 123);
-        txtSearch.PlaceholderText = "🔍 Tìm mã đơn, bàn...";
-        txtSearch.PrefixIcon = null;
+        txtSearch.PlaceholderText = "Tìm mã đơn, bàn...";
+        txtSearch.PrefixIcon = Properties.Resources.Icon__2_;
         txtSearch.ReadOnly = false;
         txtSearch.Size = new Size(330, 44);
         txtSearch.TabIndex = 0;

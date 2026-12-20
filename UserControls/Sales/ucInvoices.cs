@@ -22,9 +22,9 @@ public partial class ucInvoices : UserControl
         int dateWidth = LogicalToDeviceUnits(144);
         int separator = gap * 3;
         int datesWidth = dateWidth * 2 + separator;
-        bool wrap = width < LogicalToDeviceUnits(864);
+        bool wrap = width < LogicalToDeviceUnits(1060);
         int fieldsWidth = wrap ? width : width - datesWidth - gap;
-        int filterWidth = (fieldsWidth - 2 * gap) * 3 / 10;
+        int filterWidth = Math.Max(LogicalToDeviceUnits(252), (fieldsWidth - 2 * gap) / 3);
         int searchWidth = fieldsWidth - 2 * (filterWidth + gap);
         int left = gap / 2;
         int height = LogicalToDeviceUnits(36);

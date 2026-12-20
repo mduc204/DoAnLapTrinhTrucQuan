@@ -264,7 +264,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls
             pnlFilterTrangThai.BorderWidth = 1;
             pnlFilterTrangThai.Controls.Add(cboFilterStatus);
             pnlFilterTrangThai.FillColor = UIHelper.CardWhite;
-            pnlFilterTrangThai.Location = new Point(577, 8);
+            pnlFilterTrangThai.Location = new Point(615, 8);
             pnlFilterTrangThai.Margin = new Padding(3, 4, 3, 4);
             pnlFilterTrangThai.Name = "pnlFilterTrangThai";
             pnlFilterTrangThai.Padding = new Padding(12);
@@ -299,7 +299,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls
             pnlFilterDanhMuc.Margin = new Padding(3, 4, 3, 4);
             pnlFilterDanhMuc.Name = "pnlFilterDanhMuc";
             pnlFilterDanhMuc.Padding = new Padding(12);
-            pnlFilterDanhMuc.Size = new Size(269, 48);
+            pnlFilterDanhMuc.Size = new Size(308, 48);
             pnlFilterDanhMuc.TabIndex = 1;
             // 
             // cboFilterCategory
@@ -328,8 +328,8 @@ namespace DoAnLapTrinhTrucQuan.UserControls
             txtSearch.Margin = new Padding(3, 4, 3, 4);
             txtSearch.Name = "txtSearch";
             txtSearch.PlaceholderColor = UIHelper.BadgeGrayText;
-            txtSearch.PlaceholderText = "🔍 Tìm theo mã món, tên món...";
-            txtSearch.PrefixIcon = null;
+            txtSearch.PlaceholderText = "Tìm theo mã món, tên món...";
+            txtSearch.PrefixIcon = Properties.Resources.Icon__2_;
             txtSearch.ReadOnly = false;
             txtSearch.Size = new Size(286, 48);
             txtSearch.TabIndex = 0;

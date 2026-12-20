@@ -66,7 +66,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls
 
             pnlFilterBar.SetBounds(horizontalInset, filterTop, width, filterHeight);
             txtSearch.SetBounds(0, 6, 280, 36);
-            pnlFilterStatus.SetBounds(288, 6, 244, 36);
+            pnlFilterStatus.SetBounds(288, 6, 280, 36);
             splitMasterDetail.SetBounds(0, splitTop, ClientSize.Width, splitHeight);
         }
 
@@ -214,7 +214,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls
             cboFilterStatus.Items.Clear();
             cboFilterStatus.Items.AddRange(new object[]
             {
-                $"Tất cả trạng thái ({total})",
+                $"Tất cả ({total})",
                 $"Đang hiệu lực ({active})",
                 $"Sắp tới ({upcoming})",
                 $"Hết hạn ({expired})"

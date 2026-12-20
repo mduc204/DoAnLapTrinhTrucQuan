@@ -81,12 +81,12 @@ namespace DoAnLapTrinhTrucQuan
             dgvNhanvien.CellPainting += dgvNhanvien_CellPainting;
 
             cbVaitro.Items.Clear();
-            cbVaitro.Items.AddRange(["Tất cả vai trò", "Phục vụ", "Thu ngân", "Quản kho", "Pha chế", "Quản lý"]);
+            cbVaitro.Items.AddRange(["Tất cả", "Phục vụ", "Thu ngân", "Quản kho", "Pha chế", "Quản lý"]);
             tbVaitro.Items.Clear();
             tbVaitro.Items.AddRange(["Phục vụ", "Thu ngân", "Quản kho", "Pha chế", "Quản lý"]);
             LoadEmployee();
 
-            cbTrangthai.Items.Insert(0, "Tất cả trạng thái");
+            cbTrangthai.Items.Insert(0, "Tất cả");
             cbVaitro.SelectedIndex = 0;
             cbTrangthai.SelectedIndex = 0;
             cbVaitro.SelectedIndexChanged += (_, _) => ApplyFilters();

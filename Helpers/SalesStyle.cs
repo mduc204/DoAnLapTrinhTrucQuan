@@ -62,11 +62,32 @@ internal static class SalesStyle
         input.Font = UIHelper.FontRegular;
         input.Anchor = AnchorStyles.Top | AnchorStyles.Left;
         input.Dock = DockStyle.None;
+        Label? label = null;
+        if (input is ComboBox)
+        {
+            label = new Label
+            {
+                Text = name.ToUpperInvariant() + ":",
+                AutoSize = true,
+                Font = UIHelper.FontSmallBold,
+                ForeColor = UIHelper.TextMuted,
+                BackColor = Color.Transparent
+            };
+            panel.Controls.Add(label);
+            label.Click += (_, _) => input.Focus();
+        }
+
         void Align()
         {
             int inset = input.LogicalToDeviceUnits(8);
-            input.SetBounds(inset, (panel.Height - input.Height) / 2,
-                Math.Max(1, panel.Width - 2 * inset), input.Height);
+            int left = inset;
+            if (label != null)
+            {
+                label.Location = new Point(inset, (panel.Height - label.Height) / 2);
+                left = label.Right + input.LogicalToDeviceUnits(4);
+            }
+            input.SetBounds(left, (panel.Height - input.Height) / 2,
+                Math.Max(1, panel.Width - left - inset), input.Height);
         }
         panel.Resize += (_, _) => Align();
         Align();

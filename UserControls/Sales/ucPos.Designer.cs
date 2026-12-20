@@ -120,10 +120,10 @@ namespace DoAnLapTrinhTrucQuan.UserControls.Sales
             tlpCatalog.ColumnCount = 4;
             tlpCatalog.RowCount = 1;
             tlpCatalog.Name = "tlpCatalog";
-            tlpCatalog.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 34F));
-            tlpCatalog.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 22F));
-            tlpCatalog.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 22F));
-            tlpCatalog.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 22F));
+            tlpCatalog.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 21F));
+            tlpCatalog.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25F));
+            tlpCatalog.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 26F));
+            tlpCatalog.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 28F));
             tlpCatalog.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
             tlpPos.Controls.Add(tlpCatalog, 0, 1);
             cboCategory.Dock = DockStyle.Fill;
@@ -132,6 +132,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls.Sales
             cboCategory.AccessibleName = "Danh mục";
             tlpCatalog.Controls.Add(cboCategory, 1, 0);
             txtSearchProduct.Dock = DockStyle.Fill;
+            txtSearchProduct.PrefixIcon = Properties.Resources.Icon__2_;
             txtSearchProduct.PlaceholderText = "Tìm tên món, mã món…";
             txtSearchProduct.Name = "txtSearchProduct";
             tlpCatalog.Controls.Add(txtSearchProduct, 0, 0);

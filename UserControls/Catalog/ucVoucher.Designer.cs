@@ -1480,8 +1480,8 @@ namespace DoAnLapTrinhTrucQuan.UserControls
             txtSearch.Location = new Point(0, 8);
             txtSearch.Name = "txtSearch";
             txtSearch.PlaceholderColor = Color.FromArgb(141, 131, 123);
-            txtSearch.PlaceholderText = "🔍 Tìm mã hoặc tên voucher...";
-            txtSearch.PrefixIcon = null;
+            txtSearch.PlaceholderText = "Tìm mã hoặc tên voucher...";
+            txtSearch.PrefixIcon = Properties.Resources.Icon__2_;
             txtSearch.ReadOnly = false;
             txtSearch.Size = new Size(620, 48);
             txtSearch.TabIndex = 0;
