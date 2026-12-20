@@ -379,7 +379,7 @@
             cbVaitro.Dock = DockStyle.Fill;
             cbVaitro.DropDownStyle = ComboBoxStyle.DropDownList;
             cbVaitro.FormattingEnabled = true;
-            cbVaitro.Items.AddRange(new object[] { "Nhân viên", "Quản lý" });
+            cbVaitro.Items.AddRange(new object[] { "Phục vụ", "Thu ngân", "Quản kho", "Pha chế", "Quản lý" });
             cbVaitro.Location = new Point(3, 385);
             cbVaitro.Name = "cbVaitro";
             cbVaitro.Size = new Size(570, 36);

@@ -46,24 +46,21 @@ namespace DoAnLapTrinhTrucQuan.DAL
             return dt.Rows.Count > 0 ? MapEmployee(dt.Rows[0]) : null;
         }
 
-        public DataTable GetAllEmployee()
+        public List<EmployeeAccount> GetAllEmployee()
         {
             const string sql = @"
-                SELECT e.EmployeeId, e.Code, e.FullName, e.Username, e.PasswordHash,
+                SELECT e.EmployeeId, e.Code, e.FullName, e.Username, '' AS PasswordHash,
                        e.Phone, e.Email, e.BirthDate, e.Address, e.HireDate,
                        e.RoleId, r.Name AS RoleName, e.IsActive
                 FROM Employee e
                 INNER JOIN Role r ON e.RoleId = r.RoleId
                 ORDER BY e.EmployeeId";
 
-            return DbHelper.ExecuteQuery(sql);
+            return DbHelper.ExecuteQuery(sql).AsEnumerable().Select(MapEmployee).ToList();
         }
 
         public bool CreateEmployee(EmployeeAccount employee, string passwordHash)
         {
-            object? maxCodeNumber = DbHelper.ExecuteScalar("SELECT ISNULL(MAX(CAST(SUBSTRING(Code, 3, 20) AS INT)), 0) FROM Employee WHERE Code LIKE 'NV[0-9][0-9][0-9]'", null);
-            string code = $"NV{Convert.ToInt32(maxCodeNumber) + 1:000}";
-
             const string sql = @"
                 INSERT INTO Employee
                     (Code, FullName, Username, PasswordHash, Phone, Email, BirthDate, Address, HireDate, RoleId, IsActive)
@@ -73,7 +70,7 @@ namespace DoAnLapTrinhTrucQuan.DAL
 
             object? id = DbHelper.ExecuteScalar(sql, new[]
             {
-                new SqlParameter("@Code", code),
+                new SqlParameter("@Code", employee.Code),
                 new SqlParameter("@FullName", employee.FullName),
                 new SqlParameter("@Username", employee.Username),
                 new SqlParameter("@PasswordHash", passwordHash),
@@ -85,7 +82,9 @@ namespace DoAnLapTrinhTrucQuan.DAL
                 new SqlParameter("@RoleId", employee.RoleId)
             });
 
-            return id != null;
+            if (id is null || id == DBNull.Value) return false;
+            employee.EmployeeId = Convert.ToInt32(id);
+            return true;
         }
 
         public bool UpdateEmployee(int employeeId, string fullName, string phone, string email, DateTime? hireDate, int roleId)
@@ -108,6 +107,12 @@ namespace DoAnLapTrinhTrucQuan.DAL
                 new SqlParameter("@RoleId", roleId),
                 new SqlParameter("@EmployeeId", employeeId)
             }) > 0;
+        }
+
+        public bool DeleteEmployee(int employeeId)
+        {
+            return DbHelper.ExecuteNonQuery("DELETE FROM Employee WHERE EmployeeId = @EmployeeId",
+                new[] { new SqlParameter("@EmployeeId", employeeId) }) > 0;
         }
 
         public bool SetEmployeeActive(int employeeId, bool isActive)
