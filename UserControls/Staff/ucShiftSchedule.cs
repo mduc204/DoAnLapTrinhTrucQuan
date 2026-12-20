@@ -19,6 +19,35 @@ namespace DoAnLapTrinhTrucQuan
         public ucShiftSchedule()
         {
             InitializeComponent();
+            pnlToolbar.Controls.Add(lHeader);
+            pnlToolbar.Controls.Add(btnCongbo);
+            pnlToolbar.Controls.Add(btnSaochep);
+            pnlToolbar.Controls.Add(btnXuatexcelnhanvien);
+            SalesStyle.ActionButton(btnCongbo, true);
+            SalesStyle.ActionButton(btnSaochep);
+            SalesStyle.ActionButton(btnXuatexcelnhanvien);
+            pnlToolbar.Resize += (_, _) =>
+            {
+                int end = pnlToolbar.ClientSize.Width - 16;
+                btnCongbo.SetBounds(end - 164, 20, 164, 36);
+                btnXuatexcelnhanvien.SetBounds(end - 312, 20, 140, 36);
+                btnSaochep.SetBounds(end - 512, 20, 192, 36);
+            };
+            BackColor = pnlToolbar.BackColor = pnlHeader.BackColor = UIHelper.BgMain;
+            lHeader.Font = UIHelper.FontTitleLarge;
+            lHeader.ForeColor = UIHelper.TextMain;
+            lHeader.Location = new Point(16, 20);
+            pnlCard.Padding = new Padding(16);
+            SalesStyle.ActionButton(btnTuantruoc);
+            SalesStyle.ActionButton(btnTuansau);
+            SalesStyle.ActionButton(btnNhap);
+            btnTuantruoc.Text = "Tuần trước";
+            btnTuansau.Text = "Tuần sau";
+            pnlHeader.Resize += (_, _) =>
+            {
+                btnNhap.SetBounds(pnlHeader.ClientSize.Width - 136, 4, 120, 36);
+                label47.Left = btnNhap.Left - label47.Width - 8;
+            };
             label47.Paint += Label47_Paint;
             sampleWeekStart = GetWeekStart(DateTime.Today);
             displayedWeekStart = sampleWeekStart;

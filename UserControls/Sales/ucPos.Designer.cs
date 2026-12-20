@@ -245,7 +245,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls.Sales
             lblTotal.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
             lblTotal.Name = "lblTotal";
             tlpCart.Controls.Add(lblTotal, 0, 4);
-            btnSaveOrder.Text = "Lưu món & báo pha chế";
+            btnSaveOrder.Text = "Lưu món && báo pha chế";
             btnSaveOrder.Dock = DockStyle.Fill;
             btnSaveOrder.FlatStyle = FlatStyle.Flat;
             btnSaveOrder.FlatAppearance.BorderSize = 0;

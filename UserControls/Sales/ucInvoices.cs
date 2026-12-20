@@ -13,15 +13,42 @@ public partial class ucInvoices : UserControl
     private Invoice[] _visible = [];
     private static readonly string[] Headers = ["Mã HĐ", "Mã đơn", "Giờ xuất", "Vị trí / Kênh", "Thu ngân", "Phương thức", "Tổng tiền"];
 
+    private void LayoutFilters()
+    {
+        int width = tlpPage.ClientSize.Width;
+        bool wrap = width < 1100;
+        int height = wrap ? 92 : 48;
+        if (tlpPage.RowStyles[1].Height != height) tlpPage.RowStyles[1].Height = height;
+        int right = width - 4;
+        pnlDateTo.SetBounds(right - 200, wrap ? 50 : 6, 200, 36);
+        pnlDateFrom.SetBounds(right - 408, wrap ? 50 : 6, 200, 36);
+        if (!wrap) right -= 416;
+        pnlMethodFilter.SetBounds(right - 256, 6, 256, 36);
+        pnlServiceFilter.SetBounds(right - 488, 6, 224, 36);
+        txtSearch.SetBounds(4, 6, Math.Max(80, right - 500), 36);
+    }
+
     public ucInvoices()
     {
         InitializeComponent();
+        SalesStyle.Header(tlpPage, tlpHeader);
+        SalesStyle.Filter(pnlServiceFilter, lblServiceFilter, cboService);
+        SalesStyle.Filter(pnlMethodFilter, lblMethodFilter, cboMethod);
+        SalesStyle.Filter(pnlDateFrom, lblDateFrom, dtpFrom);
+        SalesStyle.Filter(pnlDateTo, lblDateTo, dtpTo);
+        tlpPage.SizeChanged += (_, _) => LayoutFilters();
+        LayoutFilters();
         foreach (string header in Headers) dgvInvoices.Columns.Add("col" + dgvInvoices.Columns.Count, header);
         cboService.Items.AddRange(["Mọi hình thức", "Tại quán", "Mang về"]);
         SalesStyle.Page(this, lblTitle, "Hóa đơn");
         SalesStyle.Card(dgvInvoices);
         SalesStyle.Card(tlpDetail);
         SalesStyle.Grid(dgvInvoices, -1, 6);
+        dgvInvoices.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+        dgvInvoices.ColumnHeadersDefaultCellStyle.Padding = new Padding(0, 5, 0, 5);
+        dgvInvoices.DefaultCellStyle.WrapMode = DataGridViewTriState.True;
+        dgvInvoices.RowTemplate.MinimumHeight = 48;
+        dgvInvoices.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCellsExceptHeaders;
         dgvInvoices.Columns[3].DefaultCellStyle.WrapMode = DataGridViewTriState.True;
         tlpDetail.BackColor = Color.White;
         txtReceipt.BackColor = Color.White;

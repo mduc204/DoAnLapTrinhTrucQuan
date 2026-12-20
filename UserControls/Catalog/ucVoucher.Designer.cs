@@ -476,7 +476,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls
             colThaoTac.MinimumWidth = 6;
             colThaoTac.Name = "colThaoTac";
             colThaoTac.ReadOnly = true;
-            colThaoTac.Width = 75;
+            colThaoTac.Width = 105;
             // 
             // pnlDetailCard
             // 

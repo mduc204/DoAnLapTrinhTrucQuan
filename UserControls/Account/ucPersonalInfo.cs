@@ -25,6 +25,18 @@ namespace DoAnLapTrinhTrucQuan
         public ucPersonalInfo()
         {
             InitializeComponent();
+            BackColor = UIHelper.BgMain;
+            Padding = new Padding(16);
+            pnlRight.BackColor = UIHelper.CardWhite;
+            lblPageTitle.Font = UIHelper.FontTitleLarge;
+            lblPageTitle.Text = "Thông tin cá nhân";
+            lblPageTitle.ForeColor = UIHelper.TextMain;
+            lblPageSubtitle.ForeColor = UIHelper.TextMuted;
+            btnSave.Text = "Lưu thay đổi";
+            btnChangePassword.Text = "Đổi mật khẩu";
+            SalesStyle.ActionButton(btnSave, true);
+            SalesStyle.ActionButton(btnCancel);
+            SalesStyle.ActionButton(btnChangePassword);
             pnlLeft.Paint += pnlLeft_Paint;
             picAvatar.Paint += picAvatar_Paint;
             picAvatar.Image = Properties.Resources.Background__1_;

@@ -40,7 +40,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls
             UIHelper.StyleDataGridView(dgvProduct);
             UIHelper.StyleDataGridView(dgvBOM);
 
-            dgvProduct.RowTemplate.Height = 52;
+            dgvProduct.RowTemplate.Height = 64;
             dgvProduct.ColumnHeadersHeight = 42;
 
             dgvProduct.Columns["colMa"]!.HeaderCell.Style.Alignment = DataGridViewContentAlignment.MiddleCenter;
@@ -370,11 +370,11 @@ namespace DoAnLapTrinhTrucQuan.UserControls
             {
                 if (dgvProduct.Rows[e.RowIndex].Tag is Product product)
                 {
-                    Rectangle titleRect = new Rectangle(cellBounds.Left + 8, cellBounds.Top + 6, cellBounds.Width - 16, 22);
-                    Rectangle catRect = new Rectangle(cellBounds.Left + 8, cellBounds.Top + 28, cellBounds.Width - 16, 18);
+                    Rectangle titleRect = new Rectangle(cellBounds.Left + 8, cellBounds.Top + 3, cellBounds.Width - 16, 36);
+                    Rectangle catRect = new Rectangle(cellBounds.Left + 8, cellBounds.Top + 39, cellBounds.Width - 16, 18);
 
                     TextRenderer.DrawText(g, product.ProductName, UIHelper.FontBold, titleRect, UIHelper.TextMain,
-                        TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
+                        TextFormatFlags.Left | TextFormatFlags.WordBreak | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
 
                     TextRenderer.DrawText(g, $"📂 {product.CategoryName}", UIHelper.FontSmall, catRect, UIHelper.TextMuted,
                         TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);

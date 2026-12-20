@@ -33,9 +33,9 @@ namespace DoAnLapTrinhTrucQuan
         private System.Windows.Forms.TextBox txtShift;
         private System.Windows.Forms.Label lblShiftNote;
 
-        private System.Windows.Forms.Button btnChangePassword;
-        private System.Windows.Forms.Button btnCancel;
-        private System.Windows.Forms.Button btnSave;
+        private DoAnLapTrinhTrucQuan.Helpers.RoundedButton btnChangePassword;
+        private DoAnLapTrinhTrucQuan.Helpers.RoundedButton btnCancel;
+        private DoAnLapTrinhTrucQuan.Helpers.RoundedButton btnSave;
         private System.Windows.Forms.Label lblMessage;
 
         protected override void Dispose(bool disposing)
@@ -71,9 +71,9 @@ namespace DoAnLapTrinhTrucQuan
             this.lblShiftLabel = new System.Windows.Forms.Label();
             this.txtShift = new System.Windows.Forms.TextBox();
             this.lblShiftNote = new System.Windows.Forms.Label();
-            this.btnChangePassword = new System.Windows.Forms.Button();
-            this.btnCancel = new System.Windows.Forms.Button();
-            this.btnSave = new System.Windows.Forms.Button();
+            this.btnChangePassword = new DoAnLapTrinhTrucQuan.Helpers.RoundedButton();
+            this.btnCancel = new DoAnLapTrinhTrucQuan.Helpers.RoundedButton();
+            this.btnSave = new DoAnLapTrinhTrucQuan.Helpers.RoundedButton();
             this.lblMessage = new System.Windows.Forms.Label();
 
             this.pnlLeft.SuspendLayout();
@@ -105,7 +105,7 @@ namespace DoAnLapTrinhTrucQuan
             this.picAvatar.Location = new System.Drawing.Point(80, 36);
             this.picAvatar.Name = "picAvatar";
             this.picAvatar.Size = new System.Drawing.Size(120, 120);
-            this.picAvatar.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
+            this.picAvatar.SizeMode = System.Windows.Forms.PictureBoxSizeMode.CenterImage;
             this.picAvatar.TabIndex = 0;
             this.picAvatar.TabStop = false;
 
@@ -401,7 +401,7 @@ namespace DoAnLapTrinhTrucQuan
             this.btnCancel.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnCancel.Font = new System.Drawing.Font("Segoe UI", 9.5F);
             this.btnCancel.ForeColor = System.Drawing.Color.FromArgb(85, 55, 34);
-            this.btnCancel.Location = new System.Drawing.Point(450, 498);
+            this.btnCancel.Location = new System.Drawing.Point(422, 498);
             this.btnCancel.Name = "btnCancel";
             this.btnCancel.Size = new System.Drawing.Size(110, 36);
             this.btnCancel.TabIndex = 17;

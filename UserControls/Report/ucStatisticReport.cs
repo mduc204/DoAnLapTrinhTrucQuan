@@ -51,7 +51,13 @@ namespace DoAnLapTrinhTrucQuan
         public ucStatisticReport()
         {
             InitializeComponent();
+            lblTitle.Font = UIHelper.FontTitleLarge;
+            lblTitle.ForeColor = UIHelper.TextMain;
+            SalesStyle.ActionButton(btnXuatExcel);
+            SalesStyle.ActionButton(btnXuatPdf);
+            SalesStyle.ActionButton(btnInBaoCao, true);
             UIHelper.StyleDataGridView(dgvTop5);
+            dgvTop5.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
             dgvTop5.ColumnHeadersHeight = 30;
             dgvTop5.RowTemplate.Height = 34;
             SetupKpiCard(pnlKpi1, lblKpi1Title, lblKpi1Val, lblKpi1Sub, lblKpi1Badge,
@@ -404,9 +410,9 @@ namespace DoAnLapTrinhTrucQuan
 
             // Header
             pnlHeader.Width = innerW;
-            btnInBaoCao.Location = new Point(innerW - btnInBaoCao.Width, 34);
-            btnXuatPdf.Location = new Point(innerW - btnXuatPdf.Width, 0);
-            btnXuatExcel.Location = new Point(btnXuatPdf.Left - btnXuatExcel.Width - 8, 0);
+            btnInBaoCao.SetBounds(innerW - 160, 8, 160, 36);
+            btnXuatPdf.SetBounds(btnInBaoCao.Left - 120, 8, 112, 36);
+            btnXuatExcel.SetBounds(btnXuatPdf.Left - 128, 8, 120, 36);
 
             // Filter card
             pnlFilterCard.Width = innerW;

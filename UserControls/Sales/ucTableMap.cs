@@ -44,6 +44,8 @@ namespace DoAnLapTrinhTrucQuan.UserControls.Sales
         public ucTableMap()
         {
             InitializeComponent();
+            SalesStyle.Header(tlpPage, tlpHeader);
+            foreach (Control filter in tlpFilters.Controls) filter.Margin = new Padding(4, 6, 4, 6);
             SalesStyle.Page(this, lblTitle, "Sơ đồ bàn");
             SalesStyle.Card(cboArea, 4);
             SalesStyle.Card(cboTableStatus, 4);
