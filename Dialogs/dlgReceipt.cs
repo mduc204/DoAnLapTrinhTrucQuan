@@ -1,6 +1,7 @@
 using System.Drawing.Printing;
 using System.Globalization;
 using System.Text;
+using DoAnLapTrinhTrucQuan.BLL;
 using DoAnLapTrinhTrucQuan.Models;
 
 namespace DoAnLapTrinhTrucQuan.Dialogs;
@@ -27,6 +28,26 @@ internal sealed class dlgReceipt : Form
     internal static void ShowInvoice(IWin32Window owner, Invoice invoice) =>
         ShowText(owner, FormatInvoice(invoice), "Phiếu thanh toán");
 
+    internal static void ShowByInvoiceCode(IWin32Window owner, string invoiceCode)
+    {
+        try
+        {
+            var invoice = new InvoiceBLL().GetInvoiceByCode(invoiceCode);
+            if (invoice is null)
+            {
+                MessageBox.Show(owner, $"Không tìm thấy hóa đơn {invoiceCode}.", "Hóa đơn",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+            ShowInvoice(owner, invoice);
+        }
+        catch (Microsoft.Data.SqlClient.SqlException ex)
+        {
+            MessageBox.Show(owner, "Không thể tải hóa đơn từ cơ sở dữ liệu: " + ex.Message, "Hóa đơn",
+                MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
+    }
+
     internal static string FormatInvoice(Invoice invoice) =>
         FormatReceipt(invoice.Table, invoice.Order, invoice.Method, invoice.Received, invoice);
 
@@ -51,7 +72,13 @@ internal sealed class dlgReceipt : Form
         if (order.Discount > 0) text.AppendLine($"{order.Voucher}: −{Money(order.Discount)}");
         text.AppendLine($"Tổng cộng: {Money(order.Total)}");
         if (method is not null)
-            text.AppendLine($"{method}: {Money(received)}").AppendLine($"Tiền trả lại: {Money(received - order.Total)}");
+        {
+            text.AppendLine($"{method}: {Money(received)}");
+            if (received >= order.Total)
+                text.AppendLine($"Tiền trả lại: {Money(Math.Max(0, received - order.Total))}");
+            else
+                text.AppendLine($"Còn thiếu: {Money(order.Total - received)}");
+        }
         return text.ToString();
     }
 

@@ -7,11 +7,29 @@ namespace DoAnLapTrinhTrucQuan.DAL;
 
 internal static class SalesDAL
 {
-    internal static DataTable Tables() => DbHelper.ExecuteQuery("""
-        SELECT t.Code AS TableId,t.TableName,t.TableType,t.Capacity AS Seats,t.MaxSeats,t.State,
-               a.Name AS AreaName,a.MapArea
-        FROM DiningTables t JOIN Areas a ON a.AreaId=t.AreaId
-        WHERE t.IsActive=1 AND a.IsActive=1 ORDER BY t.Code
+    internal static DataTable Tables(bool includeInactive = false) => DbHelper.ExecuteQuery("""
+        SELECT t.Code AS TableId, t.Code AS TableName, N'Bàn tiêu chuẩn' AS TableType,
+               t.Capacity AS Seats, t.Capacity AS MaxSeats, t.IsActive, a.Name AS AreaName,
+               CASE WHEN a.Name LIKE N'%Sân%' OR a.Name LIKE N'%vườn%' THEN 1
+                    WHEN a.Name LIKE N'%Tầng 2%' THEN 2 ELSE 0 END AS MapArea,
+               CASE WHEN t.IsActive=0 OR t.Status='Reserved' THEN 3
+                    WHEN t.Status='Occupied' AND NOT EXISTS
+                         (SELECT 1 FROM SaleOrder o WHERE o.TableId=t.TableId AND o.Status='Open') THEN 0
+                    WHEN t.Status='Available' THEN 0
+                    WHEN t.Status='Occupied' THEN 1 ELSE 3 END AS State
+        FROM DiningTable t
+        INNER JOIN Area a ON a.AreaId=t.AreaId
+        WHERE (@IncludeInactive=1 OR t.IsActive=1) AND a.IsActive=1
+        ORDER BY t.Code
+        """, new[] { new SqlParameter("@IncludeInactive", includeInactive) });
+
+    internal static DataTable Products() => DbHelper.ExecuteQuery("""
+        SELECT m.Code AS ProductId, m.Name AS ProductName, c.Name AS CategoryName,
+               m.Price, m.IsActive
+        FROM MenuItem m
+        INNER JOIN Category c ON c.CategoryId=m.CategoryId
+        WHERE m.IsActive=1 AND c.IsActive=1
+        ORDER BY c.Name, m.Name
         """);
 
     internal static bool Run(Action action)
@@ -24,136 +42,153 @@ internal static class SalesDAL
         }
     }
 
-    internal static string NextCode() => $"DH{Convert.ToInt32(DbHelper.ExecuteScalar("SELECT NEXT VALUE FOR SalesOrderNumber")):000000}";
+    internal static string NextCode()
+    {
+        object? value = DbHelper.ExecuteScalar("SELECT ISNULL(MAX(TRY_CONVERT(int, SUBSTRING(Code, 3, 20))), 0) + 1 FROM SaleOrder WHERE Code LIKE 'DH%'");
+        return $"DH{Convert.ToInt32(value):000000}";
+    }
 
     internal static void LoadOrders(IReadOnlyList<DiningTable> tables, DiningTable takeaway,
         List<Invoice> invoices, List<SalesRecord> cancelled)
     {
         var rows = DbHelper.ExecuteQuery("""
-            SELECT o.Code AS OrderId,t.Code AS TableId,o.CreatedAt AS OpenedAt,o.Guests,o.Revision,
-                   COALESCE(v.Code,'') AS Voucher,o.DiscountAmount,o.Status,m.Code AS ProductId,
-                   d.ProductName,d.Quantity,d.UnitPrice,COALESCE(d.Note,'') AS Note,
-                   i.Code AS InvoiceCode,p.PaidAt,COALESCE(p.AmountReceived,p.Amount) AS Received,
-                   COALESCE(p.Cashier,e.FullName,'') AS Cashier,
+            SELECT o.Code AS OrderCode, t.Code AS TableCode, o.CreatedAt, o.Status,
+                   COALESCE(v.Code,'') AS VoucherCode, o.DiscountAmount,
+                   m.Code AS ProductCode, m.Name AS ProductName, d.Quantity, d.UnitPrice,
+                   COALESCE(d.Note,'') AS Note, i.Code AS InvoiceCode,
+                   COALESCE(p.PaidAt,i.IssuedAt) AS PaidAt,
+                   COALESCE(p.AmountReceived,p.Amount,0) AS AmountReceived,
+                   COALESCE(e.FullName,'') AS CashierName,
                    CASE p.Method WHEN 'Cash' THEN N'Tiền mặt' WHEN 'Card' THEN N'Thẻ POS'
-                        ELSE N'Chuyển khoản' END AS Method
-            FROM SaleOrders o JOIN SaleOrderDetails d ON d.OrderId=o.OrderId
-            JOIN MenuItems m ON m.MenuItemId=d.MenuItemId
-            LEFT JOIN DiningTables t ON t.TableId=o.TableId
-            LEFT JOIN Vouchers v ON v.VoucherId=o.VoucherId
-            LEFT JOIN Invoices i ON i.OrderId=o.OrderId
-            LEFT JOIN Payments p ON p.OrderId=o.OrderId
-            LEFT JOIN Employees e ON e.EmployeeId=p.EmployeeId
+                        WHEN 'Transfer' THEN N'Chuyển khoản' ELSE N'' END AS PaymentMethod
+            FROM SaleOrder o
+            INNER JOIN SaleOrderDetail d ON d.OrderId=o.OrderId
+            INNER JOIN MenuItem m ON m.MenuItemId=d.MenuItemId
+            LEFT JOIN DiningTable t ON t.TableId=o.TableId
+            LEFT JOIN Voucher v ON v.VoucherId=o.VoucherId
+            LEFT JOIN Invoice i ON i.OrderId=o.OrderId
+            LEFT JOIN Payment p ON p.OrderId=o.OrderId
+            LEFT JOIN Employee e ON e.EmployeeId=p.EmployeeId
             ORDER BY o.OrderId,d.OrderDetailId
             """);
         foreach (var table in tables.Append(takeaway)) table.Order = null;
         invoices.Clear();
         cancelled.Clear();
-        foreach (var group in rows.AsEnumerable().GroupBy(r => (string)r["OrderId"]))
+        foreach (var group in rows.AsEnumerable().GroupBy(r => (string)r["OrderCode"]))
         {
-            var r = group.First();
-            var lines = group.Select(x => new OrderLine((string)x["ProductName"],(int)x["Quantity"],
-                (decimal)x["UnitPrice"],(string)x["ProductId"],(string)x["Note"])).ToArray();
-            var order = new Order(group.Key, ((DateTime)r["OpenedAt"]).ToString("HH:mm"), (int)r["Guests"],
-                lines, (string)r["Voucher"], (int)r["Revision"], (decimal)r["DiscountAmount"]);
-            string? id = r.Field<string>("TableId");
-            string name = id == null ? "Mang về" : $"Tại quán · Bàn {id}";
-            switch ((string)r["Status"])
+            var row = group.First();
+            var lines = group.Select(item => new OrderLine((string)item["ProductName"], Convert.ToInt32(item["Quantity"]),
+                Convert.ToDecimal(item["UnitPrice"]), (string)item["ProductCode"], (string)item["Note"])).ToArray();
+            var order = new Order(group.Key, Convert.ToDateTime(row["CreatedAt"]).ToString("HH:mm"), 1,
+                lines, (string)row["VoucherCode"], 1, Convert.ToDecimal(row["DiscountAmount"]));
+            string? tableCode = row.Field<string>("TableCode");
+            string tableName = tableCode is null ? "Mang về" : $"Tại quán · Bàn {tableCode}";
+            switch ((string)row["Status"])
             {
                 case "Open":
-                    var table = id == null ? takeaway : tables.FirstOrDefault(t => t.Id == id);
-                    if (table != null) table.Order = order;
+                    var table = tableCode is null ? takeaway : tables.FirstOrDefault(item => item.Id == tableCode);
+                    if (table is not null) table.Order = order;
                     break;
-                case "Cancelled": cancelled.Add(new(order,name,null,"Đã hủy",true)); break;
-                case "Paid": invoices.Add(new((string)r["InvoiceCode"],order,name,(string)r["Method"],
-                    (decimal)r["Received"],(DateTime)r["PaidAt"],(string)r["Cashier"])); break;
+                case "Cancelled":
+                    cancelled.Add(new(order, tableName, null, "Đã hủy", true));
+                    break;
+                case "Paid" when row["InvoiceCode"] != DBNull.Value:
+                    invoices.Add(new((string)row["InvoiceCode"], order, tableName, (string)row["PaymentMethod"],
+                        Convert.ToDecimal(row["AmountReceived"]), Convert.ToDateTime(row["PaidAt"]), (string)row["CashierName"]));
+                    break;
             }
         }
     }
 
-    internal static void Save(Order order, string? tableId, int status, Invoice? payment = null)
+    internal static void Save(Order order, string? tableCode, int status)
     {
+        if (status is not (0 or 1))
+            throw new InvalidOperationException("Trạng thái đơn hàng không hợp lệ.");
+
         using var connection = DbHelper.GetConnection();
         connection.Open();
         using var tx = connection.BeginTransaction();
-        int Exec(string sql, params (string,object?)[] args)
-        {
-            using var cmd = new SqlCommand(sql,connection,tx);
-            foreach (var (name,value) in args) cmd.Parameters.AddWithValue("@"+name,value ?? DBNull.Value);
-            return cmd.ExecuteNonQuery();
-        }
-        if (tableId != null && Exec("""
-            UPDATE DiningTables SET State=@next WHERE Code=@id AND IsActive=1 AND State=@expected
-            """, ("id",tableId),("expected",order.Revision==0 ? 0 : 1),("next",status==0 ? 1 : 2)) != 1)
-            throw new InvalidOperationException("Trạng thái bàn đã thay đổi. Hãy mở lại sơ đồ.");
 
-        string state = status switch { 0 => "Open", 1 => "Cancelled", 2 => "Paid", _ => throw new InvalidOperationException() };
-        if (status == 2 && payment == null) throw new InvalidOperationException("Thiếu thanh toán.");
-        if (order.Voucher != "" && status != 1)
+        object? Scalar(string sql, params (string Name, object? Value)[] parameters)
         {
-            using var check = new SqlCommand("SELECT * FROM Vouchers WITH(UPDLOCK,HOLDLOCK) WHERE Code=@code",connection,tx);
-            check.Parameters.AddWithValue("@code",order.Voucher);
-            var rows = new DataTable();
-            using (var reader = check.ExecuteReader()) rows.Load(reader);
-            if (rows.Rows.Count == 0 || Discount(VoucherDAL.MapVoucher(rows.Rows[0]),order.Subtotal,tableId == null) != order.Discount)
-                throw new InvalidOperationException("Voucher đã thay đổi. Vui lòng áp dụng lại.");
-            if (status == 2)
-                Exec("UPDATE Vouchers SET UsedCount=UsedCount+1 WHERE Code=@code",("code",order.Voucher));
+            using var command = new SqlCommand(sql, connection, tx);
+            foreach (var (name, value) in parameters)
+                command.Parameters.AddWithValue("@" + name, value ?? DBNull.Value);
+            return command.ExecuteScalar();
         }
-        string sql = order.Revision == 0 ? """
-            INSERT SaleOrders(Code,TableId,Guests,VoucherId,Status,Subtotal,DiscountAmount,TotalAmount,PaidAt,EmployeeId)
-            VALUES(@id,(SELECT TableId FROM DiningTables WHERE Code=@table),@guests,
-                (SELECT VoucherId FROM Vouchers WHERE Code=@voucher),@status,@subtotal,@discount,@total,@paid,
-                (SELECT EmployeeId FROM Employees WHERE Username=@cashier))
-            """ : """
-            UPDATE SaleOrders SET Revision=Revision+1,VoucherId=(SELECT VoucherId FROM Vouchers WHERE Code=@voucher),
-                Status=@status,Subtotal=@subtotal,DiscountAmount=@discount,TotalAmount=@total,PaidAt=@paid,
-                EmployeeId=COALESCE(EmployeeId,(SELECT EmployeeId FROM Employees WHERE Username=@cashier))
-            WHERE Code=@id AND Revision=@revision AND Status='Open'
-            """;
-        if (Exec(sql,("id",order.Code),("table",tableId),("guests",order.Guests),("voucher",order.Voucher),
-            ("status",state),("revision",order.Revision),("paid",payment?.PaidAt),("cashier",payment?.Cashier),
-            ("subtotal",order.Subtotal),("discount",order.Discount),("total",order.Total)) != 1)
-            throw new InvalidOperationException("Đơn đã thay đổi. Hãy mở lại POS.");
 
-        Exec("DELETE FROM SaleOrderDetails WHERE OrderId=(SELECT OrderId FROM SaleOrders WHERE Code=@id)",("id",order.Code));
+        int Execute(string sql, params (string Name, object? Value)[] parameters)
+        {
+            using var command = new SqlCommand(sql, connection, tx);
+            foreach (var (name, value) in parameters)
+                command.Parameters.AddWithValue("@" + name, value ?? DBNull.Value);
+            return command.ExecuteNonQuery();
+        }
+
+        if (status == 1)
+        {
+            if (Execute("UPDATE SaleOrder SET Status='Cancelled' WHERE Code=@code AND Status='Open'", ("code", order.Code)) != 1)
+                throw new InvalidOperationException("Đơn không còn ở trạng thái đang mở.");
+            if (tableCode is not null)
+                Execute("UPDATE DiningTable SET Status='Available' WHERE Code=@code", ("code", tableCode));
+            tx.Commit();
+            return;
+        }
+
+        if (Session.EmployeeId <= 0)
+            throw new InvalidOperationException("Không xác định được nhân viên đang đăng nhập.");
+
+        object? orderId = Scalar("SELECT OrderId FROM SaleOrder WITH(UPDLOCK,HOLDLOCK) WHERE Code=@code", ("code", order.Code));
+        object? voucherId = string.IsNullOrWhiteSpace(order.Voucher)
+            ? DBNull.Value
+            : Scalar("SELECT VoucherId FROM Voucher WHERE Code=@code AND IsActive=1", ("code", order.Voucher));
+        if (!string.IsNullOrWhiteSpace(order.Voucher) && (voucherId is null || voucherId == DBNull.Value))
+            throw new InvalidOperationException("Không tìm thấy voucher đang hoạt động.");
+        if (order.Discount > 0 && string.IsNullOrWhiteSpace(order.Voucher))
+            throw new InvalidOperationException("Đơn có giảm giá nhưng không có mã voucher.");
+
+        if (orderId is null)
+        {
+            orderId = Scalar("""
+                INSERT INTO SaleOrder(Code,TableId,EmployeeId,VoucherId,Status,Subtotal,DiscountAmount,TotalAmount)
+                VALUES(@orderCode,(SELECT TableId FROM DiningTable WHERE Code=@tableCode),@employeeId,@voucherId,
+                       'Open',@subtotal,@discount,@total);
+                SELECT CAST(SCOPE_IDENTITY() AS int);
+                """, ("orderCode", order.Code), ("tableCode", tableCode), ("employeeId", Session.EmployeeId),
+                ("voucherId", voucherId), ("subtotal", order.Subtotal), ("discount", order.Discount), ("total", order.Total));
+        }
+        else
+        {
+            int updated = Execute("""
+                UPDATE SaleOrder SET TableId=(SELECT TableId FROM DiningTable WHERE Code=@tableCode),
+                    EmployeeId=@employeeId,VoucherId=@voucherId,Subtotal=@subtotal,
+                    DiscountAmount=@discount,TotalAmount=@total
+                WHERE OrderId=@orderId AND Status='Open'
+                """, ("tableCode", tableCode), ("employeeId", Session.EmployeeId), ("voucherId", voucherId),
+                ("subtotal", order.Subtotal), ("discount", order.Discount), ("total", order.Total), ("orderId", orderId));
+            if (updated != 1)
+                throw new InvalidOperationException("Đơn đã được thanh toán hoặc hủy.");
+            Execute("DELETE FROM SaleOrderDetail WHERE OrderId=@orderId", ("orderId", orderId));
+        }
+
         foreach (var line in order.Lines)
         {
-            Exec("""
-                INSERT SaleOrderDetails(OrderId,MenuItemId,ProductName,Quantity,UnitPrice,Note)
-                VALUES((SELECT OrderId FROM SaleOrders WHERE Code=@id),(SELECT MenuItemId FROM MenuItems WHERE Code=@product),
-                    @name,@qty,@price,@note)
-                """, ("id",order.Code),("product",line.ProductId),("name",line.Name),("qty",line.Quantity),
-                ("price",line.UnitPrice),("note",line.Note));
+            object? menuItemId = Scalar("SELECT MenuItemId FROM MenuItem WHERE Code=@code AND IsActive=1", ("code", line.ProductId));
+            if (menuItemId is null || menuItemId == DBNull.Value)
+                throw new InvalidOperationException($"Không tìm thấy món {line.ProductId} đang bán.");
+            Execute("""
+                INSERT INTO SaleOrderDetail(OrderId,MenuItemId,Quantity,UnitPrice,Note)
+                VALUES(@orderId,@menuItemId,@quantity,@unitPrice,@note)
+                """, ("orderId", orderId), ("menuItemId", menuItemId), ("quantity", line.Quantity),
+                ("unitPrice", line.UnitPrice), ("note", line.Note));
         }
-        if (payment != null)
-        {
-            string method = payment.Method switch
-            {
-                "Tiền mặt" => "Cash", "Chuyển khoản" => "Transfer", "Thẻ POS" => "Card",
-                _ => throw new InvalidOperationException("Phương thức thanh toán không hợp lệ.")
-            };
-            Exec("""
-                INSERT Payments(OrderId,Method,Amount,AmountReceived,PaidAt,EmployeeId,Cashier)
-                SELECT OrderId,@method,TotalAmount,@received,PaidAt,EmployeeId,@cashier FROM SaleOrders WHERE Code=@id;
-                INSERT Invoices(Code,OrderId,IssuedAt)
-                SELECT @invoice,OrderId,PaidAt FROM SaleOrders WHERE Code=@id;
-                """, ("id",order.Code),("method",method),("received",payment.Received),
-                ("cashier",payment.Cashier),("invoice",payment.Code));
-        }
+
+        if (tableCode is not null && Execute("""
+            UPDATE DiningTable SET Status='Occupied'
+            WHERE Code=@code AND IsActive=1 AND Status IN ('Available','Occupied')
+            """, ("code", tableCode)) != 1)
+            throw new InvalidOperationException("Bàn không còn khả dụng.");
+
         tx.Commit();
-    }
-
-    internal static decimal Discount(Models.Catalog.Voucher? voucher, decimal subtotal, bool takeaway)
-    {
-
-        string scope = takeaway ? "Mang về" : "Tại quán";
-        if (voucher == null || voucher.Status != "Đang hiệu lực" || subtotal < voucher.MinOrder ||
-            (voucher.Scope != "Tất cả" && voucher.Scope != scope))
-            throw new InvalidOperationException("Voucher không hợp lệ hoặc đơn chưa đủ điều kiện.");
-        decimal value = voucher.DiscountType == "TienMat" ? voucher.DiscountValue : subtotal * voucher.DiscountValue / 100;
-        if (voucher.MaxDiscount > 0) value = Math.Min(value,voucher.MaxDiscount);
-        if (value >= subtotal) throw new InvalidOperationException("Số tiền thanh toán phải lớn hơn 0.");
-        return Math.Round(value,0,MidpointRounding.AwayFromZero);
     }
 }

@@ -44,7 +44,7 @@ namespace DoAnLapTrinhTrucQuan.Forms
             btnMenuOrders.Click += (_, _) => ShowOrders();
             btnMenuInvoices.Click += (_, _) =>
             {
-                _invoices.LoadInvoices(_pos.Invoices);
+                _invoices.LoadInvoices();
                 ShowPage(_invoices, btnMenuInvoices);
             };
             btnMenuTableMap.Click += (_, _) => ShowTableMap();
