@@ -12,6 +12,42 @@ internal static class SalesStyle
         heading.ForeColor = UIHelper.TextMain;
     }
 
+    internal const int FilterWidth = 280;
+    internal const int FilterGap = 8;
+
+    internal static void FilterRow(params Control[] fields)
+    {
+        int x = 0;
+        foreach (var field in fields)
+        {
+            field.SetBounds(x, field.LogicalToDeviceUnits(6), field.LogicalToDeviceUnits(FilterWidth), field.LogicalToDeviceUnits(36));
+            x = field.Right + field.LogicalToDeviceUnits(FilterGap);
+        }
+    }
+
+    internal static void FilterGrid(TableLayoutPanel grid, int count)
+    {
+        grid.MaximumSize = new Size(grid.LogicalToDeviceUnits((FilterWidth + FilterGap) * count), 0);
+        for (int i = 0; i < count; i++)
+            grid.ColumnStyles[i] = new ColumnStyle(SizeType.Percent, 100f / count);
+        var gap = grid.LogicalToDeviceUnits(new Size(4, 6));
+        foreach (Control field in grid.Controls)
+            field.Margin = new Padding(gap.Width, gap.Height, gap.Width, gap.Height);
+    }
+
+    internal static void DialogActions(Label title, RoundedButton cancel, RoundedButton save, int saveWidth = 160)
+    {
+        title.Font = UIHelper.FontTitleMedium;
+        ActionButton(cancel);
+        ActionButton(save, true);
+        cancel.Text = "Hủy bỏ";
+        int right = save.Right;
+        int height = save.LogicalToDeviceUnits(38);
+        int width = save.LogicalToDeviceUnits(saveWidth);
+        save.SetBounds(right - width, save.Top, width, height);
+        cancel.SetBounds(save.Left - save.LogicalToDeviceUnits(120), save.Top, save.LogicalToDeviceUnits(110), height);
+    }
+
     internal static void ActionButton(RoundedButton button, bool primary = false)
     {
         button.BorderRadius = 8;

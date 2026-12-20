@@ -461,7 +461,7 @@ namespace DoAnLapTrinhTrucQuan
             pnlCashBody.SetBounds(14, 44, botRightW - 28, 180);
             foreach (Control c in pnlCashBody.Controls) c.Width = pnlCashBody.Width;
             pnlCashFooter.SetBounds(14, 228, botRightW - 28, 48);
-            btnXacNhanKetCa.Location = new Point(pnlCashFooter.Width - btnXacNhanKetCa.Width - 8, 9);
+            btnXacNhanKetCa.SetBounds(pnlCashFooter.Width - 164, 6, 156, 36);
         }
 
         // ─── Custom Paint: Hourly Bar Chart ───────────────────────────────────

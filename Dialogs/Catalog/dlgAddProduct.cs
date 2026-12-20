@@ -101,6 +101,7 @@ namespace DoAnLapTrinhTrucQuan.Dialogs
         public dlgAddProduct()
         {
             InitializeComponent();
+            SalesStyle.DialogActions(lblTitle, btnCancel, btnSave);
             InitializeData();
         }
 

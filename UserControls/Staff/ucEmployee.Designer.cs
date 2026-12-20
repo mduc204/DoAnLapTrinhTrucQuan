@@ -74,16 +74,6 @@ namespace DoAnLapTrinhTrucQuan
             picAvt = new PictureBox();
             LbTennvmain = new Label();
             lbManvmain = new Label();
-            pnlTongnhanvien = new Panel();
-            picTongnhanvien = new PictureBox();
-            lbNhanvientong = new Label();
-            lbSoluongtongnhanvien = new Label();
-            lbTongnhanvien = new Label();
-            pnlDanglamviec = new Panel();
-            picDanglamviec = new PictureBox();
-            lbNhanvienlamviec = new Label();
-            label1 = new Label();
-            lbDanglamviec = new Label();
             pnlTrong = new Panel();
             pnlDanhsachnhanvien.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)dgvNhanvien).BeginInit();
@@ -94,10 +84,6 @@ namespace DoAnLapTrinhTrucQuan
             pnlChinhsua.SuspendLayout();
             pnlHeaderchinhsua.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)picAvt).BeginInit();
-            pnlTongnhanvien.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)picTongnhanvien).BeginInit();
-            pnlDanglamviec.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)picDanglamviec).BeginInit();
             SuspendLayout();
             // 
             // lbQuanlynhanvien
@@ -316,8 +302,6 @@ namespace DoAnLapTrinhTrucQuan
             cbVaitro.Size = new Size(122, 28);
             cbVaitro.TabIndex = 9;
             // 
-            // 
-            // 
             // pnlTrangthai
             // 
             pnlTrangthai.BackColor = Color.Transparent;
@@ -348,8 +332,6 @@ namespace DoAnLapTrinhTrucQuan
             cbTrangthai.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
             cbTrangthai.Size = new Size(128, 28);
             cbTrangthai.TabIndex = 10;
-            // 
-            // 
             // 
             // pnlChinhsua
             // 
@@ -664,116 +646,6 @@ namespace DoAnLapTrinhTrucQuan
             lbManvmain.TabIndex = 5;
             lbManvmain.Text = "NV001";
             // 
-            // pnlTongnhanvien
-            // 
-            pnlTongnhanvien.BackColor = Color.White;
-            pnlTongnhanvien.Controls.Add(picTongnhanvien);
-            pnlTongnhanvien.Controls.Add(lbNhanvientong);
-            pnlTongnhanvien.Controls.Add(lbSoluongtongnhanvien);
-            pnlTongnhanvien.Controls.Add(lbTongnhanvien);
-            pnlTongnhanvien.Location = new Point(18, 762);
-            pnlTongnhanvien.Name = "pnlTongnhanvien";
-            pnlTongnhanvien.Size = new Size(316, 112);
-            pnlTongnhanvien.TabIndex = 9;
-            // 
-            // picTongnhanvien
-            // 
-            picTongnhanvien.Image = Properties.Resources.icTongnhanvien;
-            picTongnhanvien.Location = new Point(227, 31);
-            picTongnhanvien.Name = "picTongnhanvien";
-            picTongnhanvien.Size = new Size(60, 60);
-            picTongnhanvien.SizeMode = PictureBoxSizeMode.Zoom;
-            picTongnhanvien.TabIndex = 14;
-            picTongnhanvien.TabStop = false;
-            // 
-            // lbNhanvientong
-            // 
-            lbNhanvientong.AutoSize = true;
-            lbNhanvientong.Font = new Font("Segoe UI", 10.8F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            lbNhanvientong.ForeColor = Color.FromArgb(80, 68, 66);
-            lbNhanvientong.Location = new Point(66, 66);
-            lbNhanvientong.Name = "lbNhanvientong";
-            lbNhanvientong.Size = new Size(88, 25);
-            lbNhanvientong.TabIndex = 13;
-            lbNhanvientong.Text = "nhân viên";
-            // 
-            // lbSoluongtongnhanvien
-            // 
-            lbSoluongtongnhanvien.AutoSize = true;
-            lbSoluongtongnhanvien.Font = new Font("Segoe UI", 24F, FontStyle.Bold);
-            lbSoluongtongnhanvien.ForeColor = Color.FromArgb(39, 19, 16);
-            lbSoluongtongnhanvien.Location = new Point(30, 43);
-            lbSoluongtongnhanvien.Name = "lbSoluongtongnhanvien";
-            lbSoluongtongnhanvien.Size = new Size(46, 54);
-            lbSoluongtongnhanvien.TabIndex = 12;
-            lbSoluongtongnhanvien.Text = "8";
-            // 
-            // lbTongnhanvien
-            // 
-            lbTongnhanvien.AutoSize = true;
-            lbTongnhanvien.Font = new Font("Segoe UI Semibold", 13.8F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            lbTongnhanvien.ForeColor = Color.FromArgb(80, 68, 66);
-            lbTongnhanvien.Location = new Point(20, 12);
-            lbTongnhanvien.Name = "lbTongnhanvien";
-            lbTongnhanvien.Size = new Size(188, 31);
-            lbTongnhanvien.TabIndex = 11;
-            lbTongnhanvien.Text = "TỔNG NHÂN SỰ";
-            // 
-            // pnlDanglamviec
-            // 
-            pnlDanglamviec.BackColor = Color.White;
-            pnlDanglamviec.Controls.Add(picDanglamviec);
-            pnlDanglamviec.Controls.Add(lbNhanvienlamviec);
-            pnlDanglamviec.Controls.Add(label1);
-            pnlDanglamviec.Controls.Add(lbDanglamviec);
-            pnlDanglamviec.Location = new Point(370, 762);
-            pnlDanglamviec.Name = "pnlDanglamviec";
-            pnlDanglamviec.Size = new Size(318, 112);
-            pnlDanglamviec.TabIndex = 10;
-            // 
-            // picDanglamviec
-            // 
-            picDanglamviec.Image = Properties.Resources.icDanglamviec;
-            picDanglamviec.Location = new Point(231, 31);
-            picDanglamviec.Name = "picDanglamviec";
-            picDanglamviec.Size = new Size(60, 60);
-            picDanglamviec.SizeMode = PictureBoxSizeMode.Zoom;
-            picDanglamviec.TabIndex = 15;
-            picDanglamviec.TabStop = false;
-            // 
-            // lbNhanvienlamviec
-            // 
-            lbNhanvienlamviec.AutoSize = true;
-            lbNhanvienlamviec.Font = new Font("Segoe UI", 10.8F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            lbNhanvienlamviec.ForeColor = Color.FromArgb(80, 68, 66);
-            lbNhanvienlamviec.Location = new Point(70, 66);
-            lbNhanvienlamviec.Name = "lbNhanvienlamviec";
-            lbNhanvienlamviec.Size = new Size(88, 25);
-            lbNhanvienlamviec.TabIndex = 14;
-            lbNhanvienlamviec.Text = "nhân viên";
-            // 
-            // label1
-            // 
-            label1.AutoSize = true;
-            label1.Font = new Font("Segoe UI", 24F, FontStyle.Bold);
-            label1.ForeColor = Color.FromArgb(39, 19, 16);
-            label1.Location = new Point(29, 43);
-            label1.Name = "label1";
-            label1.Size = new Size(46, 54);
-            label1.TabIndex = 13;
-            label1.Text = "6";
-            // 
-            // lbDanglamviec
-            // 
-            lbDanglamviec.AutoSize = true;
-            lbDanglamviec.Font = new Font("Segoe UI Semibold", 13.8F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            lbDanglamviec.ForeColor = Color.FromArgb(80, 68, 66);
-            lbDanglamviec.Location = new Point(18, 12);
-            lbDanglamviec.Name = "lbDanglamviec";
-            lbDanglamviec.Size = new Size(187, 31);
-            lbDanglamviec.TabIndex = 12;
-            lbDanglamviec.Text = "ĐANG LÀM VIỆC";
-            // 
             // pnlTrong
             // 
             pnlTrong.Location = new Point(1174, 95);
@@ -786,8 +658,6 @@ namespace DoAnLapTrinhTrucQuan
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = UIHelper.BgMain;
-            Controls.Add(pnlDanglamviec);
-            Controls.Add(pnlTongnhanvien);
             Controls.Add(pnlChinhsua);
             Controls.Add(pnlDanhsachnhanvien);
             Controls.Add(btnXuatexcelnhanvien);
@@ -807,12 +677,6 @@ namespace DoAnLapTrinhTrucQuan
             pnlHeaderchinhsua.ResumeLayout(false);
             pnlHeaderchinhsua.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)picAvt).EndInit();
-            pnlTongnhanvien.ResumeLayout(false);
-            pnlTongnhanvien.PerformLayout();
-            ((System.ComponentModel.ISupportInitialize)picTongnhanvien).EndInit();
-            pnlDanglamviec.ResumeLayout(false);
-            pnlDanglamviec.PerformLayout();
-            ((System.ComponentModel.ISupportInitialize)picDanglamviec).EndInit();
             ResumeLayout(false);
             PerformLayout();
         }
@@ -860,16 +724,6 @@ namespace DoAnLapTrinhTrucQuan
         private DataGridViewTextBoxColumn VaiTro;
         private DataGridViewTextBoxColumn TrangThai;
         private TextBox tbUsername;
-        private Panel pnlTongnhanvien;
-        private Panel pnlDanglamviec;
-        private Label lbSoluongtongnhanvien;
-        private Label lbTongnhanvien;
-        private Label label1;
-        private Label lbDanglamviec;
-        private Label lbNhanvientong;
-        private Label lbNhanvienlamviec;
-        private PictureBox picTongnhanvien;
-        private PictureBox picDanglamviec;
         private Panel pnlTrong;
     }
 }

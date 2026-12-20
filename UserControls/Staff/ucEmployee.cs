@@ -18,6 +18,7 @@ namespace DoAnLapTrinhTrucQuan
         private readonly AccountBLL _accountBll = new();
         private readonly RoundedButton btnXoa = new() { Text = "Xóa" };
         private List<EmployeeAccount> employees = new();
+        private readonly Label lblEmployeeStats = new() { AutoSize = true, Font = UIHelper.FontSmall, ForeColor = UIHelper.TextMuted };
         private bool refreshing;
         private EmployeeAccount? SelectedEmployee => dgvNhanvien.SelectedRows.Count == 0
             ? null : dgvNhanvien.SelectedRows[0].Tag as EmployeeAccount;
@@ -28,13 +29,15 @@ namespace DoAnLapTrinhTrucQuan
             int height = Math.Max(240, ClientSize.Height - 84);
             int detailWidth = LogicalToDeviceUnits(408);
             int listWidth = Math.Max(320, right - detailWidth - 28);
-            lbQuanlynhanvien.Location = new Point(16, 20);
+            lbQuanlynhanvien.Location = new Point(16, 10);
+            lblEmployeeStats.Location = new Point(19, 44);
+            pnlSearchnhanvien.SetBounds(12, 68, right - 12, LogicalToDeviceUnits(48));
             btnXuatexcelnhanvien.SetBounds(right - 120, 20, 120, 36);
             btnThemnhanvien.SetBounds(right - 288, 20, 160, 36);
-            pnlDanhsachnhanvien.SetBounds(16, 68, listWidth, height - 96);
-            pnlTongnhanvien.Location = new Point(16, pnlDanhsachnhanvien.Bottom + 12);
-            pnlDanglamviec.Location = new Point(pnlTongnhanvien.Right + 12, pnlTongnhanvien.Top);
-            pnlChinhsua.SetBounds(right - detailWidth, 68, detailWidth, height);
+            int top = pnlSearchnhanvien.Bottom;
+            height -= top - 68;
+            pnlDanhsachnhanvien.SetBounds(16, top, listWidth, height);
+            pnlChinhsua.SetBounds(right - detailWidth, top, detailWidth, height);
             pnlTrong.Bounds = pnlChinhsua.Bounds;
         }
 
@@ -49,18 +52,29 @@ namespace DoAnLapTrinhTrucQuan
 
         private void SetupStyles()
         {
+            Controls.Add(lblEmployeeStats);
+            Controls.Add(pnlSearchnhanvien);
+            pnlSearchnhanvien.Dock = DockStyle.None;
+            pnlSearchnhanvien.Padding = Padding.Empty;
+            SalesStyle.FilterGrid(tlpFilter, 3);
             SalesStyle.Filter(cbVaitro, "Vai trò");
             SalesStyle.Filter(cbTrangthai, "Trạng thái");
             pnlChinhsua.Controls.Add(btnXoa);
             SalesStyle.ActionButton(btnXoa);
             btnXoa.ForeColor = UIHelper.DangerRed;
+            lbTaikhoanvabaomat.Visible = false;
+            int offset = lbTendangnhap.Top - lbTaikhoanvabaomat.Top;
+            lbTendangnhap.Top -= offset;
+            tbUsername.Top = lbTendangnhap.Bottom + 2;
+            btnDatlaimatkhau.Top = tbUsername.Bottom + 8;
+            btnLuu.Top = btnDatlaimatkhau.Bottom + 8;
             btnLuu.Text = "Lưu";
             int gap = btnKhoa.Left - btnLuu.Right;
             int width = (btnHuy.Right - btnLuu.Left - 3 * gap) / 4;
             int x = btnLuu.Left;
             foreach (var button in new[] { btnLuu, btnKhoa, btnXoa, btnHuy })
             {
-                button.SetBounds(x, btnLuu.Top, width, btnLuu.Height);
+                button.SetBounds(x, btnLuu.Top, width, LogicalToDeviceUnits(36));
                 x += width + gap;
             }
             dgvNhanvien.AllowUserToDeleteRows = false;
@@ -140,8 +154,8 @@ namespace DoAnLapTrinhTrucQuan
             {
                 employees.Clear();
                 RunAction(() => employees = _accountBll.GetEmployees());
-                lbSoluongtongnhanvien.Text = employees.Count.ToString();
-                label1.Text = employees.Count(e => e.IsActive).ToString();
+                int active = employees.Count(e => e.IsActive);
+                lblEmployeeStats.Text = $"{employees.Count} nhân viên  ·  {active} đang làm việc  ·  {employees.Count - active} tạm khóa";
                 if (resetFilters)
                 {
                     tbSearch.Text = string.Empty;
@@ -377,8 +391,7 @@ namespace DoAnLapTrinhTrucQuan
             SetRoundedCorners(pnlDanhsachnhanvien, 14);
             SetRoundedCorners(pnlChinhsua, 14);
             SetRoundedCorners(pnlHeaderchinhsua, 12);
-            SetRoundedCorners(pnlTongnhanvien, 12);
-            SetRoundedCorners(pnlDanglamviec, 12);
+
 
             foreach (var button in new[] { btnThemnhanvien, btnXuatexcelnhanvien, btnDatlaimatkhau, btnLuu, btnKhoa, btnXoa, btnHuy })
             {

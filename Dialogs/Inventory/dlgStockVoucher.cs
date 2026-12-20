@@ -21,6 +21,7 @@ namespace DoAnLapTrinhTrucQuan.Forms
         public dlgStockVoucher(Ingredient ingredient, bool isImport, string currentUser = "Nguyễn Văn Hưng")
         {
             InitializeComponent();
+            SalesStyle.DialogActions(lblHeaderTitle, btnHuy, btnXacNhan);
             _ingredient = ingredient;
             _isImport = isImport;
 
@@ -46,10 +47,12 @@ namespace DoAnLapTrinhTrucQuan.Forms
                 }
 
                 nudSoLuong.Maximum = Math.Max(1000000, ingredient.StockQuantity);
-                nudSoLuong.Value = Math.Min(ingredient.StockQuantity > 0 ? 1 : 0, ingredient.StockQuantity);
+                nudSoLuong.Value = nudSoLuong.Minimum;
 
                 btnXacNhan.Text = "Xác nhận xuất";
-                btnXacNhan.BackColor = Color.FromArgb(180, 50, 40);
+                btnXacNhan.NormalBackColor = UIHelper.DangerRed;
+                btnXacNhan.HoverBackColor = Color.FromArgb(180, 50, 40);
+                btnXacNhan.DownBackColor = Color.FromArgb(160, 40, 30);
             }
 
             btnXacNhan.Click += BtnXacNhan_Click;
