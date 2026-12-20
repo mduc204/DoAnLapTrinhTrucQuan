@@ -24,6 +24,8 @@ namespace DoAnLapTrinhTrucQuan
         public ucEmployee()
         {
             InitializeComponent();
+            Resize += (_, _) => LayoutResponsive();
+            LayoutResponsive();
             UIHelper.StyleDataGridView(dgvNhanvien);
             dgvNhanvien.DefaultCellStyle.BackColor = Color.White;
             dgvNhanvien.DefaultCellStyle.SelectionBackColor = UIHelper.RowSelected;
@@ -63,6 +65,62 @@ namespace DoAnLapTrinhTrucQuan
             pnlTrong.Visible = false;
             dgvNhanvien.Rows[0].Selected = true;
             LoadSelectedEmployee();
+        }
+
+        private void LayoutResponsive()
+        {
+            const int margin = 18;
+            const int gap = 20;
+            const int contentTop = 95;
+
+            int availableWidth = Math.Max(0, ClientSize.Width - margin * 2 - gap);
+            int editorWidth = Math.Min(447, Math.Max(360, (int)(availableWidth * 0.35)));
+            int listWidth = Math.Max(0, availableWidth - editorWidth);
+            int listHeight = Math.Max(300, ClientSize.Height - contentTop - 150);
+            int editorHeight = Math.Max(779, ClientSize.Height - contentTop - 20);
+
+            pnlDanhsachnhanvien.Location = new Point(margin, contentTop);
+            pnlDanhsachnhanvien.Size = new Size(listWidth, listHeight);
+            pnlChinhsua.Location = new Point(margin + listWidth + gap, contentTop);
+            pnlChinhsua.Size = new Size(editorWidth, editorHeight);
+            pnlTrong.Location = pnlChinhsua.Location;
+            pnlTrong.Size = pnlChinhsua.Size;
+
+            btnXuatexcelnhanvien.Location = new Point(Math.Max(margin, ClientSize.Width - margin - btnXuatexcelnhanvien.Width), 26);
+            btnThemnhanvien.Location = new Point(Math.Max(margin, btnXuatexcelnhanvien.Left - 15 - btnThemnhanvien.Width), 25);
+
+            int cardWidth = Math.Max(180, (listWidth - 18) / 2);
+            int cardTop = contentTop + listHeight + 18;
+            pnlTongnhanvien.Location = new Point(margin, cardTop);
+            pnlTongnhanvien.Size = new Size(cardWidth, 112);
+            picTongnhanvien.Location = new Point(cardWidth - picTongnhanvien.Width - 29, picTongnhanvien.Top);
+            pnlDanglamviec.Location = new Point(margin + cardWidth + 18, cardTop);
+            pnlDanglamviec.Size = new Size(cardWidth, 112);
+            picDanglamviec.Location = new Point(cardWidth - picDanglamviec.Width - 27, picDanglamviec.Top);
+
+            int fieldWidth = Math.Max(0, editorWidth - pnlChinhsua.Padding.Horizontal);
+            foreach (Control control in new Control[] { tbHoten, textBox2, tbEmail, tbVaitro, tbUsername, btnDatlaimatkhau })
+                control.Width = fieldWidth;
+            pnlHeaderchinhsua.Width = fieldWidth;
+            LbTennvmain.AutoSize = false;
+            LbTennvmain.Width = Math.Max(80, fieldWidth - LbTennvmain.Left - 8);
+            LbTennvmain.AutoEllipsis = true;
+
+            int halfFieldWidth = Math.Max(0, (fieldWidth - 16) / 2);
+            tbManhanvien.Width = halfFieldWidth;
+            dateTimePicker1.Location = new Point(tbManhanvien.Left + halfFieldWidth + 16, dateTimePicker1.Top);
+            dateTimePicker1.Width = halfFieldWidth;
+
+            int buttonGap = 6;
+            int saveWidth = Math.Max(110, (fieldWidth - buttonGap * 2) * 46 / 100);
+            int lockWidth = Math.Max(80, (fieldWidth - buttonGap * 2) * 26 / 100);
+            btnLuu.Location = new Point(20, btnLuu.Top);
+            btnLuu.Width = saveWidth;
+            btnKhoa.Location = new Point(btnLuu.Right + buttonGap, btnKhoa.Top);
+            btnKhoa.Width = lockWidth;
+            btnHuy.Location = new Point(btnKhoa.Right + buttonGap, btnHuy.Top);
+            btnHuy.Width = Math.Max(70, fieldWidth - (btnHuy.Left - 20));
+            btnDatlaimatkhau.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
         }
 
         private void LoadSelectedEmployee()
