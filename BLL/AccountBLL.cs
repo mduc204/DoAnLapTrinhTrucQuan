@@ -58,6 +58,31 @@ namespace DoAnLapTrinhTrucQuan.BLL
             }
         }
 
+        public List<EmployeeAccount> GetEmployees() => _accountDal.GetAllEmployee();
+
+        public bool UpdateEmployee(EmployeeAccount employee, string name, string phone, string email,
+            DateTime hireDate, int roleId, out string error)
+        {
+            if (employee.EmployeeId == Session.EmployeeId && roleId != employee.RoleId)
+            {
+                error = "Không thể đổi vai trò của tài khoản đang đăng nhập.";
+                return false;
+            }
+            if (_accountDal.ExistsPhoneOrEmailForOther(employee.EmployeeId, phone, email, out string conflict))
+            {
+                error = $"{conflict} đã được sử dụng bởi nhân viên khác.";
+                return false;
+            }
+            error = "Không thể cập nhật nhân viên.";
+            return _accountDal.UpdateEmployee(employee.EmployeeId, name, phone, email, hireDate, roleId);
+        }
+
+        public bool SetEmployeeActive(int id, bool active) =>
+            id != Session.EmployeeId && _accountDal.SetEmployeeActive(id, active);
+
+        public bool DeleteEmployee(int id) =>
+            id != Session.EmployeeId && _accountDal.DeleteEmployee(id);
+
         public bool CreateEmployee(EmployeeAccount employee, string password, out string errorMessage)
         {
             errorMessage = string.Empty;
