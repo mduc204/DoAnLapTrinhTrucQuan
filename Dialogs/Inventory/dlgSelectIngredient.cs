@@ -21,6 +21,7 @@ namespace DoAnLapTrinhTrucQuan.Dialogs
         public dlgSelectIngredient(string productId = "")
         {
             InitializeComponent();
+            SalesStyle.DialogActions(lblTitle, btnCancel, btnConfirm);
             _productId = productId;
             _Ingredient = new InventoryBLL().LoadIngredient();
 

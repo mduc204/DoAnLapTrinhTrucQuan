@@ -21,8 +21,8 @@ namespace DoAnLapTrinhTrucQuan.Forms
             lblHeaderSub = new System.Windows.Forms.Label();
             lblHeaderTitle = new System.Windows.Forms.Label();
             pnlFooter = new System.Windows.Forms.Panel();
-            btnXacNhan = new System.Windows.Forms.Button();
-            btnHuy = new System.Windows.Forms.Button();
+            btnXacNhan = new DoAnLapTrinhTrucQuan.Helpers.RoundedButton();
+            btnHuy = new DoAnLapTrinhTrucQuan.Helpers.RoundedButton();
             pnlBody = new System.Windows.Forms.Panel();
             lblThongTinTon = new System.Windows.Forms.Label();
             lblSoLuong = new System.Windows.Forms.Label();
@@ -369,8 +369,8 @@ namespace DoAnLapTrinhTrucQuan.Forms
         private System.Windows.Forms.Label lblHeaderTitle;
         private System.Windows.Forms.Label lblHeaderSub;
         private System.Windows.Forms.Panel pnlFooter;
-        private System.Windows.Forms.Button btnXacNhan;
-        private System.Windows.Forms.Button btnHuy;
+        private DoAnLapTrinhTrucQuan.Helpers.RoundedButton btnXacNhan;
+        private DoAnLapTrinhTrucQuan.Helpers.RoundedButton btnHuy;
         private System.Windows.Forms.Panel pnlBody;
         private System.Windows.Forms.Label lblThongTinTon;
         private System.Windows.Forms.Label lblSoLuong;
