@@ -55,19 +55,18 @@ internal static class SalesStyle
             button.Margin = new Padding(4, 8, 4, 8);
     }
 
-    internal static void Filter(Panel panel, Label label, Control input)
+    internal static void Filter(Control input, string name)
     {
-        panel.Padding = Padding.Empty;
-        label.AutoSize = true;
-        label.Font = UIHelper.FontSmallBold;
-        label.ForeColor = UIHelper.TextMuted;
+        var panel = input.Parent!;
+        input.AccessibleName = name;
         input.Font = UIHelper.FontRegular;
         input.Anchor = AnchorStyles.Top | AnchorStyles.Left;
+        input.Dock = DockStyle.None;
         void Align()
         {
-            label.Location = new Point(10, (panel.Height - label.Height) / 2);
-            int left = label.Right + 6;
-            input.SetBounds(left, (panel.Height - input.Height) / 2, Math.Max(1, panel.Width - left - 8), input.Height);
+            int inset = input.LogicalToDeviceUnits(8);
+            input.SetBounds(inset, (panel.Height - input.Height) / 2,
+                Math.Max(1, panel.Width - 2 * inset), input.Height);
         }
         panel.Resize += (_, _) => Align();
         Align();

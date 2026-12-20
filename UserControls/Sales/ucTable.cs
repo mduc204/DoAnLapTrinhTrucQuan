@@ -31,7 +31,8 @@ namespace DoAnLapTrinhTrucQuan
 
         private readonly List<TableInfo> allTables = new();
         private TableInfo? selectedTable;
-        private string activeFilter = "Tất cả";
+        private const string AllZones = "Tất cả khu vực";
+        private string activeFilter = AllZones;
         private bool updatingFilterOptions;
 
         private static readonly Color Espresso = UIHelper.TextMain;
@@ -52,6 +53,7 @@ namespace DoAnLapTrinhTrucQuan
         public ucTable()
         {
             InitializeComponent();
+            SalesStyle.Filter(cboFilterZone, "Vị trí");
             BackColor = pnlToolbar.BackColor = pnlTitleRow.BackColor = UIHelper.BgMain;
             lblPageTitle.Font = UIHelper.FontTitleLarge;
             lblPageTitle.ForeColor = UIHelper.TextMain;
@@ -162,7 +164,7 @@ namespace DoAnLapTrinhTrucQuan
         {
             var filters = new[]
             {
-                (Label: "Tất cả", Count: allTables.Count),
+                (Label: AllZones, Count: allTables.Count),
                 (Label: "Tầng 1", Count: allTables.Count(t => t.KhuVuc.StartsWith("Tầng 1"))),
                 (Label: "Tầng 2", Count: allTables.Count(t => t.KhuVuc.StartsWith("Tầng 2"))),
                 (Label: "Sân vườn", Count: allTables.Count(t => t.KhuVuc.StartsWith("Sân vườn"))),
@@ -194,7 +196,7 @@ namespace DoAnLapTrinhTrucQuan
         {
             string search = txtSearch.Text.Trim().ToLower();
             var filtered = allTables.AsEnumerable();
-            if (activeFilter != "Tất cả")
+            if (activeFilter != AllZones)
                 filtered = filtered.Where(t => t.KhuVuc.StartsWith(activeFilter));
             if (!string.IsNullOrEmpty(search))
                 filtered = filtered.Where(t => t.Ma.ToLower().Contains(search) || t.TenHienThi.ToLower().Contains(search));
@@ -292,7 +294,7 @@ namespace DoAnLapTrinhTrucQuan
                     1 => "Tầng 1",
                     2 => "Tầng 2",
                     3 => "Sân vườn",
-                    _ => "Tất cả"
+                    _ => AllZones
                 };
                 LoadTableList();
             };
@@ -569,7 +571,7 @@ namespace DoAnLapTrinhTrucQuan
             if (!Write("INSERT INTO DiningTable(Code,AreaId,Capacity,Status) VALUES(@id,(SELECT AreaId FROM Area WHERE Name=@area AND IsActive=1),@capacity,'Available')",
                 new("@id", newMa), new("@area", newTable.KhuVuc), new("@capacity", newTable.SucChua))) return;
             allTables.Add(newTable);
-            activeFilter = "Tất cả";
+            activeFilter = AllZones;
             LoadDetail(newTable);
             BuildFilterComboBox();
             LoadTableList();

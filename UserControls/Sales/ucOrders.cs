@@ -19,15 +19,13 @@ public partial class ucOrders : UserControl
         InitializeComponent();
         SalesStyle.Header(tlpPage, tlpHeader);
         foreach (Control filter in tlpFilters.Controls) filter.Margin = new Padding(4, 6, 4, 6);
-        tlpFilters.ColumnStyles[0].SizeType = SizeType.Percent;
-        tlpFilters.ColumnStyles[0].Width = 100;
-        tlpFilters.ColumnStyles[4].Width = 0;
-        tlpFilters.ColumnStyles[1].Width = 232;
-        tlpFilters.ColumnStyles[2].Width = 245;
-        tlpFilters.ColumnStyles[3].Width = 205;
-        SalesStyle.Filter(pnlServiceFilter, lblServiceFilter, cboService);
-        SalesStyle.Filter(pnlPaymentFilter, lblPaymentFilter, cboPayment);
-        SalesStyle.Filter(pnlKitchenFilter, lblKitchenFilter, cboKitchen);
+        tlpFilters.ColumnStyles[0] = new ColumnStyle(SizeType.Percent, 34);
+        for (int i = 1; i <= 3; i++)
+            tlpFilters.ColumnStyles[i] = new ColumnStyle(SizeType.Percent, 22);
+        tlpFilters.ColumnStyles[4] = new ColumnStyle(SizeType.Absolute, 0);
+        SalesStyle.Filter(cboService, "Hình thức");
+        SalesStyle.Filter(cboPayment, "Trạng thái");
+        SalesStyle.Filter(cboKitchen, "Tiến độ");
         foreach (var column in new[] { "Mã đơn", "Giờ vào", "Bàn / Kênh", "Tổng tiền", "Bếp / Bar", "Thanh toán" })
             dgvOrders.Columns.Add("col" + dgvOrders.Columns.Count, column);
         dgvItems.Columns.Add("colItem", "Tên món");

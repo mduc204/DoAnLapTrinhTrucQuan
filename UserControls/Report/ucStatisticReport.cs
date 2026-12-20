@@ -432,21 +432,22 @@ namespace DoAnLapTrinhTrucQuan
             }
 
             // Middle charts row
-            pnlChartsRow.Width = innerW;
+            pnlChartsRow.Size = new Size(innerW, 322);
             int leftW = (int)(innerW * 0.63);
             int rightW = innerW - leftW - 12;
-            pnlHourlyCard.SetBounds(0, 0, leftW, 290);
+            pnlHourlyCard.SetBounds(0, 0, leftW, 322);
             lblHourlyLegend.Location = new Point(leftW - lblHourlyLegend.Width - 16, 15);
-            pnlHourlyChart.SetBounds(14, 44, leftW - 28, 232);
+            pnlHourlyChart.SetBounds(14, 44, leftW - 28, 264);
 
-            pnlPaymentCard.SetBounds(leftW + 12, 0, rightW, 290);
+            pnlPaymentCard.SetBounds(leftW + 12, 0, rightW, 322);
             lblPaymentBadge.Location = new Point(rightW - lblPaymentBadge.Width - 16, 13);
-            pnlDonutChart.SetBounds(14, 42, rightW - 28, 128);
-            pnlPaymentList.SetBounds(14, 174, rightW - 28, 106);
+            pnlDonutChart.SetBounds(14, 42, rightW - 28, 160);
+            pnlPaymentList.SetBounds(14, 206, rightW - 28, 106);
             foreach (Control row in pnlPaymentList.Controls) row.Width = pnlPaymentList.Width;
 
             // Bottom row
-            pnlBottomRow.Width = innerW;
+            pnlBottomRow.SetBounds(pnlChartsRow.Left, pnlChartsRow.Bottom + 12, innerW, 286);
+            pnlContainer.Height = pnlBottomRow.Bottom + 16;
             int botLeftW = (int)(innerW * 0.62);
             int botRightW = innerW - botLeftW - 12;
             pnlTop5Card.SetBounds(0, 0, botLeftW, 286);
@@ -560,7 +561,7 @@ namespace DoAnLapTrinhTrucQuan
             var rect = new Rectangle((pnlDonutChart.Width - size) / 2, (pnlDonutChart.Height - size) / 2, size, size);
 
             float startAngle = -90f;
-            float thickness = size * 0.22f;
+            float thickness = size * 0.18f;
 
             foreach (var p in currentData.Payments)
             {
@@ -572,7 +573,7 @@ namespace DoAnLapTrinhTrucQuan
                 startAngle += sweep;
             }
 
-            var centerFmt = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
+            using var centerFmt = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
             string mainVal = currentData.NetRevenue >= 1_000_000m
                 ? $"{currentData.NetRevenue / 1_000_000m:0.##}M"
                 : $"{currentData.NetRevenue / 1000m:0}K";

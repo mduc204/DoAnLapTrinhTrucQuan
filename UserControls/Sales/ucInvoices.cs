@@ -15,27 +15,39 @@ public partial class ucInvoices : UserControl
 
     private void LayoutFilters()
     {
-        int width = tlpPage.ClientSize.Width;
-        bool wrap = width < 1100;
-        int height = wrap ? 92 : 48;
-        if (tlpPage.RowStyles[1].Height != height) tlpPage.RowStyles[1].Height = height;
-        int right = width - 4;
-        pnlDateTo.SetBounds(right - 200, wrap ? 50 : 6, 200, 36);
-        pnlDateFrom.SetBounds(right - 408, wrap ? 50 : 6, 200, 36);
-        if (!wrap) right -= 416;
-        pnlMethodFilter.SetBounds(right - 256, 6, 256, 36);
-        pnlServiceFilter.SetBounds(right - 488, 6, 224, 36);
-        txtSearch.SetBounds(4, 6, Math.Max(80, right - 500), 36);
+        int gap = LogicalToDeviceUnits(8);
+        int width = tlpPage.ClientSize.Width - gap;
+        if (width <= 0) return;
+
+        int dateWidth = LogicalToDeviceUnits(144);
+        int separator = gap * 3;
+        int datesWidth = dateWidth * 2 + separator;
+        bool wrap = width < LogicalToDeviceUnits(864);
+        int fieldsWidth = wrap ? width : width - datesWidth - gap;
+        int filterWidth = (fieldsWidth - 2 * gap) * 3 / 10;
+        int searchWidth = fieldsWidth - 2 * (filterWidth + gap);
+        int left = gap / 2;
+        int height = LogicalToDeviceUnits(36);
+        int top = LogicalToDeviceUnits(6);
+        int dateTop = wrap ? top + height + gap : top;
+        tlpPage.RowStyles[1].Height = dateTop + height + top;
+
+        txtSearch.SetBounds(left, top, searchWidth, height);
+        pnlServiceFilter.SetBounds(txtSearch.Right + gap, top, filterWidth, height);
+        pnlMethodFilter.SetBounds(pnlServiceFilter.Right + gap, top, filterWidth, height);
+        pnlDateFrom.SetBounds(left + width - datesWidth, dateTop, dateWidth, height);
+        lblDateSeparator.SetBounds(pnlDateFrom.Right, dateTop, separator, height);
+        pnlDateTo.SetBounds(lblDateSeparator.Right, dateTop, dateWidth, height);
     }
 
     public ucInvoices()
     {
         InitializeComponent();
         SalesStyle.Header(tlpPage, tlpHeader);
-        SalesStyle.Filter(pnlServiceFilter, lblServiceFilter, cboService);
-        SalesStyle.Filter(pnlMethodFilter, lblMethodFilter, cboMethod);
-        SalesStyle.Filter(pnlDateFrom, lblDateFrom, dtpFrom);
-        SalesStyle.Filter(pnlDateTo, lblDateTo, dtpTo);
+        SalesStyle.Filter(cboService, "Hình thức");
+        SalesStyle.Filter(cboMethod, "Phương thức");
+        SalesStyle.Filter(dtpFrom, "Từ ngày");
+        SalesStyle.Filter(dtpTo, "Đến ngày");
         tlpPage.SizeChanged += (_, _) => LayoutFilters();
         LayoutFilters();
         foreach (string header in Headers) dgvInvoices.Columns.Add("col" + dgvInvoices.Columns.Count, header);
@@ -62,8 +74,6 @@ public partial class ucInvoices : UserControl
         SalesStyle.ActionButton(btnPrint);
         cboMethod.Items.AddRange(["Mọi phương thức", "Tiền mặt", "Chuyển khoản", "Thẻ POS"]);
         cboMethod.SelectedIndex = cboService.SelectedIndex = 0;
-        dtpFrom.AccessibleName = "Từ ngày";
-        dtpTo.AccessibleName = "Đến ngày";
         dtpFrom.Value = DateTime.Today.AddDays(-30);
         dtpTo.Value = DateTime.Today;
         dtpFrom.ValueChanged += (_, _) => LoadInvoices();

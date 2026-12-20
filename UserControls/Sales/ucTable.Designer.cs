@@ -78,7 +78,6 @@ namespace DoAnLapTrinhTrucQuan
             txtSearch = new TextBox();
             lblSearchIcon = new Label();
             pnlFilterCombo = new Panel();
-            lblPrefixPosition = new Label();
             cboFilterZone = new ComboBox();
             pnlGap = new Panel();
             pnlDetail = new Panel();
@@ -952,9 +951,8 @@ namespace DoAnLapTrinhTrucQuan
             // pnlFilterCombo
             // 
             pnlFilterCombo.BackColor = UIHelper.CardWhite;
-            pnlFilterCombo.Controls.Add(lblPrefixPosition);
             pnlFilterCombo.Controls.Add(cboFilterZone);
-            pnlFilterCombo.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            pnlFilterCombo.Dock = DockStyle.Fill;
             pnlFilterCombo.Location = new Point(561, 0);
             pnlFilterCombo.Margin = new Padding(0, 0, 8, 0);
             pnlFilterCombo.Name = "pnlFilterCombo";
@@ -962,16 +960,7 @@ namespace DoAnLapTrinhTrucQuan
             pnlFilterCombo.Size = new Size(247, 46);
             pnlFilterCombo.TabIndex = 1;
             // 
-            // lblPrefixPosition
             // 
-            lblPrefixPosition.AutoSize = true;
-            lblPrefixPosition.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
-            lblPrefixPosition.ForeColor = UIHelper.BadgeGrayText;
-            lblPrefixPosition.Location = new Point(8, 13);
-            lblPrefixPosition.Name = "lblPrefixPosition";
-            lblPrefixPosition.Size = new Size(58, 20);
-            lblPrefixPosition.TabIndex = 1;
-            lblPrefixPosition.Text = "VỊ TRÍ: ";
             // 
             // cboFilterZone
             // 
@@ -1548,7 +1537,6 @@ namespace DoAnLapTrinhTrucQuan
         private Label lblSearchIcon;
         private TextBox txtSearch;
         private Panel pnlFilterCombo;
-        private Label lblPrefixPosition;
         private ComboBox cboFilterZone;
         private DataGridView dgvBan;
         private DataGridViewTextBoxColumn colMa;

@@ -40,6 +40,8 @@ namespace DoAnLapTrinhTrucQuan
         public ucEmployee()
         {
             InitializeComponent();
+            SalesStyle.Filter(cbVaitro, "Vai trò");
+            SalesStyle.Filter(cbTrangthai, "Trạng thái");
             BackColor = UIHelper.BgMain;
             lbQuanlynhanvien.Font = UIHelper.FontTitleLarge;
             lbQuanlynhanvien.ForeColor = UIHelper.TextMain;
@@ -79,12 +81,12 @@ namespace DoAnLapTrinhTrucQuan
             dgvNhanvien.CellPainting += dgvNhanvien_CellPainting;
 
             cbVaitro.Items.Clear();
-            cbVaitro.Items.AddRange(["Tất cả", "Phục vụ", "Thu ngân", "Quản kho", "Pha chế", "Quản lý"]);
+            cbVaitro.Items.AddRange(["Tất cả vai trò", "Phục vụ", "Thu ngân", "Quản kho", "Pha chế", "Quản lý"]);
             tbVaitro.Items.Clear();
             tbVaitro.Items.AddRange(["Phục vụ", "Thu ngân", "Quản kho", "Pha chế", "Quản lý"]);
             LoadEmployee();
 
-            cbTrangthai.Items.Insert(0, "Tất cả");
+            cbTrangthai.Items.Insert(0, "Tất cả trạng thái");
             cbVaitro.SelectedIndex = 0;
             cbTrangthai.SelectedIndex = 0;
             cbVaitro.SelectedIndexChanged += (_, _) => ApplyFilters();
@@ -307,10 +309,10 @@ namespace DoAnLapTrinhTrucQuan
             {
                 var role = row.Cells[VaiTro.Index].Value?.ToString();
                 var status = row.Cells[TrangThai.Index].Value?.ToString();
-                var roleMatches = selectedRole == "Tất cả"
+                var roleMatches = cbVaitro.SelectedIndex <= 0
                     || (selectedRole == "Quản lý" && role is "Quản lý" or "Admin")
                     || selectedRole == role;
-                var statusMatches = selectedStatus == "Tất cả" || selectedStatus == status;
+                var statusMatches = cbTrangthai.SelectedIndex <= 0 || selectedStatus == status;
                 string searchable = string.Join(" ", row.Cells[MaNV.Index].Value, row.Cells[HoTen.Index].Value, row.Cells[SDT.Index].Value);
                 bool searchMatches = string.IsNullOrEmpty(query)
                     || searchable.Contains(query, StringComparison.CurrentCultureIgnoreCase);

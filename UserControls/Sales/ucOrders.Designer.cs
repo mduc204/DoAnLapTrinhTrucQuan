@@ -15,13 +15,10 @@ partial class ucOrders
         txtSearch = new RoundedTextBox();
         pnlServiceFilter = new RoundedPanel();
         cboService = new ComboBox();
-        lblServiceFilter = new Label();
         pnlPaymentFilter = new RoundedPanel();
         cboPayment = new ComboBox();
-        lblPaymentFilter = new Label();
         pnlKitchenFilter = new RoundedPanel();
         cboKitchen = new ComboBox();
-        lblKitchenFilter = new Label();
         lblSummary = new Label();
         tlpBody = new TableLayoutPanel();
         dgvOrders = new DataGridView();
@@ -194,7 +191,6 @@ partial class ucOrders
         pnlServiceFilter.BorderRadius = 8;
         pnlServiceFilter.BorderWidth = 1;
         pnlServiceFilter.Controls.Add(cboService);
-        pnlServiceFilter.Controls.Add(lblServiceFilter);
         pnlServiceFilter.Dock = DockStyle.Fill;
         pnlServiceFilter.FillColor = Color.FromArgb(255, 255, 255);
         pnlServiceFilter.Location = new Point(340, 7);
@@ -218,17 +214,7 @@ partial class ucOrders
         cboService.Size = new Size(130, 28);
         cboService.TabIndex = 1;
         // 
-        // lblServiceFilter
         // 
-        lblServiceFilter.AutoSize = true;
-        lblServiceFilter.BackColor = Color.Transparent;
-        lblServiceFilter.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
-        lblServiceFilter.ForeColor = Color.FromArgb(141, 131, 123);
-        lblServiceFilter.Location = new Point(12, 14);
-        lblServiceFilter.Name = "lblServiceFilter";
-        lblServiceFilter.Size = new Size(97, 20);
-        lblServiceFilter.TabIndex = 0;
-        lblServiceFilter.Text = "HÌNH THỨC:";
         // 
         // pnlPaymentFilter
         // 
@@ -237,7 +223,6 @@ partial class ucOrders
         pnlPaymentFilter.BorderRadius = 8;
         pnlPaymentFilter.BorderWidth = 1;
         pnlPaymentFilter.Controls.Add(cboPayment);
-        pnlPaymentFilter.Controls.Add(lblPaymentFilter);
         pnlPaymentFilter.Dock = DockStyle.Fill;
         pnlPaymentFilter.FillColor = Color.FromArgb(255, 255, 255);
         pnlPaymentFilter.Location = new Point(600, 7);
@@ -261,17 +246,7 @@ partial class ucOrders
         cboPayment.Size = new Size(140, 28);
         cboPayment.TabIndex = 1;
         // 
-        // lblPaymentFilter
         // 
-        lblPaymentFilter.AutoSize = true;
-        lblPaymentFilter.BackColor = Color.Transparent;
-        lblPaymentFilter.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
-        lblPaymentFilter.ForeColor = Color.FromArgb(141, 131, 123);
-        lblPaymentFilter.Location = new Point(12, 14);
-        lblPaymentFilter.Name = "lblPaymentFilter";
-        lblPaymentFilter.Size = new Size(106, 20);
-        lblPaymentFilter.TabIndex = 0;
-        lblPaymentFilter.Text = "TRẠNG THÁI:";
         // 
         // pnlKitchenFilter
         // 
@@ -280,7 +255,6 @@ partial class ucOrders
         pnlKitchenFilter.BorderRadius = 8;
         pnlKitchenFilter.BorderWidth = 1;
         pnlKitchenFilter.Controls.Add(cboKitchen);
-        pnlKitchenFilter.Controls.Add(lblKitchenFilter);
         pnlKitchenFilter.Dock = DockStyle.Fill;
         pnlKitchenFilter.FillColor = Color.FromArgb(255, 255, 255);
         pnlKitchenFilter.Location = new Point(884, 7);
@@ -304,17 +278,7 @@ partial class ucOrders
         cboKitchen.Size = new Size(120, 28);
         cboKitchen.TabIndex = 1;
         // 
-        // lblKitchenFilter
         // 
-        lblKitchenFilter.AutoSize = true;
-        lblKitchenFilter.BackColor = Color.Transparent;
-        lblKitchenFilter.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
-        lblKitchenFilter.ForeColor = Color.FromArgb(141, 131, 123);
-        lblKitchenFilter.Location = new Point(12, 14);
-        lblKitchenFilter.Name = "lblKitchenFilter";
-        lblKitchenFilter.Size = new Size(73, 20);
-        lblKitchenFilter.TabIndex = 0;
-        lblKitchenFilter.Text = "TIẾN ĐỘ:";
         // 
         // lblSummary
         // 
@@ -561,13 +525,10 @@ partial class ucOrders
     private TableLayoutPanel tlpFilters = null!;
     private RoundedTextBox txtSearch = null!;
     private RoundedPanel pnlServiceFilter = null!;
-    private Label lblServiceFilter = null!;
     private ComboBox cboService = null!;
     private RoundedPanel pnlPaymentFilter = null!;
-    private Label lblPaymentFilter = null!;
     private ComboBox cboPayment = null!;
     private RoundedPanel pnlKitchenFilter = null!;
-    private Label lblKitchenFilter = null!;
     private ComboBox cboKitchen = null!;
     private Label lblSummary = null!;
     private TableLayoutPanel tlpBody = null!;

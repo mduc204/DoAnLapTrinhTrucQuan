@@ -29,10 +29,8 @@ namespace DoAnLapTrinhTrucQuan.UserControls
             pnlFilterBar = new Panel();
             pnlFilterTrangThai = new RoundedPanel();
             cboTrangThai = new ComboBox();
-            lblPrefixTrangThai = new Label();
             pnlFilterNhom = new RoundedPanel();
             cboNhom = new ComboBox();
-            lblPrefixNhom = new Label();
             txtSearch = new RoundedTextBox();
             splitMain = new SplitContainer();
             splitTop = new SplitContainer();
@@ -235,9 +233,8 @@ namespace DoAnLapTrinhTrucQuan.UserControls
             pnlFilterTrangThai.BorderRadius = 8;
             pnlFilterTrangThai.BorderWidth = 1;
             pnlFilterTrangThai.Controls.Add(cboTrangThai);
-            pnlFilterTrangThai.Controls.Add(lblPrefixTrangThai);
             pnlFilterTrangThai.FillColor = Color.FromArgb(255, 255, 255);
-            pnlFilterTrangThai.Location = new Point(630, 6);
+            pnlFilterTrangThai.Location = new Point(620, 6);
             pnlFilterTrangThai.Name = "pnlFilterTrangThai";
             pnlFilterTrangThai.Padding = new Padding(12);
             pnlFilterTrangThai.Size = new Size(310, 44);
@@ -256,17 +253,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls
             cboTrangThai.Size = new Size(184, 28);
             cboTrangThai.TabIndex = 1;
             // 
-            // lblPrefixTrangThai
             // 
-            lblPrefixTrangThai.AutoSize = true;
-            lblPrefixTrangThai.BackColor = Color.Transparent;
-            lblPrefixTrangThai.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
-            lblPrefixTrangThai.ForeColor = Color.FromArgb(141, 131, 123);
-            lblPrefixTrangThai.Location = new Point(10, 13);
-            lblPrefixTrangThai.Name = "lblPrefixTrangThai";
-            lblPrefixTrangThai.Size = new Size(106, 20);
-            lblPrefixTrangThai.TabIndex = 0;
-            lblPrefixTrangThai.Text = "TRẠNG THÁI:";
             // 
             // pnlFilterNhom
             // 
@@ -275,9 +262,8 @@ namespace DoAnLapTrinhTrucQuan.UserControls
             pnlFilterNhom.BorderRadius = 8;
             pnlFilterNhom.BorderWidth = 1;
             pnlFilterNhom.Controls.Add(cboNhom);
-            pnlFilterNhom.Controls.Add(lblPrefixNhom);
             pnlFilterNhom.FillColor = Color.FromArgb(255, 255, 255);
-            pnlFilterNhom.Location = new Point(355, 6);
+            pnlFilterNhom.Location = new Point(350, 6);
             pnlFilterNhom.Name = "pnlFilterNhom";
             pnlFilterNhom.Padding = new Padding(12);
             pnlFilterNhom.Size = new Size(260, 44);
@@ -296,17 +282,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls
             cboNhom.Size = new Size(180, 28);
             cboNhom.TabIndex = 1;
             // 
-            // lblPrefixNhom
             // 
-            lblPrefixNhom.AutoSize = true;
-            lblPrefixNhom.BackColor = Color.Transparent;
-            lblPrefixNhom.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
-            lblPrefixNhom.ForeColor = Color.FromArgb(141, 131, 123);
-            lblPrefixNhom.Location = new Point(12, 14);
-            lblPrefixNhom.Name = "lblPrefixNhom";
-            lblPrefixNhom.Size = new Size(61, 20);
-            lblPrefixNhom.TabIndex = 0;
-            lblPrefixNhom.Text = "NHÓM:";
             // 
             // txtSearch
             // 
@@ -954,10 +930,8 @@ namespace DoAnLapTrinhTrucQuan.UserControls
         private System.Windows.Forms.Panel pnlFilterBar;
         private RoundedTextBox txtSearch;
         private RoundedPanel pnlFilterNhom;
-        private System.Windows.Forms.Label lblPrefixNhom;
         private System.Windows.Forms.ComboBox cboNhom;
         private RoundedPanel pnlFilterTrangThai;
-        private System.Windows.Forms.Label lblPrefixTrangThai;
         private System.Windows.Forms.ComboBox cboTrangThai;
         private System.Windows.Forms.SplitContainer splitMain;
         private System.Windows.Forms.SplitContainer splitTop;

@@ -31,10 +31,8 @@ namespace DoAnLapTrinhTrucQuan.UserControls
             pnlFilterBar = new Panel();
             pnlFilterTrangThai = new RoundedPanel();
             cboFilterStatus = new ComboBox();
-            lblPrefixTrangThai = new Label();
             pnlFilterDanhMuc = new RoundedPanel();
             cboFilterCategory = new ComboBox();
-            lblPrefixDanhMuc = new Label();
             txtSearch = new RoundedTextBox();
             splitMain = new SplitContainer();
             splitMasterDetail = new SplitContainer();
@@ -265,7 +263,6 @@ namespace DoAnLapTrinhTrucQuan.UserControls
             pnlFilterTrangThai.BorderRadius = 8;
             pnlFilterTrangThai.BorderWidth = 1;
             pnlFilterTrangThai.Controls.Add(cboFilterStatus);
-            pnlFilterTrangThai.Controls.Add(lblPrefixTrangThai);
             pnlFilterTrangThai.FillColor = UIHelper.CardWhite;
             pnlFilterTrangThai.Location = new Point(577, 8);
             pnlFilterTrangThai.Margin = new Padding(3, 4, 3, 4);
@@ -288,17 +285,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls
             cboFilterStatus.Size = new Size(194, 28);
             cboFilterStatus.TabIndex = 1;
             // 
-            // lblPrefixTrangThai
             // 
-            lblPrefixTrangThai.AutoSize = true;
-            lblPrefixTrangThai.BackColor = Color.Transparent;
-            lblPrefixTrangThai.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
-            lblPrefixTrangThai.ForeColor = UIHelper.BadgeGrayText;
-            lblPrefixTrangThai.Location = new Point(11, 13);
-            lblPrefixTrangThai.Name = "lblPrefixTrangThai";
-            lblPrefixTrangThai.Size = new Size(106, 20);
-            lblPrefixTrangThai.TabIndex = 0;
-            lblPrefixTrangThai.Text = "TRẠNG THÁI:";
             // 
             // pnlFilterDanhMuc
             // 
@@ -307,7 +294,6 @@ namespace DoAnLapTrinhTrucQuan.UserControls
             pnlFilterDanhMuc.BorderRadius = 8;
             pnlFilterDanhMuc.BorderWidth = 1;
             pnlFilterDanhMuc.Controls.Add(cboFilterCategory);
-            pnlFilterDanhMuc.Controls.Add(lblPrefixDanhMuc);
             pnlFilterDanhMuc.FillColor = UIHelper.CardWhite;
             pnlFilterDanhMuc.Location = new Point(297, 8);
             pnlFilterDanhMuc.Margin = new Padding(3, 4, 3, 4);
@@ -330,17 +316,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls
             cboFilterCategory.Size = new Size(185, 28);
             cboFilterCategory.TabIndex = 1;
             // 
-            // lblPrefixDanhMuc
             // 
-            lblPrefixDanhMuc.AutoSize = true;
-            lblPrefixDanhMuc.BackColor = Color.Transparent;
-            lblPrefixDanhMuc.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
-            lblPrefixDanhMuc.ForeColor = UIHelper.BadgeGrayText;
-            lblPrefixDanhMuc.Location = new Point(11, 13);
-            lblPrefixDanhMuc.Name = "lblPrefixDanhMuc";
-            lblPrefixDanhMuc.Size = new Size(61, 20);
-            lblPrefixDanhMuc.TabIndex = 0;
-            lblPrefixDanhMuc.Text = "NHÓM:";
             // 
             // txtSearch
             // 
@@ -1228,10 +1204,8 @@ namespace DoAnLapTrinhTrucQuan.UserControls
         private System.Windows.Forms.Panel pnlFilterBar;
         private RoundedTextBox txtSearch;
         private RoundedPanel pnlFilterDanhMuc;
-        private System.Windows.Forms.Label lblPrefixDanhMuc;
         private System.Windows.Forms.ComboBox cboFilterCategory;
         private RoundedPanel pnlFilterTrangThai;
-        private System.Windows.Forms.Label lblPrefixTrangThai;
         private System.Windows.Forms.ComboBox cboFilterStatus;
         private System.Windows.Forms.SplitContainer splitMain;
         private System.Windows.Forms.SplitContainer splitMasterDetail;

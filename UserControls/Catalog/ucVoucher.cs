@@ -27,6 +27,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls
         public ucVoucher()
         {
             InitializeComponent();
+            SalesStyle.Filter(cboFilterStatus, "Trạng thái");
             pnlTopArea.BringToFront();
             pnlTopArea.Height = 68;
             pnlTopArea.Padding = new Padding(16, 0, 16, 0);
@@ -213,7 +214,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls
             cboFilterStatus.Items.Clear();
             cboFilterStatus.Items.AddRange(new object[]
             {
-                $"Tất cả ({total})",
+                $"Tất cả trạng thái ({total})",
                 $"Đang hiệu lực ({active})",
                 $"Sắp tới ({upcoming})",
                 $"Hết hạn ({expired})"
