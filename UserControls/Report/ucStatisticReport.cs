@@ -436,6 +436,8 @@ namespace DoAnLapTrinhTrucQuan
             lblCashierName.AutoSize = false;
             lblCashierName.SetBounds(0, 0, pnlCashFooter.Width, 40);
             btnXacNhanKetCa.SetBounds(0, 43, pnlCashFooter.Width, 36);
+            pnlCashFooter.SetBounds(14, 228, botRightW - 28, 48);
+            btnXacNhanKetCa.SetBounds(pnlCashFooter.Width - 164, 6, 156, 36);
         }
 
         // ─── Custom Paint: Hourly Bar Chart ───────────────────────────────────

@@ -1,4 +1,4 @@
-﻿using System.Drawing.Drawing2D;
+﻿using DoAnLapTrinhTrucQuan.Helpers;
 using System.Globalization;
 using System.Net.Mail;
 
@@ -16,14 +16,13 @@ namespace DoAnLapTrinhTrucQuan.Forms
         public dlgAddEmployee(string employeeCode)
         {
             InitializeComponent();
-            ApplyRoundedRegions();
+            StyleDialog();
             tbManv.Text = employeeCode;
             dateTimePicker1.Value = DateTime.Today;
 
-            button1.Click += (_, _) => SaveEmployee();
+            btnSave.Click += (_, _) => SaveEmployee();
             btnHuy.Click += (_, _) => CancelEmployee();
-            btnDong.Click += (_, _) => CancelEmployee();
-            AcceptButton = button1;
+            AcceptButton = btnSave;
             CancelButton = btnHuy;
         }
 
@@ -78,35 +77,32 @@ namespace DoAnLapTrinhTrucQuan.Forms
             Close();
         }
 
-        private void ApplyRoundedRegions()
+        private void StyleDialog()
         {
-            SetRoundedRegion(this, 12);
-            foreach (var control in new Control[] { btnDong, button1, btnHuy, cbVaitro })
-                SetRoundedRegion(control, 8);
-        }
-
-        private static void SetRoundedRegion(Control control, int radius)
-        {
-            void UpdateRegion(object? sender, EventArgs e)
+            BackColor = UIHelper.BgMain;
+            Padding = new Padding(12);
+            var card = new RoundedPanel { Dock = DockStyle.Fill, BackColor = Color.White, BorderRadius = 12, Padding = new Padding(2) };
+            Controls.Add(card);
+            card.Controls.AddRange(new Control[] { pnlBody, pnlHeader, pnlFooter });
+            pnlHeader.BackColor = pnlBody.BackColor = pnlFooter.BackColor = Color.White;
+            pnlHeader.Height = 68;
+            lbTieude.ForeColor = UIHelper.TextMain;
+            lbTieude.Location = new Point(20, 14);
+            lbPhu.Location = new Point(21, 42);
+            lbPhu.Font = UIHelper.FontRegular;
+            lbPhu.ForeColor = UIHelper.TextMuted;
+            label2.Text = "Số điện thoại (*)";
+            foreach (var label in tlpForm.Controls.OfType<Label>())
             {
-                if (control.Width <= 0 || control.Height <= 0)
-                    return;
-
-                var diameter = Math.Min(radius * 2, Math.Min(control.Width, control.Height));
-                using var path = new GraphicsPath();
-                path.AddArc(0, 0, diameter, diameter, 180, 90);
-                path.AddArc(control.Width - diameter, 0, diameter, diameter, 270, 90);
-                path.AddArc(control.Width - diameter, control.Height - diameter, diameter, diameter, 0, 90);
-                path.AddArc(0, control.Height - diameter, diameter, diameter, 90, 90);
-                path.CloseFigure();
-
-                var oldRegion = control.Region;
-                control.Region = new Region(path);
-                oldRegion?.Dispose();
+                label.Font = UIHelper.FontBold;
+                label.ForeColor = UIHelper.TextMain;
             }
-
-            control.Resize += UpdateRegion;
-            UpdateRegion(control, EventArgs.Empty);
+            foreach (Control field in new Control[] { tbManv, dateTimePicker1, tbHoten, tbSDT, textBox1, cbVaitro, tbTendangnhap, tbMatkhau })
+                field.Font = UIHelper.FontRegular;
+            tbManv.BackColor = UIHelper.BgMain;
+            btnSave.Location = new Point(pnlFooter.Width - btnSave.Width - 24, 10);
+            SalesStyle.DialogActions(lbTieude, btnHuy, btnSave);
+            btnSave.Anchor = btnHuy.Anchor = AnchorStyles.Top | AnchorStyles.Right;
         }
     }
 

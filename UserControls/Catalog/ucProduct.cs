@@ -26,6 +26,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls
         public ucProduct()
         {
             InitializeComponent();
+            SalesStyle.FilterRow(txtSearch, pnlFilterDanhMuc, pnlFilterTrangThai);
             SalesStyle.Filter(cboFilterCategory, "Nhóm");
             SalesStyle.Filter(cboFilterStatus, "Trạng thái");
             _productBLL = new ProductBLL();

@@ -14,6 +14,8 @@ namespace DoAnLapTrinhTrucQuan
         public dlgChangePassword()
         {
             InitializeComponent();
+            btnConfirmChange.Left = ClientSize.Width - btnConfirmChange.Width - 20;
+            SalesStyle.DialogActions(lblTitle, btnCancelChange, btnConfirmChange, 220);
         }
 
         // ── Toggle eye icons ─────────────────────────────────────────────

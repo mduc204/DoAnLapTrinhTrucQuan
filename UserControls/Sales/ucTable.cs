@@ -55,6 +55,9 @@ namespace DoAnLapTrinhTrucQuan
         public ucTable()
         {
             InitializeComponent();
+            pnlFilterRow.Height = LogicalToDeviceUnits(48);
+            pnlFilterRow.Padding = pnlSearch.Padding = Padding.Empty;
+            SalesStyle.FilterGrid(tlpFilterControls, 2);
             SalesStyle.Filter(cboFilterZone, "Vị trí");
             BackColor = pnlToolbar.BackColor = pnlTitleRow.BackColor = UIHelper.BgMain;
             lblPageTitle.Font = UIHelper.FontTitleLarge;

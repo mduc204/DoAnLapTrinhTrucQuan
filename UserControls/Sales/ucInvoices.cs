@@ -23,7 +23,7 @@ public partial class ucInvoices : UserControl
         int separator = gap * 3;
         int datesWidth = dateWidth * 2 + separator;
         bool wrap = width < LogicalToDeviceUnits(1060);
-        int fieldsWidth = wrap ? width : width - datesWidth - gap;
+        int fieldsWidth = Math.Min(wrap ? width : width - datesWidth - gap, LogicalToDeviceUnits(3 * SalesStyle.FilterWidth) + 2 * gap);
         int filterWidth = Math.Max(LogicalToDeviceUnits(252), (fieldsWidth - 2 * gap) / 3);
         int searchWidth = fieldsWidth - 2 * (filterWidth + gap);
         int left = gap / 2;
