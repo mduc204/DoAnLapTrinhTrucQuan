@@ -30,7 +30,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls
 
             SetupStyles();
             InitializeEvents();
-            LoadCategoriesToComboBox();
+            LoadCategoryToComboBox();
             LoadProducts();
         }
 
@@ -76,13 +76,13 @@ namespace DoAnLapTrinhTrucQuan.UserControls
             dgvBOM.Columns["colBOMXoa"]!.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
         }
 
-        private void LoadCategoriesToComboBox()
+        private void LoadCategoryToComboBox()
         {
-            var categories = _productBLL.LoadCategories();
+            var Category = _productBLL.LoadCategory();
 
             cboFilterCategory.Items.Clear();
-            cboFilterCategory.Items.Add($"Tất cả danh mục ({categories.Count})");
-            foreach (var dm in categories)
+            cboFilterCategory.Items.Add($"Tất cả danh mục ({Category.Count})");
+            foreach (var dm in Category)
             {
                 cboFilterCategory.Items.Add(dm.CategoryName);
             }
@@ -95,7 +95,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls
             cboFilterStatus.SelectedIndex = 0;
 
             cboCategory.Items.Clear();
-            foreach (var dm in categories)
+            foreach (var dm in Category)
             {
                 cboCategory.Items.Add(dm.CategoryName);
             }
@@ -232,7 +232,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls
             int total = allProducts.Count;
             int active = allProducts.Count(m => m.Status == "Đang bán");
             int suspended = allProducts.Count(m => m.Status == "Tạm ngưng");
-            int totalCats = _productBLL.LoadCategories().Count;
+            int totalCats = _productBLL.LoadCategory().Count;
 
             lblSubtitle.Text = $"{total} món • {active} đang bán • {suspended} tạm ngưng • {totalCats} danh mục";
         }

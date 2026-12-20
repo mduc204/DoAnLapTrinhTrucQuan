@@ -151,7 +151,7 @@ namespace DoAnLapTrinhTrucQuan.Forms
 
         private void CapNhatThongKeXuat()
         {
-            int total = new BLL.InventoryBLL().LoadIngredients().Count;
+            int total = new BLL.InventoryBLL().LoadIngredient().Count;
             lblAllIngSub.Text = $"{total} nguyên liệu · Tệp Excel (.xlsx)";
         }
 
@@ -159,7 +159,7 @@ namespace DoAnLapTrinhTrucQuan.Forms
         private string SinhMaNguyenLieuTiepTheo()
         {
             int maxNum = 0;
-            var list = new BLL.InventoryBLL().LoadIngredients();
+            var list = new BLL.InventoryBLL().LoadIngredient();
             foreach (var nl in list)
             {
                 if (nl.MaNL.StartsWith("NL", StringComparison.OrdinalIgnoreCase))
@@ -247,7 +247,7 @@ namespace DoAnLapTrinhTrucQuan.Forms
                 if (ofd.ShowDialog(this) == DialogResult.OK)
                 {
                     _selectedExcelPath = ofd.FileName;
-                    if (ExcelHelper.ImportIngredientsFromExcel(_selectedExcelPath, out var imported, out string err))
+                    if (ExcelHelper.ImportIngredientFromExcel(_selectedExcelPath, out var imported, out string err))
                     {
                         _importedPreviewList = imported;
                         lblDropTitle.Text = Path.GetFileName(_selectedExcelPath);
@@ -362,7 +362,7 @@ namespace DoAnLapTrinhTrucQuan.Forms
 
         private void BtnXuatExcel_Click(object? sender, EventArgs e)
         {
-            var allList = new BLL.InventoryBLL().LoadIngredients();
+            var allList = new BLL.InventoryBLL().LoadIngredient();
 
             using (SaveFileDialog sfd = new SaveFileDialog())
             {
@@ -372,7 +372,7 @@ namespace DoAnLapTrinhTrucQuan.Forms
 
                 if (sfd.ShowDialog(this) == DialogResult.OK)
                 {
-                    if (ExcelHelper.ExportIngredientsToExcel(sfd.FileName, allList, out string err))
+                    if (ExcelHelper.ExportIngredientToExcel(sfd.FileName, allList, out string err))
                     {
                         var res = MessageBox.Show(
                             $"Xuất tệp Excel thành công!\nĐường dẫn: {sfd.FileName}\n\nBạn có muốn mở tệp ngay không?",
@@ -399,7 +399,7 @@ namespace DoAnLapTrinhTrucQuan.Forms
 
         private void BtnXemDuLieuXuat_Click(object? sender, EventArgs e)
         {
-            var allList = new BLL.InventoryBLL().LoadIngredients();
+            var allList = new BLL.InventoryBLL().LoadIngredient();
 
             using (var dlg = new dlgPreviewExcel("Dữ liệu xuất Excel", $"Tổng cộng {allList.Count} nguyên liệu trong kho hiện tại", allList))
             {

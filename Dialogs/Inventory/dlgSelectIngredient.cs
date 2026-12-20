@@ -16,25 +16,25 @@ namespace DoAnLapTrinhTrucQuan.Dialogs
         public RecipeBOM? KetQuaDinhLuong => SelectedRecipeBOM;
 
         private readonly string _productId;
-        private List<Ingredient> _ingredients;
+        private List<Ingredient> _Ingredient;
 
         public dlgSelectIngredient(string productId = "")
         {
             InitializeComponent();
             _productId = productId;
-            _ingredients = new InventoryBLL().LoadIngredients();
+            _Ingredient = new InventoryBLL().LoadIngredient();
 
-            LoadIngredients();
+            LoadIngredient();
             btnConfirm.Click += BtnConfirm_Click;
             btnCancel.Click += (s, e) => { DialogResult = DialogResult.Cancel; Close(); };
             cboIngredient.SelectedIndexChanged += CboIngredient_SelectedIndexChanged;
             nudQuantity.ValueChanged += (s, e) => UpdateEstimatedCost();
         }
 
-        private void LoadIngredients()
+        private void LoadIngredient()
         {
             cboIngredient.Items.Clear();
-            foreach (var nl in _ingredients)
+            foreach (var nl in _Ingredient)
             {
                 cboIngredient.Items.Add($"{nl.IngredientId} - {nl.IngredientName} ({nl.WarehouseLocation})");
             }
@@ -46,8 +46,8 @@ namespace DoAnLapTrinhTrucQuan.Dialogs
 
         private void CboIngredient_SelectedIndexChanged(object? sender, EventArgs e)
         {
-            if (cboIngredient.SelectedIndex < 0 || cboIngredient.SelectedIndex >= _ingredients.Count) return;
-            var nl = _ingredients[cboIngredient.SelectedIndex];
+            if (cboIngredient.SelectedIndex < 0 || cboIngredient.SelectedIndex >= _Ingredient.Count) return;
+            var nl = _Ingredient[cboIngredient.SelectedIndex];
             lblDVT.Text = nl.Unit;
             lblDonGia.Text = $"Đơn giá quy đổi vốn: {FormatHelper.FormatVND(nl.ImportPrice)} / {nl.Unit}";
             UpdateEstimatedCost();
@@ -55,21 +55,21 @@ namespace DoAnLapTrinhTrucQuan.Dialogs
 
         private void UpdateEstimatedCost()
         {
-            if (cboIngredient.SelectedIndex < 0 || cboIngredient.SelectedIndex >= _ingredients.Count) return;
-            var nl = _ingredients[cboIngredient.SelectedIndex];
+            if (cboIngredient.SelectedIndex < 0 || cboIngredient.SelectedIndex >= _Ingredient.Count) return;
+            var nl = _Ingredient[cboIngredient.SelectedIndex];
             decimal cost = Math.Round(nudQuantity.Value * nl.ImportPrice, 0);
             lblThanhTienTamTinh.Text = $"Thành tiền giá vốn dự kiến: {FormatHelper.FormatVND(cost)}";
         }
 
         private void BtnConfirm_Click(object? sender, EventArgs e)
         {
-            if (cboIngredient.SelectedIndex < 0 || cboIngredient.SelectedIndex >= _ingredients.Count)
+            if (cboIngredient.SelectedIndex < 0 || cboIngredient.SelectedIndex >= _Ingredient.Count)
             {
                 MessageHelper.ShowWarning("Vui lòng chọn nguyên liệu!", "Thông báo");
                 return;
             }
 
-            var nl = _ingredients[cboIngredient.SelectedIndex];
+            var nl = _Ingredient[cboIngredient.SelectedIndex];
             SelectedRecipeBOM = new RecipeBOM
             {
                 ProductId = _productId,

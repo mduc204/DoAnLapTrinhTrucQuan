@@ -33,7 +33,7 @@ namespace DoAnLapTrinhTrucQuan.Forms
             ConfigureMenuButton(btnMenuOrders, "\uE8A5", iconFont);
             ConfigureMenuButton(btnMenuInvoices, "\uE8A1", iconFont);
             ConfigureMenuButton(btnMenuProducts, "\uE70F", iconFont);
-            ConfigureMenuButton(btnMenuCategories, "\uECA5", iconFont);
+            ConfigureMenuButton(btnMenuCategory, "\uECA5", iconFont);
             ConfigureMenuButton(btnMenuInventory, "\uE7B8", iconFont);
             ConfigureMenuButton(btnMenuVouchers, "\uE8EC", iconFont);
             ConfigureMenuButton(btnMenuStaff, "\uE716", iconFont);

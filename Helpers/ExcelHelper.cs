@@ -15,7 +15,7 @@ namespace DoAnLapTrinhTrucQuan.Helpers
         /// <summary>
         /// Xuất danh sách nguyên liệu ra tệp Excel (.xlsx) với định dạng bảng Mộc Café chuyên nghiệp
         /// </summary>
-        public static bool ExportIngredientsToExcel(string filePath, IEnumerable<Ingredient> ingredients, out string errorMessage)
+        public static bool ExportIngredientToExcel(string filePath, IEnumerable<Ingredient> Ingredient, out string errorMessage)
         {
             errorMessage = string.Empty;
             try
@@ -72,7 +72,7 @@ namespace DoAnLapTrinhTrucQuan.Helpers
 
                     // Dữ liệu
                     int currentRow = headerRow + 1;
-                    foreach (var ing in ingredients)
+                    foreach (var ing in Ingredient)
                     {
                         ws.Row(currentRow).Height = 22;
 
@@ -261,7 +261,7 @@ namespace DoAnLapTrinhTrucQuan.Helpers
         /// <summary>
         /// Đọc và chuyển đổi danh sách nguyên liệu từ tệp Excel (.xlsx)
         /// </summary>
-        public static bool ImportIngredientsFromExcel(string filePath, out List<Ingredient> importedList, out string errorMessage)
+        public static bool ImportIngredientFromExcel(string filePath, out List<Ingredient> importedList, out string errorMessage)
         {
             importedList = new List<Ingredient>();
             errorMessage = string.Empty;

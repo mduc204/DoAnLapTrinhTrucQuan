@@ -23,6 +23,48 @@ internal static class SalesDAL
         ORDER BY t.Code
         """, new[] { new SqlParameter("@IncludeInactive", includeInactive) });
 
+    internal static List<TableArea> Areas() => DbHelper.ExecuteQuery(
+        "SELECT AreaId, Name FROM dbo.Area WHERE IsActive=1 ORDER BY AreaId")
+        .AsEnumerable().Select(r => new TableArea((int)r["AreaId"], (string)r["Name"])).ToList();
+
+    internal static void AddArea(string name)
+    {
+        const string sql = """
+            INSERT INTO dbo.Area(Name)
+            SELECT @name WHERE NOT EXISTS
+                (SELECT 1 FROM dbo.Area WITH (UPDLOCK,HOLDLOCK) WHERE Name=@name);
+            """;
+        if (DbHelper.ExecuteNonQuery(sql, [new("@name", name)]) != 1)
+            throw new InvalidOperationException("Tên khu vực đã tồn tại.");
+    }
+
+    // Recompute under a lock when inserting, including inactive tables and areas.
+    internal static string TableCode(TableArea area, int? capacity = null)
+    {
+        const string sql = """
+            SET XACT_ABORT ON;
+            BEGIN TRAN;
+            IF NOT EXISTS (SELECT 1 FROM dbo.Area WITH (HOLDLOCK)
+                           WHERE AreaId=@area AND Name=@name AND IsActive=1)
+                THROW 51000,N'Khu vực không còn hoạt động.',1;
+            DECLARE @next bigint;
+            SELECT @next=COALESCE(MAX(TRY_CONVERT(bigint,SUBSTRING(Code,LEN(@prefix)+1,10))),0)+1
+            FROM dbo.DiningTable WITH (UPDLOCK,HOLDLOCK)
+            WHERE Code LIKE @prefix+'[0-9]%'
+              AND SUBSTRING(Code,LEN(@prefix)+1,10) NOT LIKE '%[^0-9]%';
+            DECLARE @code varchar(30)=@prefix+CASE WHEN @next<10 THEN '0' ELSE '' END+CONVERT(varchar(20),@next);
+            IF LEN(@code)>10 THROW 51001,N'Mã bàn vượt quá 10 ký tự.',1;
+            IF @capacity IS NOT NULL
+                INSERT INTO dbo.DiningTable(Code,AreaId,Capacity,Status)
+                VALUES(@code,@area,@capacity,'Available');
+            COMMIT;
+            SELECT @code;
+            """;
+        return (string)DbHelper.ExecuteScalar(sql, [new("@area", area.Id), new("@name", area.Name),
+            new SqlParameter("@prefix", SqlDbType.VarChar, 20) { Value = area.Prefix },
+            new SqlParameter("@capacity", SqlDbType.Int) { Value = (object?)capacity ?? DBNull.Value }])!;
+    }
+
     internal static DataTable Products() => DbHelper.ExecuteQuery("""
         SELECT m.Code AS ProductId, m.Name AS ProductName, c.Name AS CategoryName,
                m.Price, m.IsActive

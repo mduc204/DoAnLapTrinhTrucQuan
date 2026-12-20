@@ -9,19 +9,19 @@ namespace DoAnLapTrinhTrucQuan.Forms
 {
     public partial class dlgPreviewExcel : Form
     {
-        public dlgPreviewExcel(string title, string subtitle, List<Ingredient> ingredients)
+        public dlgPreviewExcel(string title, string subtitle, List<Ingredient> Ingredient)
         {
             InitializeComponent();
 
             lblTitle.Text = title;
             lblSubtitle.Text = subtitle;
-            lblCount.Text = $"Tổng cộng: {ingredients.Count} nguyên liệu";
+            lblCount.Text = $"Tổng cộng: {Ingredient.Count} nguyên liệu";
 
-            SetupGrid(ingredients);
+            SetupGrid(Ingredient);
             btnDong.Click += (s, e) => Close();
         }
 
-        private void SetupGrid(List<Ingredient> ingredients)
+        private void SetupGrid(List<Ingredient> Ingredient)
         {
             UIHelper.StyleDataGridView(dgvPreview);
             dgvPreview.CellPainting += DgvPreview_CellPainting;
@@ -58,7 +58,7 @@ namespace DoAnLapTrinhTrucQuan.Forms
             dgvPreview.Columns["colTrangThai"].Width = 110;
             dgvPreview.Columns["colTrangThai"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
 
-            foreach (var ing in ingredients)
+            foreach (var ing in Ingredient)
             {
                 dgvPreview.Rows.Add(
                     ing.IngredientId,

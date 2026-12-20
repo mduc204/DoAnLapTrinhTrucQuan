@@ -18,8 +18,8 @@ namespace DoAnLapTrinhTrucQuan.UserControls
     public partial class ucInventory : UserControl
     {
         private readonly InventoryBLL _bll;
-        private List<Ingredient> _allIngredients = new List<Ingredient>();
-        private List<Ingredient> _filteredIngredients = new List<Ingredient>();
+        private List<Ingredient> _allIngredient = new List<Ingredient>();
+        private List<Ingredient> _filteredIngredient = new List<Ingredient>();
         private Ingredient? _selectedIngredient = null;
         private bool _isBinding = false;
 
@@ -178,7 +178,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls
         #region 2. Tải Dữ liệu & Lọc
         public void LoadData()
         {
-            _allIngredients = _bll.LoadIngredients();
+            _allIngredient = _bll.LoadIngredient();
             CapNhatThongKe();
             ApplyFilter();
             AdjustSplitterRatio();
@@ -186,9 +186,9 @@ namespace DoAnLapTrinhTrucQuan.UserControls
 
         private void CapNhatThongKe()
         {
-            int total = _allIngredients.Count;
-            int sapHet = _allIngredients.Count(x => x.IsActive && x.StockQuantity > 0 && x.StockQuantity <= x.MinStock);
-            int hetHang = _allIngredients.Count(x => x.IsActive && x.StockQuantity <= 0);
+            int total = _allIngredient.Count;
+            int sapHet = _allIngredient.Count(x => x.IsActive && x.StockQuantity > 0 && x.StockQuantity <= x.MinStock);
+            int hetHang = _allIngredient.Count(x => x.IsActive && x.StockQuantity <= 0);
 
             lblSubtitle.Text = $"{total} nguyên liệu · {sapHet} sắp hết · {hetHang} hết hàng";
         }
@@ -199,7 +199,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls
             string selectedNhom = cboNhom.SelectedItem?.ToString() ?? "Tất cả nhóm";
             string selectedStatus = cboTrangThai.SelectedItem?.ToString() ?? "Tất cả trạng thái";
 
-            _filteredIngredients = _allIngredients.Where(ing =>
+            _filteredIngredient = _allIngredient.Where(ing =>
             {
                 // Lọc theo từ khóa
                 bool matchKeyword = string.IsNullOrEmpty(keyword)
@@ -231,7 +231,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls
             _isBinding = true;
             dgvNguyenLieu.Rows.Clear();
 
-            foreach (var ing in _filteredIngredients)
+            foreach (var ing in _filteredIngredient)
             {
                 int rowIndex = dgvNguyenLieu.Rows.Add(
                     ing.IngredientId,

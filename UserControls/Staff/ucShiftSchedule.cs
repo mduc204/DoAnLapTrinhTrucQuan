@@ -1,11 +1,13 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.ComponentModel;
-using System.Data;
+using DoAnLapTrinhTrucQuan.BLL;
+using DoAnLapTrinhTrucQuan.Models.Staff;
+using DoAnLapTrinhTrucQuan.Forms;
+using Microsoft.Data.SqlClient;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Globalization;
-using System.Text;
 using System.Windows.Forms;
 using DoAnLapTrinhTrucQuan.Helpers;
 
@@ -13,26 +15,40 @@ namespace DoAnLapTrinhTrucQuan
 {
     public partial class ucShiftSchedule : UserControl
     {
-        private readonly DateTime sampleWeekStart;
+        private readonly ShiftScheduleBLL schedule = new();
+        private readonly Label[,] cells = new Label[7, 3];
+        private List<ScheduleSlot> shifts = new();
         private DateTime displayedWeekStart;
 
         public ucShiftSchedule()
         {
             InitializeComponent();
             pnlToolbar.Controls.Add(lHeader);
+            // Lịch được lưu trực tiếp vào ShiftAssignment.
+            btnXuatexcelnhanvien.Visible = btnNhap.Visible = false;
             pnlToolbar.Controls.Add(btnCongbo);
-            pnlToolbar.Controls.Add(btnSaochep);
-            pnlToolbar.Controls.Add(btnXuatexcelnhanvien);
             SalesStyle.ActionButton(btnCongbo, true);
+            btnCongbo.Image = null;
+            btnCongbo.Text = "Tải lại lịch";
+            btnCongbo.TextAlign = ContentAlignment.MiddleCenter;
+            btnCongbo.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            btnCongbo.SetBounds(pnlToolbar.ClientSize.Width - 155, 20, 138, 38);
+            pnlToolbar.Controls.Add(btnSaochep);
             SalesStyle.ActionButton(btnSaochep);
-            SalesStyle.ActionButton(btnXuatexcelnhanvien);
-            pnlToolbar.Resize += (_, _) =>
+            btnSaochep.Text = "Yêu cầu đổi ca";
+            btnSaochep.TextAlign = ContentAlignment.MiddleCenter;
+            btnSaochep.Image = null;
+            btnSaochep.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            btnSaochep.SetBounds(btnCongbo.Left - 198, 20, 188, 38);
+            btnSaochep.Visible = schedule.CanManage;
+            btnSaochep.Click += (_, _) =>
             {
-                int end = pnlToolbar.ClientSize.Width - 16;
-                btnCongbo.SetBounds(end - 164, 20, 164, 36);
-                btnXuatexcelnhanvien.SetBounds(end - 312, 20, 140, 36);
-                btnSaochep.SetBounds(end - 512, 20, 192, 36);
+                if (!schedule.CanManage) return;
+                using var requests = new dlgShiftRequests(true);
+                requests.ShowDialog(this);
+                RefreshWeekDisplay();
             };
+            btnCongbo.Click += (_, _) => RefreshWeekDisplay();
             BackColor = pnlToolbar.BackColor = pnlHeader.BackColor = UIHelper.BgMain;
             lHeader.Font = UIHelper.FontTitleLarge;
             lHeader.ForeColor = UIHelper.TextMain;
@@ -40,38 +56,33 @@ namespace DoAnLapTrinhTrucQuan
             pnlCard.Padding = new Padding(16);
             SalesStyle.ActionButton(btnTuantruoc);
             SalesStyle.ActionButton(btnTuansau);
-            SalesStyle.ActionButton(btnNhap);
             btnTuantruoc.Text = "Tuần trước";
             btnTuansau.Text = "Tuần sau";
-            pnlHeader.Resize += (_, _) =>
-            {
-                btnNhap.SetBounds(pnlHeader.ClientSize.Width - 136, 4, 120, 36);
-                label47.Left = btnNhap.Left - label47.Width - 8;
-            };
-            label47.Paint += Label47_Paint;
-            sampleWeekStart = GetWeekStart(DateTime.Today);
-            displayedWeekStart = sampleWeekStart;
+            flowLayoutPanel1.BackColor = UIHelper.BgMain;
+            ScheduleStyle.WeekToolbar(lblTuan, label1);
+            flowLayoutPanel1.WrapContents = false;
+            btnTuantruoc.Width = btnTuansau.Width = 125;
+            flowLayoutPanel1.Width = 750;
+            label47.Text = "Bấm ngày hoặc ca để xếp lịch";
+            label47.AutoSize = false;
+            label47.SetBounds(pnlHeader.Width - 332, 10, 316, 40);
+            label47.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            label47.BackColor = UIHelper.BadgeGreenBg;
+            displayedWeekStart = GetWeekStart(DateTime.Today);
+            SetupGrid();
             ConfigureTimeLabels();
             ApplyRoundedCorners();
             btnTuantruoc.Click += (_, _) => ChangeDisplayedWeek(-1);
             btnTuansau.Click += (_, _) => ChangeDisplayedWeek(1);
             label1.Click += (_, _) => ShowCurrentWeek();
             label1.Cursor = Cursors.Hand;
-            RefreshWeekDisplay();
+            if (LicenseManager.UsageMode != LicenseUsageMode.Designtime) RefreshWeekDisplay();
         }
 
         private static DateTime GetWeekStart(DateTime date)
         {
             var daysSinceMonday = ((int)date.DayOfWeek + 6) % 7;
             return date.Date.AddDays(-daysSinceMonday);
-        }
-
-        private void Label47_Paint(object? sender, PaintEventArgs e)
-        {
-            const int dotSize = 10;
-            e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
-            using var brush = new SolidBrush(UIHelper.BadgeGreenText);
-            e.Graphics.FillEllipse(brush, 22, (label47.Height - dotSize) / 2, dotSize, dotSize);
         }
 
         private void UpdateWeekLabels()
@@ -83,7 +94,7 @@ namespace DoAnLapTrinhTrucQuan
             var dateLabels = new[] { label19, label21, label23, label25, label27, label29, label31 };
             for (var day = 0; day < dateLabels.Length; day++)
             {
-                dateLabels[day].Text = displayedWeekStart.AddDays(day).ToString("dd/MM", CultureInfo.InvariantCulture);
+                ScheduleStyle.DateHeader(dateLabels[day], displayedWeekStart.AddDays(day));
             }
         }
 
@@ -99,16 +110,115 @@ namespace DoAnLapTrinhTrucQuan
             RefreshWeekDisplay();
         }
 
+        private void SetupGrid()
+        {
+            tlpLich.SuspendLayout();
+            foreach (var control in tlpLich.Controls.Cast<Control>().ToArray())
+                if (tlpLich.GetColumn(control) > 0 && tlpLich.GetRow(control) > 0)
+                    control.Dispose();
+
+            for (int day = 0; day < 7; day++)
+            {
+                int offset = day;
+                var header = tlpLich.GetControlFromPosition(day + 1, 0)!;
+                header.Cursor = Cursors.Hand;
+                header.Click += (_, _) => EditDay(offset, -1);
+                foreach (Control child in header.Controls)
+                    child.Click += (_, _) => EditDay(offset, -1);
+
+                for (int slot = 0; slot < 3; slot++)
+                {
+                    int index = slot;
+                    var cell = new Label
+                    {
+                        Dock = DockStyle.Fill, Padding = new Padding(7), Margin = new Padding(4),
+                        AutoEllipsis = true, UseMnemonic = false, Cursor = Cursors.Hand,
+                        Font = UIHelper.FontRegular, TextAlign = ContentAlignment.TopLeft
+                    };
+                    cell.Click += (_, _) => EditDay(offset, index);
+                    cells[day, slot] = cell;
+                    tlpLich.Controls.Add(cell, day + 1, slot + 1);
+                }
+            }
+            tlpLich.ResumeLayout();
+        }
+
         private void RefreshWeekDisplay()
         {
             UpdateWeekLabels();
-
-            var showSampleSchedule = displayedWeekStart == sampleWeekStart;
-            foreach (Control control in tlpLich.Controls)
+            shifts.Clear();
+            foreach (Label cell in cells) cell.Text = "";
+            tlpLich.Enabled = false;
+            if (!schedule.CanManage)
             {
-                if (control is Panel && tlpLich.GetColumn(control) > 0 && tlpLich.GetRow(control) > 0)
-                    control.Visible = showSampleSchedule;
+                label47.Text = "Chỉ quản lý được xếp lịch";
+                return;
             }
+            try
+            {
+                var week = schedule.GetWeek(displayedWeekStart);
+                shifts = week.DistinctBy(s => s.ShiftId).ToList();
+                if (shifts.Count != 3)
+                {
+                    shifts.Clear();
+                    label47.Text = "Cần đủ 3 ca sáng, chiều, tối";
+                    return;
+                }
+                for (int day = 0; day < 7; day++)
+                {
+                    var date = displayedWeekStart.AddDays(day);
+                    for (int slot = 0; slot < shifts.Count; slot++)
+                    {
+                        var shift = shifts[slot];
+                        var style = ScheduleStyle.Shift(slot);
+                        var names = week.Where(s => s.ShiftId == shift.ShiftId && s.Date == date)
+                            .Select(s => s.EmployeeName).ToList();
+                        var cell = cells[day, slot];
+                        cell.BackColor = names.Count == 0 ? Color.White : style.Background;
+                        cell.ForeColor = names.Count == 0 ? UIHelper.TextMuted : style.Text;
+                        string team = names.Count == 0 ? "+ Thêm nhân viên" :
+                            $"{names.Count} nhân sự\n{string.Join(Environment.NewLine, names)}";
+                        cell.Text = $@"Ca {shift.Name.ToLowerInvariant()}
+{shift.Start:hh\:mm} - {shift.End:hh\:mm}
+
+{team}";
+                    }
+                }
+                label47.Text = "Bấm ngày hoặc ca để xếp lịch";
+                tlpLich.Enabled = true;
+            }
+            catch (SqlException ex)
+            {
+                label47.Text = "Không tải được lịch";
+                MessageBox.Show(this, ex.Message, "Xếp lịch");
+            }
+        }
+
+        private void EditDay(int offset, int focus)
+        {
+            if (!schedule.CanManage || shifts.Count == 0) return;
+            var date = displayedWeekStart.AddDays(offset);
+            try
+            {
+                using var dialog = new dlgShiftDay(date, shifts, schedule.GetDay(date), focus);
+                if (dialog.ShowDialog(this) != DialogResult.OK) return;
+                schedule.Save(date, dialog.Changes);
+            }
+            catch (SqlException ex)
+            {
+                string message = ex.Number switch
+                {
+                    2601 or 2627 => "Ca đã được xếp cho nhân viên. Hãy kiểm tra lại lịch.",
+                    547 => "Có ca đang liên kết với dữ liệu khác, chẳng hạn yêu cầu đổi ca. Không thể gỡ ca này.",
+                    _ => ex.Message
+                };
+                MessageBox.Show(this, message, "Không thể cập nhật lịch");
+            }
+            catch (Exception ex) when (ex is InvalidOperationException or UnauthorizedAccessException)
+            {
+                MessageBox.Show(this, ex.Message, "Không thể cập nhật lịch");
+            }
+            RefreshWeekDisplay();
         }
 
         private void ConfigureTimeLabels()
@@ -144,6 +254,7 @@ namespace DoAnLapTrinhTrucQuan
             }
 
             SetRoundedCorners(label47, 18);
+            SetRoundedCorners(label1, 8);
 
             foreach (Control control in tlpLich.Controls)
             {

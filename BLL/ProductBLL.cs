@@ -24,14 +24,14 @@ namespace DoAnLapTrinhTrucQuan.BLL
             return _productDAL.GetAll();
         }
 
-        public List<Category> LoadCategories()
+        public List<Category> LoadCategory()
         {
-            return _productDAL.GetCategories();
+            return _productDAL.GetCategory();
         }
 
-        public List<Ingredient> LoadIngredients()
+        public List<Ingredient> LoadIngredient()
         {
-            return _productDAL.GetIngredients();
+            return _productDAL.GetIngredient();
         }
 
         public Product? GetProductById(string productId)
