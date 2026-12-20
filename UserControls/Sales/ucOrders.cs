@@ -20,11 +20,7 @@ public partial class ucOrders : UserControl
     {
         InitializeComponent();
         SalesStyle.Header(tlpPage, tlpHeader);
-        foreach (Control filter in tlpFilters.Controls) filter.Margin = new Padding(4, 6, 4, 6);
-        tlpFilters.ColumnStyles[0] = new ColumnStyle(SizeType.Percent, 22);
-        tlpFilters.ColumnStyles[1] = new ColumnStyle(SizeType.Percent, 26);
-        tlpFilters.ColumnStyles[2] = new ColumnStyle(SizeType.Percent, 28);
-        tlpFilters.ColumnStyles[3] = new ColumnStyle(SizeType.Percent, 24);
+        SalesStyle.FilterGrid(tlpFilters, 4);
         tlpFilters.ColumnStyles[4] = new ColumnStyle(SizeType.Absolute, 0);
         SalesStyle.Filter(cboService, "Hình thức");
         SalesStyle.Filter(cboPayment, "Trạng thái");

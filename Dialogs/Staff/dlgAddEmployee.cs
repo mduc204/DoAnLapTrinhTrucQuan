@@ -1,4 +1,5 @@
-﻿using System.Globalization;
+﻿using DoAnLapTrinhTrucQuan.Helpers;
+using System.Globalization;
 using System.Net.Mail;
 
 namespace DoAnLapTrinhTrucQuan.Forms
@@ -15,12 +16,13 @@ namespace DoAnLapTrinhTrucQuan.Forms
         public dlgAddEmployee(string employeeCode)
         {
             InitializeComponent();
+            StyleDialog();
             tbManv.Text = employeeCode;
             dateTimePicker1.Value = DateTime.Today;
 
-            button1.Click += (_, _) => SaveEmployee();
+            btnSave.Click += (_, _) => SaveEmployee();
             btnHuy.Click += (_, _) => CancelEmployee();
-            AcceptButton = button1;
+            AcceptButton = btnSave;
             CancelButton = btnHuy;
         }
 
@@ -73,6 +75,34 @@ namespace DoAnLapTrinhTrucQuan.Forms
             EmployeeData = null;
             DialogResult = DialogResult.Cancel;
             Close();
+        }
+
+        private void StyleDialog()
+        {
+            BackColor = UIHelper.BgMain;
+            Padding = new Padding(12);
+            var card = new RoundedPanel { Dock = DockStyle.Fill, BackColor = Color.White, BorderRadius = 12, Padding = new Padding(2) };
+            Controls.Add(card);
+            card.Controls.AddRange(new Control[] { pnlBody, pnlHeader, pnlFooter });
+            pnlHeader.BackColor = pnlBody.BackColor = pnlFooter.BackColor = Color.White;
+            pnlHeader.Height = 68;
+            lbTieude.ForeColor = UIHelper.TextMain;
+            lbTieude.Location = new Point(20, 14);
+            lbPhu.Location = new Point(21, 42);
+            lbPhu.Font = UIHelper.FontRegular;
+            lbPhu.ForeColor = UIHelper.TextMuted;
+            label2.Text = "Số điện thoại (*)";
+            foreach (var label in tlpForm.Controls.OfType<Label>())
+            {
+                label.Font = UIHelper.FontBold;
+                label.ForeColor = UIHelper.TextMain;
+            }
+            foreach (Control field in new Control[] { tbManv, dateTimePicker1, tbHoten, tbSDT, textBox1, cbVaitro, tbTendangnhap, tbMatkhau })
+                field.Font = UIHelper.FontRegular;
+            tbManv.BackColor = UIHelper.BgMain;
+            btnSave.Location = new Point(pnlFooter.Width - btnSave.Width - 24, 10);
+            SalesStyle.DialogActions(lbTieude, btnHuy, btnSave);
+            btnSave.Anchor = btnHuy.Anchor = AnchorStyles.Top | AnchorStyles.Right;
         }
     }
 

@@ -24,6 +24,7 @@ namespace DoAnLapTrinhTrucQuan.Forms
         public dlgAddIngredient(int initialTab = 0)
         {
             InitializeComponent();
+            SalesStyle.DialogActions(lblTitle, btnCancel, btnSave);
             SetupForm();
             SelectTab(initialTab);
         }

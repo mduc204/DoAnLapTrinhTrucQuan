@@ -36,6 +36,15 @@ namespace DoAnLapTrinhTrucQuan.UserControls
             btnExportExcel.Text = "Xuất Excel";
             btnHistory.Text = "Lịch sử áp dụng";
             btnSave.Text = "Lưu thay đổi";
+            rdoFixedAmount.Left = rdoPercentage.Right + 12;
+            pnlTopActions.Width = 412;
+            btnAddVoucher.SetBounds(0, 4, 136, 36);
+            btnExportExcel.SetBounds(144, 4, 112, 36);
+            btnHistory.SetBounds(264, 4, 148, 36);
+            pnlFooterActions.Width = 264;
+            btnCancel.SetBounds(0, 2, 108, 36);
+            btnSave.SetBounds(116, 2, 148, 36);
+            btnToggleStatus.Width = 208;
             pnlTopActions.BringToFront();
             splitMasterDetail.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
             pnlFilterBar.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
@@ -65,8 +74,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls
             int splitHeight = Math.Max(0, ClientSize.Height - splitTop);
 
             pnlFilterBar.SetBounds(horizontalInset, filterTop, width, filterHeight);
-            txtSearch.SetBounds(0, 6, 280, 36);
-            pnlFilterStatus.SetBounds(288, 6, 280, 36);
+            SalesStyle.FilterRow(txtSearch, pnlFilterStatus);
             splitMasterDetail.SetBounds(0, splitTop, ClientSize.Width, splitHeight);
         }
 

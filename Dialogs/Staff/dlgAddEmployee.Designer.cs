@@ -36,8 +36,8 @@ namespace DoAnLapTrinhTrucQuan.Forms
             divider1 = new Panel();
             divider2 = new Panel();
             pnlFooter = new Panel();
-            button1 = new RoundedButton();
-            btnHuy = new RoundedButton();
+            btnSave = new Helpers.RoundedButton();
+            btnHuy = new Helpers.RoundedButton();
             pnlHeader = new Panel();
             lbPhu = new Label();
             lbTieude = new Label();
@@ -76,8 +76,8 @@ namespace DoAnLapTrinhTrucQuan.Forms
             // 
             // pnlFooter
             // 
-            pnlFooter.BackColor = Color.White;
-            pnlFooter.Controls.Add(button1);
+            pnlFooter.BackColor = Color.FromArgb(255, 248, 245);
+            pnlFooter.Controls.Add(btnSave);
             pnlFooter.Controls.Add(btnHuy);
             pnlFooter.Dock = DockStyle.Bottom;
             pnlFooter.Location = new Point(12, 486);
@@ -85,21 +85,19 @@ namespace DoAnLapTrinhTrucQuan.Forms
             pnlFooter.Size = new Size(580, 70);
             pnlFooter.TabIndex = 2;
             // 
-            // button1
+            // btnSave
             // 
-            button1.BackColor = Color.FromArgb(111, 78, 55);
-            button1.BorderColor = Color.FromArgb(111, 78, 55);
-            button1.BorderWidth = 1;
-            button1.Cursor = Cursors.Hand;
-            button1.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-            button1.ForeColor = Color.White;
-            button1.HoverColor = Color.FromArgb(91, 63, 43);
-            button1.Location = new Point(422, 18);
-            button1.Name = "button1";
-            button1.Size = new Size(150, 38);
-            button1.TabIndex = 4;
-            button1.Text = "💾 Lưu nhân viên";
-            button1.UseVisualStyleBackColor = false;
+            btnSave.BackColor = Color.FromArgb(43, 27, 23);
+            btnSave.FlatAppearance.BorderSize = 0;
+            btnSave.FlatStyle = FlatStyle.Flat;
+            btnSave.Font = new Font("Segoe UI", 10.8F, FontStyle.Bold, GraphicsUnit.Point, 0);
+            btnSave.ForeColor = Color.White;
+            btnSave.Location = new Point(22, 19);
+            btnSave.Name = "btnSave";
+            btnSave.Size = new Size(456, 46);
+            btnSave.TabIndex = 4;
+            btnSave.Text = "Lưu nhân viên";
+            btnSave.UseVisualStyleBackColor = false;
             // 
             // btnHuy
             // 
@@ -119,7 +117,7 @@ namespace DoAnLapTrinhTrucQuan.Forms
             // 
             // pnlHeader
             // 
-            pnlHeader.BackColor = Color.White;
+            pnlHeader.BackColor = Color.FromArgb(255, 241, 236);
             pnlHeader.Controls.Add(lbPhu);
             pnlHeader.Controls.Add(lbTieude);
             pnlHeader.Dock = DockStyle.Top;
@@ -189,20 +187,20 @@ namespace DoAnLapTrinhTrucQuan.Forms
             tlpForm.Location = new Point(5, 6);
             tlpForm.Name = "tlpForm";
             tlpForm.RowCount = 13;
-            tlpForm.RowStyles.Add(new RowStyle(SizeType.Absolute, 26F));
             tlpForm.RowStyles.Add(new RowStyle(SizeType.Absolute, 36F));
-            tlpForm.RowStyles.Add(new RowStyle(SizeType.Absolute, 26F));
+            tlpForm.RowStyles.Add(new RowStyle(SizeType.Absolute, 52F));
             tlpForm.RowStyles.Add(new RowStyle(SizeType.Absolute, 36F));
-            tlpForm.RowStyles.Add(new RowStyle(SizeType.Absolute, 26F));
+            tlpForm.RowStyles.Add(new RowStyle(SizeType.Absolute, 40F));
             tlpForm.RowStyles.Add(new RowStyle(SizeType.Absolute, 36F));
-            tlpForm.RowStyles.Add(new RowStyle(SizeType.Absolute, 26F));
+            tlpForm.RowStyles.Add(new RowStyle(SizeType.Absolute, 40F));
             tlpForm.RowStyles.Add(new RowStyle(SizeType.Absolute, 36F));
-            tlpForm.RowStyles.Add(new RowStyle(SizeType.Absolute, 26F));
+            tlpForm.RowStyles.Add(new RowStyle(SizeType.Absolute, 40F));
             tlpForm.RowStyles.Add(new RowStyle(SizeType.Absolute, 36F));
-            tlpForm.RowStyles.Add(new RowStyle(SizeType.Absolute, 32F));
-            tlpForm.RowStyles.Add(new RowStyle(SizeType.Absolute, 26F));
-            tlpForm.RowStyles.Add(new RowStyle(SizeType.Absolute, 36F));
-            tlpForm.Size = new Size(570, 404);
+            tlpForm.RowStyles.Add(new RowStyle(SizeType.Absolute, 52F));
+            tlpForm.RowStyles.Add(new RowStyle(SizeType.Absolute, 38F));
+            tlpForm.RowStyles.Add(new RowStyle(SizeType.Absolute, 38F));
+            tlpForm.RowStyles.Add(new RowStyle(SizeType.Absolute, 44F));
+            tlpForm.Size = new Size(576, 597);
             tlpForm.TabIndex = 0;
             // 
             // lbNgaynhanviec
@@ -477,34 +475,14 @@ namespace DoAnLapTrinhTrucQuan.Forms
             // 
             // FrmThemNhanVien
             // 
-            Padding = new Padding(16);
-            pnlCard.Dock = DockStyle.Fill;
-            pnlCard.Name = "pnlCard";
-            pnlCard.Padding = new Padding(12);
-            Controls.Add(pnlCard);
-            lbTieudeIcon.Font = new Font("Segoe MDL2 Assets", 13F);
-            lbTieudeIcon.ForeColor = Color.FromArgb(44, 30, 20);
-            lbTieudeIcon.Location = new Point(8, 4);
-            lbTieudeIcon.Size = new Size(25, 25);
-            lbTieudeIcon.Text = "\uE8FA";
-            lbTieudeIcon.TextAlign = ContentAlignment.MiddleCenter;
-            pnlHeader.Controls.Add(lbTieudeIcon);
-            divider1.BackColor = Color.FromArgb(232, 223, 213);
-            divider1.Location = new Point(8, 56);
-            divider1.Size = new Size(564, 1);
-            pnlHeader.Controls.Add(divider1);
-            divider2.BackColor = Color.FromArgb(232, 223, 213);
-            divider2.Location = new Point(8, 0);
-            divider2.Size = new Size(564, 1);
-            pnlFooter.Controls.Add(divider2);
-            AutoScaleDimensions = new SizeF(96F, 96F);
-            AutoScaleMode = AutoScaleMode.Dpi;
-            BackColor = Color.FromArgb(250, 246, 240);
-            ClientSize = new Size(636, 600);
-            pnlCard.Controls.Add(pnlBody);
-            pnlCard.Controls.Add(pnlHeader);
-            pnlCard.Controls.Add(pnlFooter);
-            Font = new Font("Segoe UI", 9F);
+            AutoScaleDimensions = new SizeF(10F, 25F);
+            AutoScaleMode = AutoScaleMode.Font;
+            BackColor = Color.White;
+            ClientSize = new Size(632, 760);
+            Controls.Add(pnlBody);
+            Controls.Add(pnlHeader);
+            Controls.Add(pnlFooter);
+            Font = new Font("Segoe UI", 11F);
             FormBorderStyle = FormBorderStyle.FixedDialog;
             Margin = new Padding(4);
             MaximizeBox = false;
@@ -538,8 +516,8 @@ namespace DoAnLapTrinhTrucQuan.Forms
         private Label lbTieude;
         private Panel pnlBody;
         private Label lbPhu;
-        private RoundedButton button1;
-        private RoundedButton btnHuy;
+        private Helpers.RoundedButton btnSave;
+        private Helpers.RoundedButton btnHuy;
         private TableLayoutPanel tlpForm;
         private Label lbNgaynhanviec;
         private Label lbManv;
@@ -563,9 +541,5 @@ namespace DoAnLapTrinhTrucQuan.Forms
         private Panel pnlEmail;
         private Panel pnlUsername;
         private Panel pnlPassword;
-        private RoundedPanel pnlCard;
-        private Label lbTieudeIcon;
-        private Panel divider1;
-        private Panel divider2;
     }
 }

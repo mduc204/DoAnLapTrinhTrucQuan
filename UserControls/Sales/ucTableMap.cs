@@ -44,7 +44,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls.Sales
         {
             InitializeComponent();
             SalesStyle.Header(tlpPage, tlpHeader);
-            foreach (Control filter in tlpFilters.Controls) filter.Margin = new Padding(4, 6, 4, 6);
+            SalesStyle.FilterGrid(tlpFilters, 3);
             SalesStyle.Page(this, lblTitle, "Sơ đồ bàn");
             SalesStyle.Card(cboArea, 4);
             SalesStyle.Card(cboTableStatus, 4);
@@ -160,15 +160,15 @@ namespace DoAnLapTrinhTrucQuan.UserControls.Sales
                 BackColor = Color.White,
                 Padding = new Padding(6)
             };
-            layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 47));
-            layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 53));
+            layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 52));
+            layout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 48));
             layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 29));
             layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 21));
             layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
             layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 35));
             card.Controls.Add(layout);
 
-            var btnSelectTable = CreateButton($"btnTable_{table.Id}", $"{table.Id}  ·  {table.Seats} chỗ", () => SelectTable(table), Color.White, Ink);
+            var btnSelectTable = CreateButton($"btnTable_{table.Id}", $"{table.Id} · {table.Seats} chỗ", () => SelectTable(table), Color.White, Ink);
             btnSelectTable.Tag = table;
             btnSelectTable.TextAlign = ContentAlignment.MiddleLeft;
             btnSelectTable.Padding = new Padding(0);

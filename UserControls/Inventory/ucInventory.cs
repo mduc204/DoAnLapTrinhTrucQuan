@@ -26,6 +26,14 @@ namespace DoAnLapTrinhTrucQuan.UserControls
         public ucInventory()
         {
             InitializeComponent();
+            SalesStyle.FilterRow(txtSearch, pnlFilterNhom, pnlFilterTrangThai);
+            btnLuu.Dock = DockStyle.Right;
+            btnLuu.Width = LogicalToDeviceUnits(92);
+            btnLuu.Text = "Lưu";
+            pnlHeaderButtons.Width = 464;
+            btnThemNguyenLieu.SetBounds(0, 8, 172, 36);
+            btnXuatExcel.SetBounds(180, 8, 156, 36);
+            btnNhapKhoTop.SetBounds(344, 8, 120, 36);
             SalesStyle.Filter(cboNhom, "Nhóm");
             SalesStyle.Filter(cboTrangThai, "Trạng thái");
             _bll = new InventoryBLL();

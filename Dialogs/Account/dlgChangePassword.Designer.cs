@@ -36,8 +36,8 @@ namespace DoAnLapTrinhTrucQuan
         private System.Windows.Forms.Label lblMatchMessage;
 
         // Action buttons
-        private RoundedButton btnCancelChange;
-        private RoundedButton btnConfirmChange;
+        private DoAnLapTrinhTrucQuan.Helpers.RoundedButton btnCancelChange;
+        private DoAnLapTrinhTrucQuan.Helpers.RoundedButton btnConfirmChange;
 
         protected override void Dispose(bool disposing)
         {
@@ -73,8 +73,8 @@ namespace DoAnLapTrinhTrucQuan
             this.btnEye3 = new System.Windows.Forms.Button();
             this.lblErrorConfirm = new System.Windows.Forms.Label();
             this.lblMatchMessage = new System.Windows.Forms.Label();
-            this.btnCancelChange = new RoundedButton();
-            this.btnConfirmChange = new RoundedButton();
+            this.btnCancelChange = new DoAnLapTrinhTrucQuan.Helpers.RoundedButton();
+            this.btnConfirmChange = new DoAnLapTrinhTrucQuan.Helpers.RoundedButton();
 
             this.pnlRowCurrent.SuspendLayout();
             this.pnlCurrentInput.SuspendLayout();

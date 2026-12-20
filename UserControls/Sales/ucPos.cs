@@ -61,7 +61,7 @@ public partial class ucPos : UserControl
     {
         InitializeComponent();
         SalesStyle.Header(tlpPos, tlpContext);
-        foreach (Control filter in tlpCatalog.Controls) filter.Margin = new Padding(4, 6, 4, 6);
+        SalesStyle.FilterGrid(tlpCatalog, 4);
         cboCategory.Items.Add("Tất cả món");
         cboCategory.SelectedIndex = 0;
         cboStock.Items.AddRange(["Tất cả trạng thái", "Còn bán", "Hết món"]);
