@@ -17,18 +17,36 @@ public partial class ucOrders : UserControl
     public ucOrders()
     {
         InitializeComponent();
+        SalesStyle.Header(tlpPage, tlpHeader);
+        foreach (Control filter in tlpFilters.Controls) filter.Margin = new Padding(4, 6, 4, 6);
+        tlpFilters.ColumnStyles[0].SizeType = SizeType.Percent;
+        tlpFilters.ColumnStyles[0].Width = 100;
+        tlpFilters.ColumnStyles[4].Width = 0;
+        tlpFilters.ColumnStyles[1].Width = 232;
+        tlpFilters.ColumnStyles[2].Width = 245;
+        tlpFilters.ColumnStyles[3].Width = 205;
+        SalesStyle.Filter(pnlServiceFilter, lblServiceFilter, cboService);
+        SalesStyle.Filter(pnlPaymentFilter, lblPaymentFilter, cboPayment);
+        SalesStyle.Filter(pnlKitchenFilter, lblKitchenFilter, cboKitchen);
         foreach (var column in new[] { "Mã đơn", "Giờ vào", "Bàn / Kênh", "Tổng tiền", "Bếp / Bar", "Thanh toán" })
             dgvOrders.Columns.Add("col" + dgvOrders.Columns.Count, column);
         dgvItems.Columns.Add("colItem", "Tên món");
         dgvItems.Columns.Add("colQuantity", "SL");
         dgvItems.Columns.Add("colStage", "Tiến độ");
+        dgvItems.Columns[0].FillWeight = 155;
         dgvItems.Columns[1].FillWeight = 36;
+        dgvItems.Columns[2].FillWeight = 80;
         SalesStyle.Page(this, lblTitle, "Đơn hàng");
         SalesStyle.Card(dgvOrders);
         SalesStyle.Card(tlpDetail);
         SalesStyle.Grid(dgvOrders, -1, 3);
         SalesStyle.Grid(dgvItems, 1);
-        dgvOrders.Columns[2].DefaultCellStyle.WrapMode = DataGridViewTriState.True;
+        foreach (var grid in new[] { dgvOrders, dgvItems })
+        {
+            grid.DefaultCellStyle.WrapMode = DataGridViewTriState.True;
+            grid.RowTemplate.MinimumHeight = grid.RowTemplate.Height;
+            grid.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCellsExceptHeaders;
+        }
         dgvOrders.Columns[2].FillWeight = 128;
         tlpDetail.BackColor = Color.White;
         SalesStyle.Summary(lblSummary);

@@ -22,6 +22,21 @@ namespace DoAnLapTrinhTrucQuan.UserControls.Staff
         public ucMySchedule()
         {
             InitializeComponent();
+            BackColor = pnlToolbar.BackColor = pnlHeader.BackColor = UIHelper.BgMain;
+            lHeader.Font = UIHelper.FontTitleLarge;
+            lHeader.ForeColor = UIHelper.TextMain;
+            lHeader.Location = new Point(16, 20);
+            pnlCard.Padding = new Padding(16);
+            SalesStyle.ActionButton(btnTuantruoc);
+            SalesStyle.ActionButton(btnTuansau);
+            SalesStyle.ActionButton(btnNhap);
+            btnTuantruoc.Text = "Tuần trước";
+            btnTuansau.Text = "Tuần sau";
+            pnlHeader.Resize += (_, _) =>
+            {
+                btnNhap.SetBounds(pnlHeader.ClientSize.Width - 136, 4, 120, 36);
+                label47.Left = btnNhap.Left - label47.Width - 8;
+            };
 
             lHeader.Text = "Lịch làm của tôi";
 

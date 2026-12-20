@@ -61,6 +61,8 @@ public partial class ucPos : UserControl
     public ucPos()
     {
         InitializeComponent();
+        SalesStyle.Header(tlpPos, tlpContext);
+        foreach (Control filter in tlpCatalog.Controls) filter.Margin = new Padding(4, 6, 4, 6);
         cboCategory.Items.Add("Tất cả món");
         cboCategory.SelectedIndex = 0;
         cboStock.Items.AddRange(["Tất cả trạng thái", "Còn bán", "Hết món"]);
@@ -106,7 +108,10 @@ public partial class ucPos : UserControl
         foreach (var button in new[] { btnReturn, btnIncrease, btnDecrease, btnRemoveItem, btnApplyVoucher, btnSaveOrder, btnDiscardChanges, btnPrintEstimate })
             SalesStyle.ActionButton(button);
         btnRemoveItem.ForeColor = UIHelper.DangerRed;
-        dgvCart.RowTemplate.Height = 50;
+        dgvCart.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+        dgvCart.ColumnHeadersDefaultCellStyle.Padding = new Padding(0, 4, 0, 4);
+        dgvCart.RowTemplate.MinimumHeight = 50;
+        dgvCart.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCellsExceptHeaders;
         dgvCart.DefaultCellStyle.WrapMode = DataGridViewTriState.True;
         cboService.Format += (_, args) => { if (args.ListItem is DiningTable t) args.Value = TableName(t); };
         cboService.FormattingEnabled = true;

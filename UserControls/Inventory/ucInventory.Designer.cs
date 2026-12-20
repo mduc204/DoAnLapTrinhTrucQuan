@@ -120,7 +120,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls
             pnlHeaderButtons.Dock = DockStyle.Right;
             pnlHeaderButtons.Location = new Point(744, 0);
             pnlHeaderButtons.Name = "pnlHeaderButtons";
-            pnlHeaderButtons.Size = new Size(500, 68);
+            pnlHeaderButtons.Size = new Size(540, 68);
             pnlHeaderButtons.TabIndex = 2;
             // 
             // btnThemNguyenLieu
@@ -142,7 +142,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls
             btnThemNguyenLieu.Location = new Point(10, 10);
             btnThemNguyenLieu.Name = "btnThemNguyenLieu";
             btnThemNguyenLieu.NormalBackColor = Color.FromArgb(111, 78, 55);
-            btnThemNguyenLieu.Size = new Size(165, 46);
+            btnThemNguyenLieu.Size = new Size(205, 46);
             btnThemNguyenLieu.TabIndex = 0;
             btnThemNguyenLieu.Text = "+ Thêm nguyên liệu";
             btnThemNguyenLieu.UseVisualStyleBackColor = false;
@@ -163,7 +163,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls
             btnXuatExcel.HoverBackColor = Color.FromArgb(247, 239, 231);
             btnXuatExcel.HoverColor = Color.FromArgb(247, 239, 231);
             btnXuatExcel.IsOutlined = true;
-            btnXuatExcel.Location = new Point(185, 10);
+            btnXuatExcel.Location = new Point(225, 10);
             btnXuatExcel.Name = "btnXuatExcel";
             btnXuatExcel.NormalBackColor = Color.FromArgb(255, 255, 255);
             btnXuatExcel.Size = new Size(185, 46);
@@ -187,7 +187,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls
             btnNhapKhoTop.HoverBackColor = Color.FromArgb(247, 239, 231);
             btnNhapKhoTop.HoverColor = Color.FromArgb(247, 239, 231);
             btnNhapKhoTop.IsOutlined = true;
-            btnNhapKhoTop.Location = new Point(380, 10);
+            btnNhapKhoTop.Location = new Point(420, 10);
             btnNhapKhoTop.Name = "btnNhapKhoTop";
             btnNhapKhoTop.NormalBackColor = Color.FromArgb(255, 255, 255);
             btnNhapKhoTop.Size = new Size(115, 46);
@@ -409,7 +409,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls
             colMaNL.MinimumWidth = 6;
             colMaNL.Name = "colMaNL";
             colMaNL.ReadOnly = true;
-            colMaNL.Width = 85;
+            colMaNL.Width = 70;
             // 
             // colTenNL
             // 
@@ -425,7 +425,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls
             colDVT.MinimumWidth = 6;
             colDVT.Name = "colDVT";
             colDVT.ReadOnly = true;
-            colDVT.Width = 90;
+            colDVT.Width = 64;
             // 
             // colTonKho
             // 
@@ -433,7 +433,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls
             colTonKho.MinimumWidth = 6;
             colTonKho.Name = "colTonKho";
             colTonKho.ReadOnly = true;
-            colTonKho.Width = 110;
+            colTonKho.Width = 89;
             // 
             // colToiThieu
             // 
@@ -441,7 +441,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls
             colToiThieu.MinimumWidth = 6;
             colToiThieu.Name = "colToiThieu";
             colToiThieu.ReadOnly = true;
-            colToiThieu.Width = 105;
+            colToiThieu.Width = 94;
             // 
             // colTrangThai
             // 
@@ -449,7 +449,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls
             colTrangThai.MinimumWidth = 6;
             colTrangThai.Name = "colTrangThai";
             colTrangThai.ReadOnly = true;
-            colTrangThai.Width = 125;
+            colTrangThai.Width = 115;
             // 
             // pnlDetailCard
             // 
@@ -547,7 +547,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls
             btnNgungSuDung.Location = new Point(225, 7);
             btnNgungSuDung.Name = "btnNgungSuDung";
             btnNgungSuDung.NormalBackColor = Color.FromArgb(255, 255, 255);
-            btnNgungSuDung.Size = new Size(135, 38);
+            btnNgungSuDung.Size = new Size(164, 38);
             btnNgungSuDung.TabIndex = 2;
             btnNgungSuDung.Text = "Ngừng sử dụng";
             btnNgungSuDung.UseVisualStyleBackColor = false;
@@ -885,7 +885,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls
             // 
             colHistoryGhiChu.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
             colHistoryGhiChu.HeaderText = "GHI CHÚ / CHI TIẾT";
-            colHistoryGhiChu.MinimumWidth = 6;
+            colHistoryGhiChu.MinimumWidth = 155;
             colHistoryGhiChu.Name = "colHistoryGhiChu";
             colHistoryGhiChu.ReadOnly = true;
             // 

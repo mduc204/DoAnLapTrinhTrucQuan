@@ -45,11 +45,12 @@ namespace DoAnLapTrinhTrucQuan
             // Cấu hình layout sidebar & topbar
             flowLayoutPanel1.Dock = DockStyle.None;
             flowLayoutPanel1.AutoScroll = true;
-            flowLayoutPanel1.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
-            btnThongtincanhan.Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+            flowLayoutPanel1.Anchor = AnchorStyles.Top | AnchorStyles.Left;
+            btnThongtincanhan.Anchor = AnchorStyles.Top | AnchorStyles.Left;
 
             ApplyRolePermissions();
 
+            Shown += (_, _) => LayoutSidebar();
             pnlSidebar.Resize += (_, _) => LayoutSidebar();
             pnlTopbar.Resize += (_, _) => LayoutTopbar();
             LayoutSidebar();
@@ -230,8 +231,7 @@ namespace DoAnLapTrinhTrucQuan
         // ── Layout helpers ───────────────────────────────────────────────
         private void LayoutSidebar()
         {
-            const int navItemHeight = 51;
-            int visibleCount = flowLayoutPanel1.Controls.Cast<Control>().Count(c => c.Visible);
+            btnThongtincanhan.Height = btnSodoban.Height;
             flowLayoutPanel1.Location = new Point(0, pnlLogo.Height);
             flowLayoutPanel1.Size = new Size(
                 pnlSidebar.ClientSize.Width,
@@ -243,8 +243,16 @@ namespace DoAnLapTrinhTrucQuan
                 0,
                 pnlSidebar.ClientSize.Height - panel1.Height - btnThongtincanhan.Height);
             btnThongtincanhan.Width = pnlSidebar.ClientSize.Width;
-            flowLayoutPanel1.AutoScrollMinSize =
-                new Size(0, visibleCount * navItemHeight);
+            int rowHeight = btnSodoban.Height + btnSodoban.Margin.Vertical;
+            if (rowHeight > 0 && flowLayoutPanel1.Height >= rowHeight)
+                flowLayoutPanel1.Height -= flowLayoutPanel1.Height % rowHeight;
+            int menuHeight = flowLayoutPanel1.Controls.Cast<Control>()
+                .Where(item => item.Visible).Sum(item => item.Height + item.Margin.Vertical);
+            int width = flowLayoutPanel1.Width;
+            if (menuHeight > flowLayoutPanel1.Height)
+                width -= SystemInformation.VerticalScrollBarWidth;
+            foreach (Control item in flowLayoutPanel1.Controls)
+                item.Width = Math.Max(0, width - item.Margin.Horizontal);
         }
 
         private void LayoutTopbar()
@@ -257,13 +265,13 @@ namespace DoAnLapTrinhTrucQuan
             lbTentopbar.AutoSize = false;
             lbTentopbar.TextAlign = ContentAlignment.MiddleRight;
             lbTentopbar.Size = new Size(160, 26);
-            lbTentopbar.Location = new Point(picAvttopbar.Left - lbTentopbar.Width - 12, 6);
+            lbTentopbar.Location = new Point(picAvttopbar.Left - lbTentopbar.Width - 12, 0);
 
             lbRoletopbar.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             lbRoletopbar.AutoSize = false;
             lbRoletopbar.TextAlign = ContentAlignment.MiddleRight;
             lbRoletopbar.Size = new Size(160, 26);
-            lbRoletopbar.Location = new Point(picAvttopbar.Left - lbRoletopbar.Width - 12, 34);
+            lbRoletopbar.Location = new Point(picAvttopbar.Left - lbRoletopbar.Width - 12, 24);
         }
 
         // ── Load UserControl into content panel ──────────────────────────
@@ -279,9 +287,26 @@ namespace DoAnLapTrinhTrucQuan
 
             pnlContent.SuspendLayout();
             pnlContent.Controls.Clear();
+            // Giữ đủ chỗ cho biểu mẫu và bảng khi cửa sổ nhỏ hoặc DPI cao.
+            Size minimum = uc switch
+            {
+                ucProduct => new Size(1140, 790),
+                ucInventory => new Size(1140, 640),
+                ucVoucher => new Size(1140, 650),
+                ucEmployee => new Size(1140, 665),
+                ucMySchedule or ucShiftSchedule => new Size(1150, 730),
+                ucTable or ucStatisticReport => new Size(1140, 620),
+                ucPersonalInfo => new Size(1010, 590),
+                ucPos => new Size(980, 615),
+                ucOrders => new Size(860, 500),
+                _ => new Size(860, 480)
+            };
+            pnlContent.AutoScroll = true;
+            pnlContent.AutoScrollMinSize = LogicalToDeviceUnits(minimum);
             uc.Dock = DockStyle.Fill;
             pnlContent.Controls.Add(uc);
             pnlContent.ResumeLayout();
+            pnlContent.AutoScrollPosition = Point.Empty;
 
             if (navBtn != null)
             {

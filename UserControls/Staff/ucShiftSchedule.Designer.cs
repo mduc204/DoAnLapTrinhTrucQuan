@@ -32,15 +32,15 @@ namespace DoAnLapTrinhTrucQuan
         {
             label47 = new Label();
             lHeader = new Label();
-            btnCongbo = new Button();
-            btnXuatexcelnhanvien = new Button();
-            btnSaochep = new Button();
+            btnCongbo = new DoAnLapTrinhTrucQuan.Helpers.RoundedButton();
+            btnXuatexcelnhanvien = new DoAnLapTrinhTrucQuan.Helpers.RoundedButton();
+            btnSaochep = new DoAnLapTrinhTrucQuan.Helpers.RoundedButton();
             pnlHeader = new Panel();
-            btnNhap = new Button();
+            btnNhap = new DoAnLapTrinhTrucQuan.Helpers.RoundedButton();
             flowLayoutPanel1 = new FlowLayoutPanel();
-            btnTuantruoc = new Button();
+            btnTuantruoc = new DoAnLapTrinhTrucQuan.Helpers.RoundedButton();
             lblTuan = new Label();
-            btnTuansau = new Button();
+            btnTuansau = new DoAnLapTrinhTrucQuan.Helpers.RoundedButton();
             label1 = new Label();
             pnlToolbar = new Panel();
             pnlCard = new Panel();
@@ -2542,17 +2542,17 @@ namespace DoAnLapTrinhTrucQuan
         #endregion
 
         private Label lHeader;
-        private Button btnCongbo;
-        private Button btnXuatexcelnhanvien;
-        private Button btnSaochep;
+        private DoAnLapTrinhTrucQuan.Helpers.RoundedButton btnCongbo;
+        private DoAnLapTrinhTrucQuan.Helpers.RoundedButton btnXuatexcelnhanvien;
+        private DoAnLapTrinhTrucQuan.Helpers.RoundedButton btnSaochep;
         private Panel pnlHeader;
         private FlowLayoutPanel flowLayoutPanel1;
         private Panel pnlToolbar;
-        private Button btnTuantruoc;
+        private DoAnLapTrinhTrucQuan.Helpers.RoundedButton btnTuantruoc;
         private Label lblTuan;
-        private Button btnTuansau;
+        private DoAnLapTrinhTrucQuan.Helpers.RoundedButton btnTuansau;
         private Label label1;
-        private Button btnNhap;
+        private DoAnLapTrinhTrucQuan.Helpers.RoundedButton btnNhap;
         private Panel pnlCard;
         private TableLayoutPanel tlpLich;
         private Label lbGMT;

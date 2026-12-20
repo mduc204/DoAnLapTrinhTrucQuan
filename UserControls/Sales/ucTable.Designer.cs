@@ -18,11 +18,11 @@ namespace DoAnLapTrinhTrucQuan
             DataGridViewCellStyle dataGridViewCellStyle3 = new DataGridViewCellStyle();
             DataGridViewCellStyle dataGridViewCellStyle2 = new DataGridViewCellStyle();
             pnlToolbar = new FlowLayoutPanel();
-            btnThemBan = new Button();
-            btnThemKhuVuc = new Button();
+            btnThemBan = new DoAnLapTrinhTrucQuan.Helpers.RoundedButton();
+            btnThemKhuVuc = new DoAnLapTrinhTrucQuan.Helpers.RoundedButton();
             lblToolbarSep = new Label();
-            btnLuuToaDo = new Button();
-            btnXuatExcel = new Button();
+            btnLuuToaDo = new DoAnLapTrinhTrucQuan.Helpers.RoundedButton();
+            btnXuatExcel = new DoAnLapTrinhTrucQuan.Helpers.RoundedButton();
             pnlTitleRow = new Panel();
             lblPageTitle = new Label();
             lblOnlineZones = new Label();
@@ -84,8 +84,8 @@ namespace DoAnLapTrinhTrucQuan
             pnlDetail = new Panel();
             pnlDetailBody = new Panel();
             pnlDetailButtons = new FlowLayoutPanel();
-            btnHuyDetail = new Button();
-            btnLuuDetail = new Button();
+            btnHuyDetail = new DoAnLapTrinhTrucQuan.Helpers.RoundedButton();
+            btnLuuDetail = new DoAnLapTrinhTrucQuan.Helpers.RoundedButton();
             pnlDangerBtns = new FlowLayoutPanel();
             btnTamNgung = new Button();
             btnXoaBan = new Button();
@@ -1498,11 +1498,11 @@ namespace DoAnLapTrinhTrucQuan
 
         // ── Control declarations ─────────────────────────────────────────────
         private FlowLayoutPanel pnlToolbar;
-        private Button btnThemBan;
-        private Button btnThemKhuVuc;
+        private DoAnLapTrinhTrucQuan.Helpers.RoundedButton btnThemBan;
+        private DoAnLapTrinhTrucQuan.Helpers.RoundedButton btnThemKhuVuc;
         private Label lblToolbarSep;
-        private Button btnLuuToaDo;
-        private Button btnXuatExcel;
+        private DoAnLapTrinhTrucQuan.Helpers.RoundedButton btnLuuToaDo;
+        private DoAnLapTrinhTrucQuan.Helpers.RoundedButton btnXuatExcel;
         private Panel pnlTitleRow;
         private Label lblPageTitle;
         private Label lblOnlineZones;
@@ -1589,7 +1589,7 @@ namespace DoAnLapTrinhTrucQuan
         private FlowLayoutPanel pnlDetailButtons;
         private Button btnTamNgung;
         private Button btnXoaBan;
-        private Button btnHuyDetail;
-        private Button btnLuuDetail;
+        private DoAnLapTrinhTrucQuan.Helpers.RoundedButton btnHuyDetail;
+        private DoAnLapTrinhTrucQuan.Helpers.RoundedButton btnLuuDetail;
     }
 }
