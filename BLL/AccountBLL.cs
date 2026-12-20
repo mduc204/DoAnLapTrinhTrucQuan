@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Text.RegularExpressions;
 using DoAnLapTrinhTrucQuan.DAL;
 using DoAnLapTrinhTrucQuan.Helpers;
@@ -215,6 +215,13 @@ namespace DoAnLapTrinhTrucQuan.BLL
             }
 
             return emp;
+        }
+
+        public int CountMonthlyShifts(int employeeId)
+        {
+            var today = DateTime.Today;
+            var start = new DateTime(today.Year, today.Month, 1);
+            return _accountDal.CountShifts(employeeId, start, start.AddMonths(1));
         }
 
         public bool UpdateProfile(

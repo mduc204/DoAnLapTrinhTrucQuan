@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Data;
 using Microsoft.Data.SqlClient;
 using DoAnLapTrinhTrucQuan.Helpers;
@@ -218,6 +218,14 @@ namespace DoAnLapTrinhTrucQuan.DAL
 
             return rows > 0;
         }
+
+        public int CountShifts(int employeeId, DateTime start, DateTime end) =>
+            Convert.ToInt32(DbHelper.ExecuteScalar("""
+                SELECT COUNT(*) FROM dbo.ShiftAssignment
+                WHERE EmployeeId = @id AND WorkDate >= @start AND WorkDate < @end
+                    AND Status <> 'Absent'
+                """, [new SqlParameter("@id", employeeId), new SqlParameter("@start", start),
+                      new SqlParameter("@end", end)]));
 
         public string GetShiftSummary(int employeeId)
         {
