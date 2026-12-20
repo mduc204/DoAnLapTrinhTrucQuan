@@ -1,3 +1,5 @@
+using System.Data;
+using DoAnLapTrinhTrucQuan.DAL;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -34,19 +36,21 @@ namespace DoAnLapTrinhTrucQuan
             public (string Name, decimal Amount, double Pct, int TxCount, Color Color)[] Payments { get; init; } = Array.Empty<(string, decimal, double, int, Color)>();
             public (int Rank, string Name, string Qty, decimal UnitPrice, decimal Total, double SharePct)[] TopItems { get; init; } = Array.Empty<(int, string, string, decimal, decimal, double)>();
             public string Top5ShareText { get; init; } = "";
-            public decimal CashOpen { get; init; }
             public decimal CashIn { get; init; }
-            public decimal CashOut { get; init; }
+            public required ReportDAL.Filter Filter { get; init; }
+            public required DataTable Items { get; init; }
+            public required DataTable Shifts { get; init; }
+            public bool MissingCost { get; init; }
         }
 
-        private readonly Dictionary<string, ReportSnapshot> presets = new();
+        private readonly string[] periods = { "Hôm nay", "Hôm qua", "7 ngày qua", "Tháng này" };
         private readonly Dictionary<string, Button> tabButtons = new();
-        private string activeTab = "Hôm nay (23/10)";
+        private string activeTab = "Hôm nay";
         private ReportSnapshot currentData = null!;
         private int hoveredBarIndex = -1;
         private readonly ToolTip chartToolTip = new();
 
-        private readonly string[] hourLabels = { "07h", "08h", "09h", "10h", "11h", "12h", "13h", "14h", "15h", "16h", "17h", "18h", "19h", "20h", "21h" };
+        private readonly string[] hourLabels = Enumerable.Range(0, 24).Select(i => $"{i:00}h").ToArray();
 
         public ucStatisticReport()
         {
@@ -70,153 +74,100 @@ namespace DoAnLapTrinhTrucQuan
                 "Lợi nhuận gộp", BrownDark, Color.FromArgb(232, 244, 234), Color.FromArgb(46, 125, 50));
             SetupKpiCard(pnlKpi5, lblKpi5Title, lblKpi5Val, lblKpi5Sub, lblKpi5Badge,
                 "Giảm giá / Voucher", BrownPeak, Color.FromArgb(252, 236, 230), Color.FromArgb(160, 70, 50));
-            SeedPresets();
+            BuildCashRows();
+            pnlCashCard.Controls.Add(cashShift);
+            pnlCashBody.Controls.Add(MakeCashRow("Tiền thực đếm", out cashCounted, 134));
+            pnlCashDiffBar.Top = 166;
+            cashShift.SelectedIndexChanged += (_, _) => DisplayShift();
+            dgvTop5.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCells;
+            dgvTop5.Columns[1].DefaultCellStyle.WrapMode = DataGridViewTriState.True;
+            dgvTop5.RowTemplate.MinimumHeight = 40;
+            foreach (DataGridViewColumn column in dgvTop5.Columns)
+                column.SortMode = DataGridViewColumnSortMode.NotSortable;
             BuildTimeTabs();
             WireEvents();
-            ApplyPreset(activeTab);
+            dgvTop5.Columns[3].HeaderText = "Đơn giá TB";
+            dgvTop5.Columns[4].HeaderText = "Trước giảm";
+            lblKpi3Title.Text = "Giá vốn ước tính";
+            lblKpi4Title.Text = "Lãi gộp ước tính";
+            Load += (_, _) => { if (!DesignMode) LoadReport(activeTab); };
             LayoutResponsive();
         }
 
-        private void SeedPresets()
+        private static void BindFilter(ComboBox box, string query)
         {
-            presets["Hôm nay (23/10)"] = new ReportSnapshot
-            {
-                DateRangeText = "📅  23/10/2024 – 23/10/2024",
-                NetRevenue = 8_450_000m,
-                RevenueSub = "Tháng 10: 186.42M",
-                RevenueTrend = "+14.2%",
-                TotalOrders = 68,
-                AvgOrder = 124_260m,
-                Cogs = 2_535_000m,
-                CogsRate = "30.0%",
-                GrossProfit = 5_915_000m,
-                MarginRate = "70.0% Doanh thu",
-                Discount = -245_000m,
-                VoucherNote = "-18.300 đ",
-                HourlyRevenue = new decimal[] { 310_000, 1_250_000, 1_380_000, 820_000, 360_000, 300_000, 240_000, 920_000, 1_050_000, 520_000, 210_000, 140_000, 440_000, 560_000, 250_000 },
-                Payments = new[]
-                {
-                    ("VietQR Chuyển khoản", 3_800_000m, 45.0, 32, Color.FromArgb(62, 39, 35)),
-                    ("Tiền mặt tại két",    3_550_000m, 42.0, 29, Color.FromArgb(145, 95, 58)),
-                    ("Quẹt thẻ POS Card",   1_100_000m, 13.0,  7, Color.FromArgb(207, 179, 152))
-                },
-                TopItems = new[]
-                {
-                    (1, "Cà phê sữa phin truyền thống", "48 ly",  35_000m, 1_680_000m, 19.9),
-                    (2, "Bạc xỉu Mộc cốt dừa",          "34 ly",  39_000m, 1_326_000m, 15.7),
-                    (3, "Trà đào cam sả hạt chia",      "28 ly",  42_000m, 1_176_000m, 13.9),
-                    (4, "Espresso đúp pha máy",         "22 ly",  35_000m,   770_000m,  9.1),
-                    (5, "Bánh sừng bò Croissant bơ tỏi","18 cái", 32_000m,   576_000m,  6.8)
-                },
-                Top5ShareText = "Chiếm 65.4% tổng doanh số",
-                CashOpen = 1_000_000m,
-                CashIn = 3_550_000m,
-                CashOut = 0m
-            };
+            var table = DbHelper.ExecuteQuery(query);
+            box.Items.Clear();
+            box.DisplayMember = "Caption";
+            box.ValueMember = "Id";
+            box.DataSource = table;
+            box.SelectedIndex = 0;
+        }
 
-            presets["Hôm qua"] = new ReportSnapshot
+        private ReportSnapshot ReadReport(string key)
+        {
+            if (cboCa.DataSource == null)
+                BindFilter(cboCa, """
+                    SELECT 0 Id,N'Cả ngày' Caption UNION ALL
+                    SELECT ShiftId,CONCAT(Name,' (',CONVERT(char(5),StartTime,108),' - ',CONVERT(char(5),EndTime,108),')')
+                    FROM Shift ORDER BY Id
+                    """);
+            if (cboThuNgan.DataSource == null)
+                BindFilter(cboThuNgan, """
+                    SELECT 0 Id,N'Tất cả nhân viên' Caption UNION ALL
+                    SELECT EmployeeId,CONCAT(FullName,' · ',Code) FROM Employee ORDER BY Id
+                    """);
+            var today = DateTime.Today;
+            var start = key switch
             {
-                DateRangeText = "📅  22/10/2024 – 22/10/2024",
-                NetRevenue = 7_390_000m,
-                RevenueSub = "So với 21/10: 7.12M",
-                RevenueTrend = "+3.8%",
-                TotalOrders = 61,
-                AvgOrder = 121_140m,
-                Cogs = 2_217_000m,
-                CogsRate = "30.0%",
-                GrossProfit = 5_173_000m,
-                MarginRate = "70.0% Doanh thu",
-                Discount = -180_000m,
-                VoucherNote = "-15.000 đ",
-                HourlyRevenue = new decimal[] { 260_000, 1_020_000, 1_190_000, 710_000, 320_000, 280_000, 210_000, 810_000, 940_000, 480_000, 190_000, 150_000, 360_000, 450_000, 220_000 },
-                Payments = new[]
-                {
-                    ("VietQR Chuyển khoản", 3_250_000m, 44.0, 28, Color.FromArgb(62, 39, 35)),
-                    ("Tiền mặt tại két",    3_180_000m, 43.0, 26, Color.FromArgb(145, 95, 58)),
-                    ("Quẹt thẻ POS Card",     960_000m, 13.0,  7, Color.FromArgb(207, 179, 152))
-                },
-                TopItems = new[]
-                {
-                    (1, "Cà phê sữa phin truyền thống", "42 ly",  35_000m, 1_470_000m, 19.9),
-                    (2, "Bạc xỉu Mộc cốt dừa",          "30 ly",  39_000m, 1_170_000m, 15.8),
-                    (3, "Trà đào cam sả hạt chia",      "24 ly",  42_000m, 1_008_000m, 13.6),
-                    (4, "Espresso đúp pha máy",         "19 ly",  35_000m,   665_000m,  9.0),
-                    (5, "Bánh sừng bò Croissant bơ tỏi","15 cái", 32_000m,   480_000m,  6.5)
-                },
-                Top5ShareText = "Chiếm 64.8% tổng doanh số",
-                CashOpen = 1_000_000m,
-                CashIn = 3_180_000m,
-                CashOut = 150_000m
+                "Hôm qua" => today.AddDays(-1),
+                "7 ngày qua" => today.AddDays(-6),
+                "Tháng này" => new DateTime(today.Year, today.Month, 1),
+                _ => today
             };
-
-            presets["7 ngày qua"] = new ReportSnapshot
+            var end = key == "Hôm qua" ? today : today.AddDays(1);
+            var filter = new ReportDAL.Filter(start, end, (int)cboCa.SelectedValue!, (int)cboThuNgan.SelectedValue!,
+                $"{cboCa.Text} · {cboThuNgan.Text}");
+            var tables = ReportDAL.Load(filter).Tables;
+            var previous = (decimal)tables[0].Rows[0][0];
+            var rows = tables[1].AsEnumerable();
+            var hourly = new decimal[24];
+            foreach (var row in rows) hourly[(int)row[0]] += (decimal)row[2];
+            decimal net = hourly.Sum();
+            double Percent(decimal amount, decimal total) => total == 0 ? 0 : (double)(100 * amount / total);
+            var payments = rows.GroupBy(r => (string)r[1]).Select(g =>
             {
-                DateRangeText = "📅  17/10/2024 – 23/10/2024",
-                NetRevenue = 54_820_000m,
-                RevenueSub = "Tuần trước: 49.10M",
-                RevenueTrend = "+11.6%",
-                TotalOrders = 442,
-                AvgOrder = 124_020m,
-                Cogs = 16_446_000m,
-                CogsRate = "30.0%",
-                GrossProfit = 38_374_000m,
-                MarginRate = "70.0% Doanh thu",
-                Discount = -1_420_000m,
-                VoucherNote = "-95.000 đ",
-                HourlyRevenue = new decimal[] { 1_850_000, 7_600_000, 8_950_000, 5_100_000, 2_400_000, 2_100_000, 1_750_000, 6_100_000, 6_900_000, 3_450_000, 1_450_000, 1_120_000, 2_900_000, 3_650_000, 1_500_000 },
-                Payments = new[]
+                var (name, color) = g.Key switch
                 {
-                    ("VietQR Chuyển khoản", 25_765_000m, 47.0, 210, Color.FromArgb(62, 39, 35)),
-                    ("Tiền mặt tại két",    21_928_000m, 40.0, 178, Color.FromArgb(145, 95, 58)),
-                    ("Quẹt thẻ POS Card",    7_127_000m, 13.0,  54, Color.FromArgb(207, 179, 152))
-                },
-                TopItems = new[]
-                {
-                    (1, "Cà phê sữa phin truyền thống", "310 ly",  35_000m, 10_850_000m, 19.8),
-                    (2, "Bạc xỉu Mộc cốt dừa",          "218 ly",  39_000m,  8_502_000m, 15.5),
-                    (3, "Trà đào cam sả hạt chia",      "182 ly",  42_000m,  7_644_000m, 13.9),
-                    (4, "Espresso đúp pha máy",         "140 ly",  35_000m,  4_900_000m,  8.9),
-                    (5, "Bánh sừng bò Croissant bơ tỏi","112 cái", 32_000m,  3_584_000m,  6.5)
-                },
-                Top5ShareText = "Chiếm 64.6% tổng doanh số",
-                CashOpen = 1_000_000m,
-                CashIn = 21_928_000m,
-                CashOut = 1_200_000m
-            };
-
-            presets["Tháng này (10/2024)"] = new ReportSnapshot
+                    "Cash" => ("Tiền mặt", BrownDark),
+                    "Transfer" => ("Chuyển khoản", BrownPeak),
+                    _ => ("Thẻ", Color.DarkSeaGreen)
+                };
+                var amount = g.Sum(r => (decimal)r[2]);
+                return (name, amount, Percent(amount, net), g.Sum(r => (int)r[3]), color);
+            }).ToArray();
+            var totals = tables[2].Rows[0];
+            var count = (int)totals[0];
+            var items = tables[3].AsEnumerable();
+            decimal gross = items.Sum(r => (decimal)r[3]);
+            decimal cost = Math.Round(items.Sum(r => r.Field<decimal?>(4) ?? 0));
+            var top = items.Take(5).Select((r,i) => (i+1, (string)r[0], r[1].ToString()!,
+                (decimal)r[2], (decimal)r[3], Percent((decimal)r[3], gross))).ToArray();
+            return new ReportSnapshot
             {
-                DateRangeText = "📅  01/10/2024 – 23/10/2024",
-                NetRevenue = 186_420_000m,
-                RevenueSub = "Tháng 09: 163.24M",
-                RevenueTrend = "+14.2%",
-                TotalOrders = 1_510,
-                AvgOrder = 123_450m,
-                Cogs = 55_926_000m,
-                CogsRate = "30.0%",
-                GrossProfit = 130_494_000m,
-                MarginRate = "70.0% Doanh thu",
-                Discount = -4_850_000m,
-                VoucherNote = "-310.000 đ",
-                HourlyRevenue = new decimal[] { 6_200_000, 26_100_000, 30_400_000, 17_800_000, 8_200_000, 7_100_000, 5_900_000, 20_500_000, 23_100_000, 11_800_000, 4_900_000, 3_720_000, 9_800_000, 12_100_000, 4_900_000 },
-                Payments = new[]
-                {
-                    ("VietQR Chuyển khoản", 89_482_000m, 48.0, 730, Color.FromArgb(62, 39, 35)),
-                    ("Tiền mặt tại két",    70_840_000m, 38.0, 580, Color.FromArgb(145, 95, 58)),
-                    ("Quẹt thẻ POS Card",   26_098_000m, 14.0, 200, Color.FromArgb(207, 179, 152))
-                },
-                TopItems = new[]
-                {
-                    (1, "Cà phê sữa phin truyền thống", "1.060 ly",  35_000m, 37_100_000m, 19.9),
-                    (2, "Bạc xỉu Mộc cốt dừa",          "750 ly",    39_000m, 29_250_000m, 15.7),
-                    (3, "Trà đào cam sả hạt chia",      "615 ly",    42_000m, 25_830_000m, 13.9),
-                    (4, "Espresso đúp pha máy",         "480 ly",    35_000m, 16_800_000m,  9.0),
-                    (5, "Bánh sừng bò Croissant bơ tỏi","385 cái",   32_000m, 12_320_000m,  6.6)
-                },
-                Top5ShareText = "Chiếm 65.1% tổng doanh số",
-                CashOpen = 1_000_000m,
-                CashIn = 70_840_000m,
-                CashOut = 4_500_000m
+                Filter = filter, Items = tables[3],
+                DateRangeText = $"📅  {start:dd/MM/yyyy} – {end.AddDays(-1):dd/MM/yyyy}",
+                NetRevenue = net, HourlyRevenue = hourly, Payments = payments,
+                RevenueSub = "So kỳ trước",
+                RevenueTrend = previous == 0 ? "—" : $"{Percent(net-previous, previous):+0.0;-0.0;0.0}%",
+                TotalOrders = count, AvgOrder = count == 0 ? 0 : net/count,
+                Discount = (decimal)totals[1], VoucherNote = $"{totals[2]} đơn",
+                Cogs = cost, CogsRate = $"{Percent(cost,net):0.0}%",
+                GrossProfit = net-cost, MarginRate = $"{Percent(net-cost,net):0.0}%",
+                MissingCost = items.Any(r => r.IsNull(4)),
+                TopItems = top, Top5ShareText = $"{top.Sum(x => x.Item6):0.0}% trước giảm",
+                CashIn = rows.Where(r => (string)r[1]=="Cash").Sum(r => (decimal)r[2]),
+                Shifts = tables[4]
             };
         }
 
@@ -225,7 +176,7 @@ namespace DoAnLapTrinhTrucQuan
             pnlTimeTabs.Controls.Clear();
             tabButtons.Clear();
             int x = 0;
-            foreach (var name in presets.Keys)
+            foreach (var name in periods)
             {
                 var btn = new Button
                 {
@@ -240,7 +191,7 @@ namespace DoAnLapTrinhTrucQuan
                 };
                 btn.FlatAppearance.BorderSize = 1;
                 string captured = name;
-                btn.Click += (_, _) => ApplyPreset(captured);
+                btn.Click += (_, _) => LoadReport(captured);
                 pnlTimeTabs.Controls.Add(btn);
                 tabButtons[name] = btn;
                 x += btn.Width + 6;
@@ -249,19 +200,32 @@ namespace DoAnLapTrinhTrucQuan
 
         private void RefreshTabStyles()
         {
+            int left = 0;
             foreach (var kv in tabButtons)
             {
                 bool active = kv.Key == activeTab;
                 kv.Value.BackColor = active ? BrownDark : Color.FromArgb(247, 243, 239);
                 kv.Value.ForeColor = active ? Color.White : Color.FromArgb(75, 65, 58);
                 kv.Value.FlatAppearance.BorderColor = active ? BrownDark : CreamBorder;
-                kv.Value.Font = new Font("Segoe UI", 8.5F, active ? FontStyle.Bold : FontStyle.Regular);
+                if (kv.Value.Font.Bold != active || kv.Value.Font.Size != 8.5F)
+                    kv.Value.Font = new Font("Segoe UI", 8.5F, active ? FontStyle.Bold : FontStyle.Regular);
+                kv.Value.Left = left;
+                left += kv.Value.PreferredSize.Width + 6;
             }
         }
 
-        private void ApplyPreset(string key)
+        private void LoadReport(string key)
         {
-            if (!presets.TryGetValue(key, out var data)) return;
+            ReportSnapshot data;
+            try { data = ReadReport(key); }
+            catch (Exception ex)
+            {
+                SetActions(false);
+                lblDateRange.Text = "Lỗi tải báo cáo";
+                MessageBox.Show(ex.Message, "Không thể tải báo cáo");
+                return;
+            }
+            SetActions(true);
             activeTab = key;
             currentData = data;
             RefreshTabStyles();
@@ -275,22 +239,22 @@ namespace DoAnLapTrinhTrucQuan
 
             // KPI 2
             lblKpi2Val.Text = $"{data.TotalOrders:N0} hóa đơn";
-            lblKpi2Sub.Text = "Trung bình / Đơn";
+            lblKpi2Sub.Text = "TB / đơn";
             lblKpi2Badge.Text = $"{data.AvgOrder:N0} đ";
 
             // KPI 3
             lblKpi3Val.Text = $"{data.Cogs:N0} đ";
-            lblKpi3Sub.Text = "Tỷ lệ giá vốn";
+            lblKpi3Sub.Text = "Tỷ lệ vốn";
             lblKpi3Badge.Text = data.CogsRate;
 
             // KPI 4
             lblKpi4Val.Text = $"{data.GrossProfit:N0} đ";
-            lblKpi4Sub.Text = "Biên lợi nhuận";
+            lblKpi4Sub.Text = "Biên lãi";
             lblKpi4Badge.Text = data.MarginRate;
 
             // KPI 5
             lblKpi5Val.Text = $"{data.Discount:N0} đ";
-            lblKpi5Sub.Text = "Voucher MOC10";
+            lblKpi5Sub.Text = "Dùng voucher";
             lblKpi5Badge.Text = data.VoucherNote;
 
             // Payment Breakdown List
@@ -311,15 +275,16 @@ namespace DoAnLapTrinhTrucQuan
             }
             lblTop5Share.Text = data.Top5ShareText;
             decimal top5Sum = data.TopItems.Sum(i => i.Total);
-            lblTop5Total.Text = $"Tổng doanh thu Top 5 món: {top5Sum:N0} đ";
+            lblTop5Total.Text = $"Top 5 trước giảm: {top5Sum:N0} đ";
 
-            // Cash Drawer
-            lblCashOpenVal.Text = $"{data.CashOpen:N0} đ";
-            lblCashInVal.Text = $"+ {data.CashIn:N0} đ";
-            lblCashOutVal.Text = $"{data.CashOut:N0} đ";
-            decimal totalCash = data.CashOpen + data.CashIn - data.CashOut;
-            lblCashTotalVal.Text = $"{totalCash:N0} đ";
-
+            if (data.MissingCost)
+            {
+                lblKpi3Val.Text = lblKpi4Val.Text = "Thiếu công thức";
+                lblKpi3Badge.Text = lblKpi4Badge.Text = "—";
+            }
+            lblPaymentBadge.Text = data.TotalOrders == 0 ? "Chưa có giao dịch" : "100% Thu";
+            lnkViewAllMenu.Text = $"Xem cả {data.Items.Rows.Count} món đã bán >";
+            ShowCash(data);
             pnlHourlyChart.Invalidate();
             pnlDonutChart.Invalidate();
             LayoutResponsive();
@@ -327,7 +292,7 @@ namespace DoAnLapTrinhTrucQuan
 
         private void BuildPaymentList(ReportSnapshot data)
         {
-            pnlPaymentList.Controls.Clear();
+            while (pnlPaymentList.Controls.Count > 0) pnlPaymentList.Controls[0].Dispose();
             int y = 2;
             foreach (var p in data.Payments)
             {
@@ -383,23 +348,15 @@ namespace DoAnLapTrinhTrucQuan
             pnlDonutChart.Paint += PnlDonutChart_Paint;
             dgvTop5.CellPainting += DgvTop5_CellPainting;
 
-            btnApDung.Click += (_, _) =>
-            {
-                ApplyPreset(activeTab);
-                MessageBox.Show($"Đã áp dụng bộ lọc: {activeTab} | {cboCa.SelectedItem} | {cboThuNgan.SelectedItem}",
-                    "Báo cáo thống kê", MessageBoxButtons.OK, MessageBoxIcon.Information);
-            };
-            btnXuatExcel.Click += (_, _) => MessageBox.Show("Chức năng Xuất Excel sẽ được kết nối ở bước backend.", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
-            btnXuatPdf.Click += (_, _) => MessageBox.Show("Chức năng Xuất PDF sẽ được kết nối ở bước backend.", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
-            btnInBaoCao.Click += (_, _) => MessageBox.Show("Đang gửi lệnh in báo cáo ngày tới máy in POS...", "In báo cáo", MessageBoxButtons.OK, MessageBoxIcon.Information);
-            btnXacNhanKetCa.Click += (_, _) =>
-            {
-                var confirm = MessageBox.Show($"Xác nhận kết ca và bàn giao két tiền ({lblCashTotalVal.Text})?",
-                    "Xác nhận kết ca", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
-                if (confirm == DialogResult.Yes)
-                    MessageBox.Show("Đã xác nhận bàn giao ca thành công!", "Hoàn tất", MessageBoxButtons.OK, MessageBoxIcon.Information);
-            };
-            lnkViewAllMenu.LinkClicked += (_, _) => MessageBox.Show("Danh sách đầy đủ 34 món thực đơn sẽ hiển thị khi kết nối dữ liệu.", "Thực đơn", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            btnApDung.Click += (_, _) => LoadReport(activeTab);
+            btnXuatExcel.Click += (_, _) => RunAction(ExportExcel);
+            btnXuatPdf.Click += (_, _) => RunAction(() => PrintReport(true));
+            btnInBaoCao.Click += (_, _) => RunAction(() => PrintReport(false));
+            btnXacNhanKetCa.Click += (_, _) => RunAction(ConfirmCash);
+            lnkViewAllMenu.LinkClicked += (_, _) => RunAction(ShowItems);
+            cboCa.SelectionChangeCommitted += (_, _) => SetActions(false);
+            cboThuNgan.SelectionChangeCommitted += (_, _) => SetActions(false);
+            SetActions(false);
         }
 
         private void LayoutResponsive()
@@ -409,14 +366,24 @@ namespace DoAnLapTrinhTrucQuan
             int innerW = contentWidth - 40;
 
             // Header
-            pnlHeader.Width = innerW;
+            pnlHeader.SetBounds(20, 12, innerW, 56);
+            lblTitle.Location = new Point(0, 8);
+            pnlFilterCard.SetBounds(20, 74, innerW, 94);
+            pnlTimeTabs.SetBounds(12, 5, innerW - 24, 40);
+            pnlFilterControls.SetBounds(12, 48, innerW - 24, 42);
+            lblDateRange.Location = new Point(0, 8);
+            pnlKpiRow.SetBounds(20, 180, innerW, 108);
+            pnlChartsRow.Location = new Point(20, 300);
             btnInBaoCao.SetBounds(innerW - 160, 8, 160, 36);
             btnXuatPdf.SetBounds(btnInBaoCao.Left - 120, 8, 112, 36);
             btnXuatExcel.SetBounds(btnXuatPdf.Left - 128, 8, 120, 36);
 
             // Filter card
-            pnlFilterCard.Width = innerW;
-            pnlFilterControls.Width = innerW - 24;
+            lblCaLabel.Location = new Point(205, 8);
+            cboCa.SetBounds(240, 4, 175, 30);
+            lblThuNganLabel.Location = new Point(430, 8);
+            cboThuNgan.SetBounds(520, 4, 225, 30);
+            btnApDung.Size = new Size(120,32);
             btnApDung.Location = new Point(pnlFilterControls.Width - btnApDung.Width, 1);
 
             // KPI 5 equal cards
@@ -428,7 +395,7 @@ namespace DoAnLapTrinhTrucQuan
             {
                 kpis[i].SetBounds(i * (cardW + gap), 0, cardW, 108);
                 var badge = kpis[i].Controls[3];
-                badge.Location = new Point(Math.Max(110, cardW - badge.Width - 10), 76);
+                badge.Location = new Point(Math.Max(0, cardW - badge.Width - 8), 76);
             }
 
             // Middle charts row
@@ -446,22 +413,29 @@ namespace DoAnLapTrinhTrucQuan
             foreach (Control row in pnlPaymentList.Controls) row.Width = pnlPaymentList.Width;
 
             // Bottom row
-            pnlBottomRow.SetBounds(pnlChartsRow.Left, pnlChartsRow.Bottom + 12, innerW, 286);
+            pnlBottomRow.SetBounds(pnlChartsRow.Left, pnlChartsRow.Bottom + 12, innerW, 372);
             pnlContainer.Height = pnlBottomRow.Bottom + 16;
             int botLeftW = (int)(innerW * 0.62);
             int botRightW = innerW - botLeftW - 12;
-            pnlTop5Card.SetBounds(0, 0, botLeftW, 286);
+            pnlTop5Card.SetBounds(0, 0, botLeftW, 372);
+            lblTop5Title.Location = new Point(14, 12);
+            lblTop5Total.Location = new Point(0, 6);
+            lblCashTitle.Location = new Point(14, 12);
+            lblCashTitle.Text = "Két tiền theo ca";
             lblTop5Share.Location = new Point(botLeftW - lblTop5Share.Width - 16, 15);
-            dgvTop5.SetBounds(14, 42, botLeftW - 28, 202);
-            pnlTop5Footer.SetBounds(14, 248, botLeftW - 28, 30);
+            dgvTop5.SetBounds(14, 42, botLeftW - 28, 278);
+            pnlTop5Footer.SetBounds(14, 326, botLeftW - 28, 40);
             lnkViewAllMenu.Location = new Point(pnlTop5Footer.Width - lnkViewAllMenu.Width, 6);
 
-            pnlCashCard.SetBounds(botLeftW + 12, 0, botRightW, 286);
+            pnlCashCard.SetBounds(botLeftW + 12, 0, botRightW, 372);
             lblCashStatusBadge.Location = new Point(botRightW - lblCashStatusBadge.Width - 16, 12);
-            pnlCashBody.SetBounds(14, 44, botRightW - 28, 180);
+            cashShift.SetBounds(14, 44, botRightW - 28, 30);
+            pnlCashBody.SetBounds(14, 78, botRightW - 28, 202);
             foreach (Control c in pnlCashBody.Controls) c.Width = pnlCashBody.Width;
-            pnlCashFooter.SetBounds(14, 228, botRightW - 28, 48);
-            btnXacNhanKetCa.Location = new Point(pnlCashFooter.Width - btnXacNhanKetCa.Width - 8, 9);
+            pnlCashFooter.SetBounds(14, 282, botRightW - 28, 84);
+            lblCashierName.AutoSize = false;
+            lblCashierName.SetBounds(0, 0, pnlCashFooter.Width, 40);
+            btnXacNhanKetCa.SetBounds(0, 43, pnlCashFooter.Width, 36);
         }
 
         // ─── Custom Paint: Hourly Bar Chart ───────────────────────────────────
@@ -476,7 +450,7 @@ namespace DoAnLapTrinhTrucQuan
             int h = pnlHourlyChart.Height - padTop - padBottom;
             if (w <= 20 || h <= 20) return;
 
-            decimal maxVal = Math.Max(1_400_000m, currentData.HourlyRevenue.Max() * 1.12m);
+            decimal maxVal = Math.Max(1_000m, currentData.HourlyRevenue.Max() * 1.12m);
             decimal[] ticks = { 0m, maxVal * 0.25m, maxVal * 0.5m, maxVal * 0.75m, maxVal };
 
             using var gridPen = new Pen(Color.FromArgb(240, 236, 232), 1);
@@ -507,14 +481,17 @@ namespace DoAnLapTrinhTrucQuan
                 float x = padLeft + i * slotW + (slotW - barW) / 2f;
                 float y = padTop + h - barH;
 
-                bool isPeak = val >= peakThreshold;
+                bool isPeak = val > 0 && val >= peakThreshold;
                 Color barColor = i == hoveredBarIndex
                     ? Color.FromArgb(180, 115, 70)
                     : (isPeak ? BrownPeak : BrownDark);
 
-                using var path = RoundedTopRect(new RectangleF(x, y, barW, Math.Max(2f, barH)), 4f);
-                using var barBrush = new SolidBrush(barColor);
-                g.FillPath(barBrush, path);
+                if (val > 0)
+                {
+                    using var path = RoundedTopRect(new RectangleF(x, y, barW, Math.Max(2f, barH)), 4f);
+                    using var barBrush = new SolidBrush(barColor);
+                    g.FillPath(barBrush, path);
+                }
 
                 if (isPeak)
                 {
@@ -523,7 +500,7 @@ namespace DoAnLapTrinhTrucQuan
                     g.DrawString(valText, peakFont, lblBrush, x + barW / 2f, y - 16, centerFmt);
                 }
 
-                g.DrawString(hourLabels[i], axisFont, isPeak ? new SolidBrush(BrownPeak) : axisBrush,
+                if (slotW >= 30 || i % 2 == 0) g.DrawString(hourLabels[i], axisFont, isPeak ? new SolidBrush(BrownPeak) : axisBrush,
                     x + barW / 2f, padTop + h + 6, centerFmt);
             }
         }
@@ -604,7 +581,7 @@ namespace DoAnLapTrinhTrucQuan
                 using var bg = new SolidBrush(rank == 1 ? BrownDark : Color.FromArgb(245, 240, 235));
                 using var fg = new SolidBrush(rank == 1 ? Color.White : TextMuted);
                 g.FillEllipse(bg, circle);
-                var fmt = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
+                using var fmt = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
                 g.DrawString(rank.ToString(), new Font("Segoe UI", 8.5F, FontStyle.Bold), fg, circle, fmt);
                 e.Handled = true;
             }
@@ -618,7 +595,7 @@ namespace DoAnLapTrinhTrucQuan
                 using var bg = new SolidBrush(isTop ? Color.FromArgb(220, 252, 231) : Color.FromArgb(245, 242, 238));
                 using var fg = new SolidBrush(isTop ? Color.FromArgb(21, 128, 61) : TextDark);
                 g.FillRectangle(bg, pill);
-                var fmt = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
+                using var fmt = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
                 g.DrawString(e.FormattedValue?.ToString() ?? "", new Font("Segoe UI", 8F, FontStyle.Bold), fg, pill, fmt);
                 e.Handled = true;
             }

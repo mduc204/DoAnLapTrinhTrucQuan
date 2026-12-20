@@ -284,7 +284,7 @@ namespace DoAnLapTrinhTrucQuan
             lblDateRange.Name = "lblDateRange";
             lblDateRange.Size = new Size(356, 32);
             lblDateRange.TabIndex = 0;
-            lblDateRange.Text = "📅  23/10/2024 – 23/10/2024";
+            lblDateRange.Text = "";
             // 
             // lblCaLabel
             // 
@@ -302,7 +302,6 @@ namespace DoAnLapTrinhTrucQuan
             // 
             cboCa.DropDownStyle = ComboBoxStyle.DropDownList;
             cboCa.Font = new Font("Segoe UI", 9F);
-            cboCa.Items.AddRange(new object[] { "Cả ngày", "Ca sáng (06:30 - 14:30)", "Ca chiều (14:30 - 22:00)" });
             cboCa.Location = new Point(464, 6);
             cboCa.Margin = new Padding(6, 6, 6, 6);
             cboCa.Name = "cboCa";
@@ -325,7 +324,6 @@ namespace DoAnLapTrinhTrucQuan
             // 
             cboThuNgan.DropDownStyle = ComboBoxStyle.DropDownList;
             cboThuNgan.Font = new Font("Segoe UI", 9F);
-            cboThuNgan.Items.AddRange(new object[] { "Tất cả nhân viên", "Nguyễn Văn Hưng", "Lê Mỹ Hạnh", "Trần Đình Nam" });
             cboThuNgan.Location = new Point(969, 6);
             cboThuNgan.Margin = new Padding(6, 6, 6, 6);
             cboThuNgan.Name = "cboThuNgan";
@@ -551,7 +549,7 @@ namespace DoAnLapTrinhTrucQuan
             lblTop5Share.Name = "lblTop5Share";
             lblTop5Share.Size = new Size(299, 31);
             lblTop5Share.TabIndex = 1;
-            lblTop5Share.Text = "Chiếm 65.4% tổng doanh số";
+            lblTop5Share.Text = "";
             // 
             // dgvTop5
             // 
@@ -615,7 +613,7 @@ namespace DoAnLapTrinhTrucQuan
             lblTop5Total.Name = "lblTop5Total";
             lblTop5Total.Size = new Size(441, 31);
             lblTop5Total.TabIndex = 0;
-            lblTop5Total.Text = "Tổng doanh thu Top 5 món: 5.528.000 đ";
+            lblTop5Total.Text = "";
             // 
             // lnkViewAllMenu
             // 
@@ -630,7 +628,7 @@ namespace DoAnLapTrinhTrucQuan
             lnkViewAllMenu.Size = new Size(364, 31);
             lnkViewAllMenu.TabIndex = 1;
             lnkViewAllMenu.TabStop = true;
-            lnkViewAllMenu.Text = "Xem toàn bộ 34 món thực đơn >";
+            lnkViewAllMenu.Text = "";
             // 
             // pnlCashCard
             // 
@@ -669,7 +667,7 @@ namespace DoAnLapTrinhTrucQuan
             lblCashStatusBadge.Padding = new Padding(15, 6, 15, 6);
             lblCashStatusBadge.Size = new Size(181, 42);
             lblCashStatusBadge.TabIndex = 1;
-            lblCashStatusBadge.Text = "● Khớp 100%";
+            lblCashStatusBadge.Text = "";
             // 
             // pnlCashBody
             // 
@@ -703,7 +701,7 @@ namespace DoAnLapTrinhTrucQuan
             lblCashierAvatar.Name = "lblCashierAvatar";
             lblCashierAvatar.Size = new Size(63, 73);
             lblCashierAvatar.TabIndex = 0;
-            lblCashierAvatar.Text = "NVH";
+            lblCashierAvatar.Text = "";
             lblCashierAvatar.TextAlign = ContentAlignment.MiddleCenter;
             // 
             // lblCashierName
@@ -716,7 +714,7 @@ namespace DoAnLapTrinhTrucQuan
             lblCashierName.Name = "lblCashierName";
             lblCashierName.Size = new Size(225, 32);
             lblCashierName.TabIndex = 1;
-            lblCashierName.Text = "Nguyễn Văn Hưng";
+            lblCashierName.Text = "";
             // 
             // lblCashierRole
             // 
@@ -728,7 +726,7 @@ namespace DoAnLapTrinhTrucQuan
             lblCashierRole.Name = "lblCashierRole";
             lblCashierRole.Size = new Size(210, 30);
             lblCashierRole.TabIndex = 2;
-            lblCashierRole.Text = "Quản lý ca · MC-004";
+            lblCashierRole.Text = "";
             // 
             // btnXacNhanKetCa
             // 
@@ -1036,7 +1034,7 @@ namespace DoAnLapTrinhTrucQuan
         private void BuildCashRows()
         {
             var r1 = MakeCashRow("💵  Tiền mặt đầu ca", out lblCashOpenVal, 0);
-            var r2 = MakeCashRow("⊕  Tiền mặt thu trong ngày", out lblCashInVal, 30);
+            var r2 = MakeCashRow("⊕  Tiền bán hàng", out lblCashInVal, 30);
             var r3 = MakeCashRow("⊖  Chi quỹ tại két", out lblCashOutVal, 60);
             pnlCashBody.Controls.AddRange(new Control[] { r1, r2, r3 });
 
@@ -1053,7 +1051,7 @@ namespace DoAnLapTrinhTrucQuan
                 Location = new Point(10, 9),
                 AutoSize = true
             };
-            lblCashTotalVal.Text = "4.550.000 đ";
+            lblCashTotalVal.Text = "—";
             lblCashTotalVal.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
             lblCashTotalVal.ForeColor = Color.White;
             lblCashTotalVal.TextAlign = ContentAlignment.MiddleRight;
@@ -1070,13 +1068,13 @@ namespace DoAnLapTrinhTrucQuan
 
             var lblDiffTitle = new Label
             {
-                Text = "✓ Chênh lệch / Lệch quỹ kiểm kê:",
+                Text = "Chênh lệch kiểm kê",
                 Font = new Font("Segoe UI", 8F, FontStyle.Bold),
                 ForeColor = Color.FromArgb(21, 128, 61),
                 Location = new Point(8, 7),
                 AutoSize = true
             };
-            lblCashDiffVal.Text = "0 đ (Chính xác)";
+            lblCashDiffVal.Text = "—";
             lblCashDiffVal.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
             lblCashDiffVal.ForeColor = Color.FromArgb(21, 128, 61);
             lblCashDiffVal.TextAlign = ContentAlignment.MiddleRight;
