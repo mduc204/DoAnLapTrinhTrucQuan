@@ -1,3 +1,5 @@
+using DoAnLapTrinhTrucQuan.Helpers;
+
 namespace DoAnLapTrinhTrucQuan
 {
     partial class dlgOTP
@@ -20,8 +22,8 @@ namespace DoAnLapTrinhTrucQuan
         private System.Windows.Forms.Label lblCountdown;
         private System.Windows.Forms.LinkLabel lnkResend;
         private System.Windows.Forms.Panel pnlButtons;
-        private System.Windows.Forms.Button btnCancel;
-        private System.Windows.Forms.Button btnConfirm;
+        private RoundedButton btnCancel;
+        private RoundedButton btnConfirm;
 
         /// <summary>
         /// Clean up any resources being used.
@@ -44,6 +46,11 @@ namespace DoAnLapTrinhTrucQuan
         /// </summary>
         private void InitializeComponent()
         {
+            pnlCard = new RoundedPanel();
+            pnlCard.SuspendLayout();
+            lblOTPTitleIcon = new Label();
+            divider1 = new Panel();
+            divider2 = new Panel();
             this.components = new System.ComponentModel.Container();
             this.lblOTPTitle = new System.Windows.Forms.Label();
             this.lblOTPSubtitle = new System.Windows.Forms.Label();
@@ -57,8 +64,8 @@ namespace DoAnLapTrinhTrucQuan
             this.lblCountdown = new System.Windows.Forms.Label();
             this.lnkResend = new System.Windows.Forms.LinkLabel();
             this.pnlButtons = new System.Windows.Forms.Panel();
-            this.btnCancel = new System.Windows.Forms.Button();
-            this.btnConfirm = new System.Windows.Forms.Button();
+            this.btnCancel = new RoundedButton();
+            this.btnConfirm = new RoundedButton();
 
             this.pnlOTPBoxes.SuspendLayout();
             this.pnlButtons.SuspendLayout();
@@ -68,9 +75,9 @@ namespace DoAnLapTrinhTrucQuan
             // lblOTPTitle
             // 
             this.lblOTPTitle.AutoSize = true;
-            this.lblOTPTitle.Font = new System.Drawing.Font("Segoe UI", 16F, System.Drawing.FontStyle.Bold);
-            this.lblOTPTitle.ForeColor = System.Drawing.Color.FromArgb(86, 57, 39);
-            this.lblOTPTitle.Location = new System.Drawing.Point(24, 16);
+            this.lblOTPTitle.Font = new System.Drawing.Font("Segoe UI", 13.5F, System.Drawing.FontStyle.Bold);
+            this.lblOTPTitle.ForeColor = System.Drawing.Color.FromArgb(44, 30, 20);
+            this.lblOTPTitle.Location = new Point(48, 16);
             this.lblOTPTitle.Name = "lblOTPTitle";
             this.lblOTPTitle.Size = new System.Drawing.Size(150, 30);
             this.lblOTPTitle.TabIndex = 0;
@@ -80,8 +87,8 @@ namespace DoAnLapTrinhTrucQuan
             // lblOTPSubtitle
             // 
             this.lblOTPSubtitle.Font = new System.Drawing.Font("Segoe UI", 9F);
-            this.lblOTPSubtitle.ForeColor = System.Drawing.Color.Gray;
-            this.lblOTPSubtitle.Location = new System.Drawing.Point(24, 48);
+            this.lblOTPSubtitle.ForeColor = System.Drawing.Color.FromArgb(126, 110, 101);
+            this.lblOTPSubtitle.Location = new System.Drawing.Point(20, 43);
             this.lblOTPSubtitle.Name = "lblOTPSubtitle";
             this.lblOTPSubtitle.Size = new System.Drawing.Size(392, 32);
             this.lblOTPSubtitle.TabIndex = 1;
@@ -97,7 +104,7 @@ namespace DoAnLapTrinhTrucQuan
             this.pnlOTPBoxes.Controls.Add(this.otpBox3);
             this.pnlOTPBoxes.Controls.Add(this.otpBox4);
             this.pnlOTPBoxes.Controls.Add(this.otpBox5);
-            this.pnlOTPBoxes.Location = new System.Drawing.Point(24, 84);
+            this.pnlOTPBoxes.Location = new System.Drawing.Point(20, 99);
             this.pnlOTPBoxes.Name = "pnlOTPBoxes";
             this.pnlOTPBoxes.Size = new System.Drawing.Size(392, 54);
             this.pnlOTPBoxes.TabIndex = 2;
@@ -105,7 +112,7 @@ namespace DoAnLapTrinhTrucQuan
             // 
             // otpBox0
             // 
-            this.otpBox0.BackColor = System.Drawing.Color.FromArgb(255, 235, 230);
+            this.otpBox0.BackColor = System.Drawing.Color.White;
             this.otpBox0.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.otpBox0.Font = new System.Drawing.Font("Segoe UI", 18F, System.Drawing.FontStyle.Bold);
             this.otpBox0.Location = new System.Drawing.Point(18, 2);
@@ -120,7 +127,7 @@ namespace DoAnLapTrinhTrucQuan
             // 
             // otpBox1
             // 
-            this.otpBox1.BackColor = System.Drawing.Color.FromArgb(255, 235, 230);
+            this.otpBox1.BackColor = System.Drawing.Color.White;
             this.otpBox1.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.otpBox1.Font = new System.Drawing.Font("Segoe UI", 18F, System.Drawing.FontStyle.Bold);
             this.otpBox1.Location = new System.Drawing.Point(78, 2);
@@ -135,7 +142,7 @@ namespace DoAnLapTrinhTrucQuan
             // 
             // otpBox2
             // 
-            this.otpBox2.BackColor = System.Drawing.Color.FromArgb(255, 235, 230);
+            this.otpBox2.BackColor = System.Drawing.Color.White;
             this.otpBox2.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.otpBox2.Font = new System.Drawing.Font("Segoe UI", 18F, System.Drawing.FontStyle.Bold);
             this.otpBox2.Location = new System.Drawing.Point(138, 2);
@@ -150,7 +157,7 @@ namespace DoAnLapTrinhTrucQuan
             // 
             // otpBox3
             // 
-            this.otpBox3.BackColor = System.Drawing.Color.FromArgb(255, 235, 230);
+            this.otpBox3.BackColor = System.Drawing.Color.White;
             this.otpBox3.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.otpBox3.Font = new System.Drawing.Font("Segoe UI", 18F, System.Drawing.FontStyle.Bold);
             this.otpBox3.Location = new System.Drawing.Point(198, 2);
@@ -165,7 +172,7 @@ namespace DoAnLapTrinhTrucQuan
             // 
             // otpBox4
             // 
-            this.otpBox4.BackColor = System.Drawing.Color.FromArgb(255, 235, 230);
+            this.otpBox4.BackColor = System.Drawing.Color.White;
             this.otpBox4.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.otpBox4.Font = new System.Drawing.Font("Segoe UI", 18F, System.Drawing.FontStyle.Bold);
             this.otpBox4.Location = new System.Drawing.Point(258, 2);
@@ -180,7 +187,7 @@ namespace DoAnLapTrinhTrucQuan
             // 
             // otpBox5
             // 
-            this.otpBox5.BackColor = System.Drawing.Color.FromArgb(255, 235, 230);
+            this.otpBox5.BackColor = System.Drawing.Color.White;
             this.otpBox5.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.otpBox5.Font = new System.Drawing.Font("Segoe UI", 18F, System.Drawing.FontStyle.Bold);
             this.otpBox5.Location = new System.Drawing.Point(318, 2);
@@ -197,8 +204,8 @@ namespace DoAnLapTrinhTrucQuan
             // 
             this.lblCountdown.AutoSize = true;
             this.lblCountdown.Font = new System.Drawing.Font("Segoe UI", 9F);
-            this.lblCountdown.ForeColor = System.Drawing.Color.Red;
-            this.lblCountdown.Location = new System.Drawing.Point(24, 150);
+            this.lblCountdown.ForeColor = System.Drawing.Color.FromArgb(192, 57, 43);
+            this.lblCountdown.Location = new System.Drawing.Point(20, 161);
             this.lblCountdown.Name = "lblCountdown";
             this.lblCountdown.Size = new System.Drawing.Size(120, 15);
             this.lblCountdown.TabIndex = 3;
@@ -207,12 +214,12 @@ namespace DoAnLapTrinhTrucQuan
             // 
             // lnkResend
             // 
-            this.lnkResend.AutoSize = true;
+            this.lnkResend.TextAlign = System.Drawing.ContentAlignment.TopRight;
             this.lnkResend.Font = new System.Drawing.Font("Segoe UI", 9F);
-            this.lnkResend.LinkColor = System.Drawing.Color.Brown;
-            this.lnkResend.Location = new System.Drawing.Point(278, 150);
+            this.lnkResend.LinkColor = System.Drawing.Color.FromArgb(111, 78, 55);
+            this.lnkResend.Location = new System.Drawing.Point(242, 161);
             this.lnkResend.Name = "lnkResend";
-            this.lnkResend.Size = new System.Drawing.Size(60, 15);
+            this.lnkResend.Size = new System.Drawing.Size(170, 24);
             this.lnkResend.TabIndex = 4;
             this.lnkResend.TabStop = true;
             this.lnkResend.Text = "Gửi lại mã";
@@ -221,10 +228,10 @@ namespace DoAnLapTrinhTrucQuan
             // 
             // pnlButtons
             // 
-            this.pnlButtons.BackColor = System.Drawing.Color.Transparent;
+            this.pnlButtons.BackColor = System.Drawing.Color.White;
             this.pnlButtons.Controls.Add(this.btnCancel);
             this.pnlButtons.Controls.Add(this.btnConfirm);
-            this.pnlButtons.Location = new System.Drawing.Point(24, 188);
+            this.pnlButtons.Location = new System.Drawing.Point(20, 212);
             this.pnlButtons.Name = "pnlButtons";
             this.pnlButtons.Size = new System.Drawing.Size(392, 42);
             this.pnlButtons.TabIndex = 5;
@@ -232,63 +239,95 @@ namespace DoAnLapTrinhTrucQuan
             // 
             // btnCancel
             // 
-            this.btnCancel.BackColor = System.Drawing.Color.FromArgb(255, 235, 230);
-            this.btnCancel.FlatAppearance.BorderSize = 0;
-            this.btnCancel.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnCancel.Font = new System.Drawing.Font("Segoe UI", 10F);
-            this.btnCancel.ForeColor = System.Drawing.Color.FromArgb(86, 57, 39);
-            this.btnCancel.Location = new System.Drawing.Point(0, 0);
-            this.btnCancel.Name = "btnCancel";
-            this.btnCancel.Size = new System.Drawing.Size(164, 40);
-            this.btnCancel.TabIndex = 0;
-            this.btnCancel.Text = "Hủy";
-            this.btnCancel.UseVisualStyleBackColor = false;
+            btnCancel.BackColor = Color.FromArgb(240, 236, 232);
+            btnCancel.BorderColor = Color.FromArgb(200, 190, 180);
+            btnCancel.BorderWidth = 1;
+            btnCancel.Cursor = Cursors.Hand;
+            btnCancel.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+            btnCancel.ForeColor = Color.FromArgb(111, 78, 55);
+            btnCancel.HoverColor = Color.FromArgb(225, 218, 210);
+            btnCancel.Location = new Point(132, 0);
+            btnCancel.Name = "btnCancel";
+            btnCancel.Size = new Size(110, 38);
+            btnCancel.TabIndex = 0;
+            btnCancel.Text = "Hủy bỏ";
+            btnCancel.UseVisualStyleBackColor = false;
             this.btnCancel.Click += new System.EventHandler(this.btnCancel_Click);
 
             // 
             // btnConfirm
             // 
-            this.btnConfirm.BackColor = System.Drawing.Color.FromArgb(86, 57, 39);
-            this.btnConfirm.FlatAppearance.BorderSize = 0;
-            this.btnConfirm.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnConfirm.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
-            this.btnConfirm.ForeColor = System.Drawing.Color.White;
-            this.btnConfirm.Location = new System.Drawing.Point(176, 0);
-            this.btnConfirm.Name = "btnConfirm";
-            this.btnConfirm.Size = new System.Drawing.Size(216, 40);
-            this.btnConfirm.TabIndex = 1;
-            this.btnConfirm.Text = "XÁC NHẬN";
-            this.btnConfirm.UseVisualStyleBackColor = false;
+            btnConfirm.BackColor = Color.FromArgb(111, 78, 55);
+            btnConfirm.BorderColor = Color.FromArgb(111, 78, 55);
+            btnConfirm.BorderWidth = 1;
+            btnConfirm.Cursor = Cursors.Hand;
+            btnConfirm.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+            btnConfirm.ForeColor = Color.White;
+            btnConfirm.HoverColor = Color.FromArgb(91, 63, 43);
+            btnConfirm.Location = new Point(252, 0);
+            btnConfirm.Name = "btnConfirm";
+            btnConfirm.Size = new Size(140, 38);
+            btnConfirm.TabIndex = 1;
+            btnConfirm.Text = "✓ Xác nhận";
+            btnConfirm.UseVisualStyleBackColor = false;
             this.btnConfirm.Click += new System.EventHandler(this.btnConfirm_Click);
 
             // 
             // A02_2OTP
             // 
-            this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
+            Padding = new Padding(16);
+            pnlCard.Dock = DockStyle.Fill;
+            pnlCard.Name = "pnlCard";
+            pnlCard.Padding = new Padding(12);
+            Controls.Add(pnlCard);
+            lblOTPTitleIcon.Font = new Font("Segoe MDL2 Assets", 13F);
+            lblOTPTitleIcon.ForeColor = Color.FromArgb(44, 30, 20);
+            lblOTPTitleIcon.Location = new Point(20, 16);
+            lblOTPTitleIcon.Size = new Size(25, 25);
+            lblOTPTitleIcon.Text = "\uE72E";
+            lblOTPTitleIcon.TextAlign = ContentAlignment.MiddleCenter;
+            pnlCard.Controls.Add(lblOTPTitleIcon);
+            divider1.BackColor = Color.FromArgb(232, 223, 213);
+            divider1.Location = new Point(20, 82);
+            divider1.Size = new Size(392, 1);
+            pnlCard.Controls.Add(divider1);
+            divider2.BackColor = Color.FromArgb(232, 223, 213);
+            divider2.Location = new Point(20, 194);
+            divider2.Size = new Size(392, 1);
+            pnlCard.Controls.Add(divider2);
+            AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.BackColor = System.Drawing.Color.FromArgb(250, 247, 243);
-            this.ClientSize = new System.Drawing.Size(440, 270);
-            this.Controls.Add(this.lblOTPTitle);
-            this.Controls.Add(this.lblOTPSubtitle);
-            this.Controls.Add(this.pnlOTPBoxes);
-            this.Controls.Add(this.lblCountdown);
-            this.Controls.Add(this.lnkResend);
-            this.Controls.Add(this.pnlButtons);
+            this.BackColor = System.Drawing.Color.FromArgb(250, 246, 240);
+            this.ClientSize = new System.Drawing.Size(464, 308);
+            pnlCard.Controls.Add(this.lblOTPTitle);
+            pnlCard.Controls.Add(this.lblOTPSubtitle);
+            pnlCard.Controls.Add(this.pnlOTPBoxes);
+            pnlCard.Controls.Add(this.lblCountdown);
+            pnlCard.Controls.Add(this.lnkResend);
+            pnlCard.Controls.Add(this.pnlButtons);
             this.Font = new System.Drawing.Font("Segoe UI", 9F);
-            this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.None;
+            this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedDialog;
             this.MaximizeBox = false;
             this.MinimizeBox = false;
             this.Name = "A02_2OTP";
+            this.ShowIcon = false;
+            this.ShowInTaskbar = false;
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
             this.Text = "Xác nhận OTP";
 
             this.pnlOTPBoxes.ResumeLayout(false);
             this.pnlOTPBoxes.PerformLayout();
             this.pnlButtons.ResumeLayout(false);
-            this.ResumeLayout(false);
+            pnlCard.ResumeLayout(false);
+            pnlCard.PerformLayout();
+            ResumeLayout(false);
             this.PerformLayout();
         }
 
         #endregion
+        private RoundedPanel pnlCard;
+        private Label lblOTPTitleIcon;
+        private Panel divider1;
+        private Panel divider2;
     }
 }

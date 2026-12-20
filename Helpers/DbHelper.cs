@@ -10,7 +10,7 @@ namespace DoAnLapTrinhTrucQuan.Helpers
     public static class DbHelper
     {
         public static string ConnectionString { get; set; } =
-            "Server=localhost\\SQLEXPRESStu;Database=MocCafeDB;Trusted_Connection=True;TrustServerCertificate=True;";
+            "Server=localhost\\SQLEXPRESS;Database=MocCafeDB;Trusted_Connection=True;TrustServerCertificate=True;";
 
         public static SqlConnection GetConnection()
         {

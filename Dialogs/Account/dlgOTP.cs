@@ -110,12 +110,13 @@ namespace DoAnLapTrinhTrucQuan
         {
             if (busy || reset.ResendIn > 0) return;
             SetBusy(true);
+            string confirmLabel = btnConfirm.Text;
             btnConfirm.Text = "Đang gửi…";
             string? error;
             try { error = await reset.RequestAsync(username, email); }
             finally
             {
-                btnConfirm.Text = "Xác nhận";
+                btnConfirm.Text = confirmLabel;
                 SetBusy(false);
             }
             MessageBox.Show(this, error ?? "Đã gửi mã mới đến email đã đăng ký.", "Gửi lại mã");

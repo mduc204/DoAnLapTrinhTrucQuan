@@ -1,6 +1,4 @@
 using System;
-using System.Drawing;
-using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using DoAnLapTrinhTrucQuan.BLL;
 
@@ -11,26 +9,10 @@ namespace DoAnLapTrinhTrucQuan
         private PasswordReset reset = new();
         private bool busy;
 
-        [DllImport("user32.dll")]
-        private static extern bool ReleaseCapture();
-
-        [DllImport("user32.dll")]
-        private static extern int SendMessage(IntPtr hWnd, int Msg, int wParam, int lParam);
-
         public dlgForgotPassword()
         {
             InitializeComponent();
             ShowStep1();
-
-            // Allow dragging the borderless form via pnlMain
-            pnlMain.MouseDown += (s, e) =>
-            {
-                if (e.Button == MouseButtons.Left)
-                {
-                    ReleaseCapture();
-                    SendMessage(this.Handle, 0xA1, 2, 0);
-                }
-            };
         }
 
         private void ShowStep1()
@@ -38,6 +20,7 @@ namespace DoAnLapTrinhTrucQuan
             reset = new PasswordReset();
             txtNewPassword.Clear();
             txtConfirmPassword.Clear();
+            Text = "Quên mật khẩu";
             AcceptButton = btnSendOTP;
             stepOne.Visible = true;
             stepTwo.Visible = false;
@@ -45,6 +28,7 @@ namespace DoAnLapTrinhTrucQuan
 
         private void ShowStep2()
         {
+            Text = "Đặt lại mật khẩu";
             AcceptButton = btnChangePassword;
             stepOne.Visible = false;
             stepTwo.Visible = true;
