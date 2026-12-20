@@ -18,7 +18,8 @@ namespace DoAnLapTrinhTrucQuan.Models
     internal sealed record Order(string Code, string OpenedAt, int Guests, OrderLine[] Lines, string Voucher = "", int Revision = 0, decimal Discount = 0)
     {
         public decimal Subtotal => Lines.Sum(line => line.Amount);
-        public decimal Total => Subtotal - Discount;
+        public decimal DiscountAmount => Discount;
+        public decimal Total => Subtotal - DiscountAmount;
     }
 
     internal sealed record OrderLine(string Name, int Quantity, decimal UnitPrice, string ProductId = "", string Note = "")

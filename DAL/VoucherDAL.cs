@@ -55,7 +55,7 @@ namespace DoAnLapTrinhTrucQuan.DAL
             const string sql = @"
                 SELECT Code, Name, DiscountType, DiscountValue, MaxDiscount, MinOrderAmount,
                        Scope, StartDate, EndDate, UsageLimit, UsedCount, LimitPerOrder, IsActive, Note
-                FROM Vouchers
+                FROM Voucher
                 ORDER BY VoucherId DESC";
 
             DataTable dt = DbHelper.ExecuteQuery(sql);
@@ -72,7 +72,7 @@ namespace DoAnLapTrinhTrucQuan.DAL
             const string sql = @"
                 SELECT Code, Name, DiscountType, DiscountValue, MaxDiscount, MinOrderAmount,
                        Scope, StartDate, EndDate, UsageLimit, UsedCount, LimitPerOrder, IsActive, Note
-                FROM Vouchers
+                FROM Voucher
                 WHERE Code = @Code";
 
             DataTable dt = DbHelper.ExecuteQuery(sql, new[] { new SqlParameter("@Code", voucherCode) });
@@ -85,7 +85,7 @@ namespace DoAnLapTrinhTrucQuan.DAL
 
             string dbType = voucher.DiscountType == "TienMat" ? "Amount" : "Percent";
             const string sql = @"
-                INSERT INTO Vouchers
+                INSERT INTO Voucher
                     (Code, Name, DiscountType, DiscountValue, MaxDiscount, MinOrderAmount,
                      Scope, StartDate, EndDate, UsageLimit, UsedCount, LimitPerOrder, IsActive, Note)
                 VALUES
@@ -116,7 +116,7 @@ namespace DoAnLapTrinhTrucQuan.DAL
         {
             string dbType = voucher.DiscountType == "TienMat" ? "Amount" : "Percent";
             const string sql = @"
-                UPDATE Vouchers
+                UPDATE Voucher
                 SET Name = @Name,
                     DiscountType = @DiscountType,
                     DiscountValue = @DiscountValue,
@@ -154,7 +154,7 @@ namespace DoAnLapTrinhTrucQuan.DAL
 
         public bool Delete(string voucherCode)
         {
-            const string sql = "DELETE FROM Vouchers WHERE Code = @Code";
+            const string sql = "DELETE FROM Voucher WHERE Code = @Code";
             return DbHelper.ExecuteNonQuery(sql, new[] { new SqlParameter("@Code", voucherCode) }) > 0;
         }
     }
