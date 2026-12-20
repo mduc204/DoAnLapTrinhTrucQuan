@@ -55,19 +55,39 @@ internal static class SalesStyle
             button.Margin = new Padding(4, 8, 4, 8);
     }
 
-    internal static void Filter(Panel panel, Label label, Control input)
+    internal static void Filter(Control input, string name)
     {
-        panel.Padding = Padding.Empty;
-        label.AutoSize = true;
-        label.Font = UIHelper.FontSmallBold;
-        label.ForeColor = UIHelper.TextMuted;
+        var panel = input.Parent!;
+        input.AccessibleName = name;
         input.Font = UIHelper.FontRegular;
         input.Anchor = AnchorStyles.Top | AnchorStyles.Left;
+        input.Dock = DockStyle.None;
+        Label? label = null;
+        if (input is ComboBox)
+        {
+            label = new Label
+            {
+                Text = name.ToUpperInvariant() + ":",
+                AutoSize = true,
+                Font = UIHelper.FontSmallBold,
+                ForeColor = UIHelper.TextMuted,
+                BackColor = Color.Transparent
+            };
+            panel.Controls.Add(label);
+            label.Click += (_, _) => input.Focus();
+        }
+
         void Align()
         {
-            label.Location = new Point(10, (panel.Height - label.Height) / 2);
-            int left = label.Right + 6;
-            input.SetBounds(left, (panel.Height - input.Height) / 2, Math.Max(1, panel.Width - left - 8), input.Height);
+            int inset = input.LogicalToDeviceUnits(8);
+            int left = inset;
+            if (label != null)
+            {
+                label.Location = new Point(inset, (panel.Height - label.Height) / 2);
+                left = label.Right + input.LogicalToDeviceUnits(4);
+            }
+            input.SetBounds(left, (panel.Height - input.Height) / 2,
+                Math.Max(1, panel.Width - left - inset), input.Height);
         }
         panel.Resize += (_, _) => Align();
         Align();

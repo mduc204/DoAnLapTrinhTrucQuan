@@ -127,7 +127,6 @@ namespace DoAnLapTrinhTrucQuan.UserControls
             txtSearch = new RoundedTextBox();
             pnlFilterStatus = new RoundedPanel();
             cboFilterStatus = new ComboBox();
-            lblPrefixStatus = new Label();
             pnlTopArea.SuspendLayout();
             pnlQuickStats.SuspendLayout();
             pnlTitleAndButtons.SuspendLayout();
@@ -1481,8 +1480,8 @@ namespace DoAnLapTrinhTrucQuan.UserControls
             txtSearch.Location = new Point(0, 8);
             txtSearch.Name = "txtSearch";
             txtSearch.PlaceholderColor = Color.FromArgb(141, 131, 123);
-            txtSearch.PlaceholderText = "🔍 Tìm mã hoặc tên voucher...";
-            txtSearch.PrefixIcon = null;
+            txtSearch.PlaceholderText = "Tìm mã hoặc tên voucher...";
+            txtSearch.PrefixIcon = Properties.Resources.Icon__2_;
             txtSearch.ReadOnly = false;
             txtSearch.Size = new Size(620, 48);
             txtSearch.TabIndex = 0;
@@ -1496,7 +1495,6 @@ namespace DoAnLapTrinhTrucQuan.UserControls
             pnlFilterStatus.BorderRadius = 8;
             pnlFilterStatus.BorderWidth = 1;
             pnlFilterStatus.Controls.Add(cboFilterStatus);
-            pnlFilterStatus.Controls.Add(lblPrefixStatus);
             pnlFilterStatus.FillColor = Color.FromArgb(255, 255, 255);
             pnlFilterStatus.Location = new Point(640, 8);
             pnlFilterStatus.Name = "pnlFilterStatus";
@@ -1516,17 +1514,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls
             cboFilterStatus.Size = new Size(175, 28);
             cboFilterStatus.TabIndex = 1;
             // 
-            // lblPrefixStatus
             // 
-            lblPrefixStatus.AutoSize = true;
-            lblPrefixStatus.BackColor = Color.Transparent;
-            lblPrefixStatus.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
-            lblPrefixStatus.ForeColor = Color.FromArgb(141, 131, 123);
-            lblPrefixStatus.Location = new Point(11, 13);
-            lblPrefixStatus.Name = "lblPrefixStatus";
-            lblPrefixStatus.Size = new Size(106, 20);
-            lblPrefixStatus.TabIndex = 0;
-            lblPrefixStatus.Text = "TRẠNG THÁI:";
             // 
             // ucVoucher
             // 
@@ -1640,7 +1628,6 @@ namespace DoAnLapTrinhTrucQuan.UserControls
         private System.Windows.Forms.Panel pnlFilterBar;
         private RoundedTextBox txtSearch;
         private RoundedPanel pnlFilterStatus;
-        private System.Windows.Forms.Label lblPrefixStatus;
         private System.Windows.Forms.ComboBox cboFilterStatus;
 
         private System.Windows.Forms.DataGridView dgvVoucher;

@@ -49,6 +49,8 @@ namespace DoAnLapTrinhTrucQuan
 
         private void SetupStyles()
         {
+            SalesStyle.Filter(cbVaitro, "Vai trò");
+            SalesStyle.Filter(cbTrangthai, "Trạng thái");
             pnlChinhsua.Controls.Add(btnXoa);
             SalesStyle.ActionButton(btnXoa);
             btnXoa.ForeColor = UIHelper.DangerRed;

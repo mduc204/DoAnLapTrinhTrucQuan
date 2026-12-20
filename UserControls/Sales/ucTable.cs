@@ -33,7 +33,8 @@ namespace DoAnLapTrinhTrucQuan
         private readonly List<TableInfo> allTables = new();
         private List<TableArea> areas = new();
         private TableInfo? selectedTable;
-        private string activeFilter = "Tất cả";
+        private const string AllZones = "Tất cả";
+        private string activeFilter = AllZones;
         private bool updatingFilterOptions;
 
         private static readonly Color Espresso = UIHelper.TextMain;
@@ -54,6 +55,7 @@ namespace DoAnLapTrinhTrucQuan
         public ucTable()
         {
             InitializeComponent();
+            SalesStyle.Filter(cboFilterZone, "Vị trí");
             BackColor = pnlToolbar.BackColor = pnlTitleRow.BackColor = UIHelper.BgMain;
             lblPageTitle.Font = UIHelper.FontTitleLarge;
             lblPageTitle.ForeColor = UIHelper.TextMain;
@@ -188,7 +190,7 @@ namespace DoAnLapTrinhTrucQuan
                 if (!SalesDAL.Run(() =>
                 {
                     name = TableArea.NormalizeName(input.Text);
-                    if (name.Length is 0 or > 50 || name.Equals("Tất cả", StringComparison.OrdinalIgnoreCase))
+                    if (name.Length is 0 or > 50 || name.Equals(AllZones, StringComparison.OrdinalIgnoreCase))
                         throw new InvalidOperationException("Vui lòng nhập tên khu vực hợp lệ.");
                     if (areas.Any(a => TableArea.NormalizeName(a.Name).Equals(name, StringComparison.OrdinalIgnoreCase)))
                         throw new InvalidOperationException("Khu vực đã tồn tại.");
@@ -218,7 +220,7 @@ namespace DoAnLapTrinhTrucQuan
         private void BuildFilterComboBox()
         {
             var filters = areas.Select(a => (Label: a.Name, Count: allTables.Count(t => t.KhuVuc == a.Name)))
-                .Prepend((Label: "Tất cả", Count: allTables.Count)).ToArray();
+                .Prepend((Label: AllZones, Count: allTables.Count)).ToArray();
 
             int selectedIndex = Array.FindIndex(filters, filter => filter.Label == activeFilter);
             if (selectedIndex < 0)
@@ -246,7 +248,7 @@ namespace DoAnLapTrinhTrucQuan
         {
             string search = txtSearch.Text.Trim().ToLower();
             var filtered = allTables.AsEnumerable();
-            if (activeFilter != "Tất cả")
+            if (activeFilter != AllZones)
                 filtered = filtered.Where(t => t.KhuVuc == activeFilter);
             if (!string.IsNullOrEmpty(search))
                 filtered = filtered.Where(t => t.Ma.ToLower().Contains(search) || t.TenHienThi.ToLower().Contains(search));
@@ -339,7 +341,7 @@ namespace DoAnLapTrinhTrucQuan
             cboFilterZone.SelectedIndexChanged += (_, _) =>
             {
                 if (updatingFilterOptions || cboFilterZone.SelectedIndex < 0) return;
-                activeFilter = cboFilterZone.SelectedIndex == 0 ? "Tất cả" : areas[cboFilterZone.SelectedIndex - 1].Name;
+                activeFilter = cboFilterZone.SelectedIndex == 0 ? AllZones : areas[cboFilterZone.SelectedIndex - 1].Name;
                 ClearDetail();
                 LoadTableList();
             };

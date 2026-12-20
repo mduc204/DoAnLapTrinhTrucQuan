@@ -27,6 +27,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls
         public ucVoucher()
         {
             InitializeComponent();
+            SalesStyle.Filter(cboFilterStatus, "Trạng thái");
             pnlTopArea.BringToFront();
             pnlTopArea.Height = 68;
             pnlTopArea.Padding = new Padding(16, 0, 16, 0);
@@ -65,7 +66,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls
 
             pnlFilterBar.SetBounds(horizontalInset, filterTop, width, filterHeight);
             txtSearch.SetBounds(0, 6, 280, 36);
-            pnlFilterStatus.SetBounds(288, 6, 244, 36);
+            pnlFilterStatus.SetBounds(288, 6, 280, 36);
             splitMasterDetail.SetBounds(0, splitTop, ClientSize.Width, splitHeight);
         }
 

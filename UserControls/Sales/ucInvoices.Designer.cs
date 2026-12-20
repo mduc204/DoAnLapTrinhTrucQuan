@@ -12,18 +12,15 @@ partial class ucInvoices
         btnRefresh = new RoundedButton();
         btnExportExcel = new RoundedButton();
         pnlFilterBar = new Panel();
+        lblDateSeparator = new Label();
         pnlDateTo = new RoundedPanel();
         dtpTo = new DateTimePicker();
-        lblDateTo = new Label();
         pnlDateFrom = new RoundedPanel();
         dtpFrom = new DateTimePicker();
-        lblDateFrom = new Label();
         pnlMethodFilter = new RoundedPanel();
         cboMethod = new ComboBox();
-        lblMethodFilter = new Label();
         pnlServiceFilter = new RoundedPanel();
         cboService = new ComboBox();
-        lblServiceFilter = new Label();
         txtSearch = new RoundedTextBox();
         lblSummary = new Label();
         tlpBody = new TableLayoutPanel();
@@ -145,6 +142,9 @@ partial class ucInvoices
         // 
         // pnlFilterBar
         // 
+        pnlFilterBar.Controls.Add(lblDateSeparator);
+        lblDateSeparator.Text = "–";
+        lblDateSeparator.TextAlign = ContentAlignment.MiddleCenter;
         pnlFilterBar.Controls.Add(pnlDateTo);
         pnlFilterBar.Controls.Add(pnlDateFrom);
         pnlFilterBar.Controls.Add(pnlMethodFilter);
@@ -164,7 +164,6 @@ partial class ucInvoices
         pnlDateTo.BorderRadius = 8;
         pnlDateTo.BorderWidth = 1;
         pnlDateTo.Controls.Add(dtpTo);
-        pnlDateTo.Controls.Add(lblDateTo);
         pnlDateTo.FillColor = Color.FromArgb(255, 255, 255);
         pnlDateTo.Location = new Point(1270, 6);
         pnlDateTo.Name = "pnlDateTo";
@@ -176,23 +175,14 @@ partial class ucInvoices
         // 
         dtpTo.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
         dtpTo.ForeColor = Color.FromArgb(44, 30, 20);
-        dtpTo.Format = DateTimePickerFormat.Short;
+        dtpTo.Format = DateTimePickerFormat.Custom;
+        dtpTo.CustomFormat = "dd'/'MM'/'yyyy";
         dtpTo.Location = new Point(106, 9);
         dtpTo.Name = "dtpTo";
         dtpTo.Size = new Size(134, 27);
         dtpTo.TabIndex = 1;
         // 
-        // lblDateTo
         // 
-        lblDateTo.AutoSize = true;
-        lblDateTo.BackColor = Color.Transparent;
-        lblDateTo.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
-        lblDateTo.ForeColor = Color.FromArgb(141, 131, 123);
-        lblDateTo.Location = new Point(12, 14);
-        lblDateTo.Name = "lblDateTo";
-        lblDateTo.Size = new Size(90, 20);
-        lblDateTo.TabIndex = 0;
-        lblDateTo.Text = "ĐẾN NGÀY:";
         // 
         // pnlDateFrom
         // 
@@ -201,7 +191,6 @@ partial class ucInvoices
         pnlDateFrom.BorderRadius = 8;
         pnlDateFrom.BorderWidth = 1;
         pnlDateFrom.Controls.Add(dtpFrom);
-        pnlDateFrom.Controls.Add(lblDateFrom);
         pnlDateFrom.FillColor = Color.FromArgb(255, 255, 255);
         pnlDateFrom.Location = new Point(1015, 6);
         pnlDateFrom.Name = "pnlDateFrom";
@@ -213,23 +202,14 @@ partial class ucInvoices
         // 
         dtpFrom.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
         dtpFrom.ForeColor = Color.FromArgb(44, 30, 20);
-        dtpFrom.Format = DateTimePickerFormat.Short;
+        dtpFrom.Format = DateTimePickerFormat.Custom;
+        dtpFrom.CustomFormat = "dd'/'MM'/'yyyy";
         dtpFrom.Location = new Point(96, 9);
         dtpFrom.Name = "dtpFrom";
         dtpFrom.Size = new Size(134, 27);
         dtpFrom.TabIndex = 1;
         // 
-        // lblDateFrom
         // 
-        lblDateFrom.AutoSize = true;
-        lblDateFrom.BackColor = Color.Transparent;
-        lblDateFrom.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
-        lblDateFrom.ForeColor = Color.FromArgb(141, 131, 123);
-        lblDateFrom.Location = new Point(12, 14);
-        lblDateFrom.Name = "lblDateFrom";
-        lblDateFrom.Size = new Size(80, 20);
-        lblDateFrom.TabIndex = 0;
-        lblDateFrom.Text = "TỪ NGÀY:";
         // 
         // pnlMethodFilter
         // 
@@ -238,7 +218,6 @@ partial class ucInvoices
         pnlMethodFilter.BorderRadius = 8;
         pnlMethodFilter.BorderWidth = 1;
         pnlMethodFilter.Controls.Add(cboMethod);
-        pnlMethodFilter.Controls.Add(lblMethodFilter);
         pnlMethodFilter.FillColor = Color.FromArgb(255, 255, 255);
         pnlMethodFilter.Location = new Point(670, 6);
         pnlMethodFilter.Name = "pnlMethodFilter";
@@ -259,17 +238,7 @@ partial class ucInvoices
         cboMethod.Size = new Size(178, 28);
         cboMethod.TabIndex = 1;
         // 
-        // lblMethodFilter
         // 
-        lblMethodFilter.AutoSize = true;
-        lblMethodFilter.BackColor = Color.Transparent;
-        lblMethodFilter.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
-        lblMethodFilter.ForeColor = Color.FromArgb(141, 131, 123);
-        lblMethodFilter.Location = new Point(12, 14);
-        lblMethodFilter.Name = "lblMethodFilter";
-        lblMethodFilter.Size = new Size(125, 20);
-        lblMethodFilter.TabIndex = 0;
-        lblMethodFilter.Text = "PHƯƠNG THỨC:";
         // 
         // pnlServiceFilter
         // 
@@ -278,7 +247,6 @@ partial class ucInvoices
         pnlServiceFilter.BorderRadius = 8;
         pnlServiceFilter.BorderWidth = 1;
         pnlServiceFilter.Controls.Add(cboService);
-        pnlServiceFilter.Controls.Add(lblServiceFilter);
         pnlServiceFilter.FillColor = Color.FromArgb(255, 255, 255);
         pnlServiceFilter.Location = new Point(355, 6);
         pnlServiceFilter.Name = "pnlServiceFilter";
@@ -299,17 +267,7 @@ partial class ucInvoices
         cboService.Size = new Size(180, 28);
         cboService.TabIndex = 1;
         // 
-        // lblServiceFilter
         // 
-        lblServiceFilter.AutoSize = true;
-        lblServiceFilter.BackColor = Color.Transparent;
-        lblServiceFilter.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
-        lblServiceFilter.ForeColor = Color.FromArgb(141, 131, 123);
-        lblServiceFilter.Location = new Point(12, 14);
-        lblServiceFilter.Name = "lblServiceFilter";
-        lblServiceFilter.Size = new Size(97, 20);
-        lblServiceFilter.TabIndex = 0;
-        lblServiceFilter.Text = "HÌNH THỨC:";
         // 
         // txtSearch
         // 
@@ -322,8 +280,8 @@ partial class ucInvoices
         txtSearch.Name = "txtSearch";
         txtSearch.Padding = new Padding(10, 6, 10, 6);
         txtSearch.PlaceholderColor = Color.FromArgb(141, 131, 123);
-        txtSearch.PlaceholderText = "🔍 Tìm hóa đơn, mã đơn, bàn...";
-        txtSearch.PrefixIcon = null;
+        txtSearch.PlaceholderText = "Tìm hóa đơn, mã đơn, bàn...";
+        txtSearch.PrefixIcon = Properties.Resources.Icon__2_;
         txtSearch.ReadOnly = false;
         txtSearch.Size = new Size(340, 44);
         txtSearch.TabIndex = 0;
@@ -471,19 +429,16 @@ partial class ucInvoices
     private Label lblTitle = null!;
     private RoundedButton btnRefresh = null!;
     private RoundedButton btnExportExcel = null!;
+    private Label lblDateSeparator = null!;
     private Panel pnlFilterBar = null!;
     private RoundedTextBox txtSearch = null!;
     private RoundedPanel pnlServiceFilter = null!;
-    private Label lblServiceFilter = null!;
     private ComboBox cboService = null!;
     private RoundedPanel pnlMethodFilter = null!;
-    private Label lblMethodFilter = null!;
     private ComboBox cboMethod = null!;
     private RoundedPanel pnlDateFrom = null!;
-    private Label lblDateFrom = null!;
     private DateTimePicker dtpFrom = null!;
     private RoundedPanel pnlDateTo = null!;
-    private Label lblDateTo = null!;
     private DateTimePicker dtpTo = null!;
     private Label lblSummary = null!;
     private TableLayoutPanel tlpBody = null!;

@@ -48,10 +48,8 @@ namespace DoAnLapTrinhTrucQuan
             tbSearch = new RoundedTextBox();
             pnlVaitro = new RoundedPanel();
             cbVaitro = new ComboBox();
-            lbVaitro = new Label();
             pnlTrangthai = new RoundedPanel();
             cbTrangthai = new ComboBox();
-            lbTrangthai = new Label();
             pnlChinhsua = new Panel();
             tbUsername = new TextBox();
             btnHuy = new DoAnLapTrinhTrucQuan.Helpers.RoundedButton();
@@ -279,8 +277,8 @@ namespace DoAnLapTrinhTrucQuan
             tbSearch.Margin = new Padding(3, 0, 10, 0);
             tbSearch.Name = "tbSearch";
             tbSearch.PlaceholderColor = Color.FromArgb(165, 153, 144);
-            tbSearch.PlaceholderText = "🔍 Tìm theo tên, SĐT, mã NV...";
-            tbSearch.PrefixIcon = null;
+            tbSearch.PlaceholderText = "Tên, SĐT, mã NV…";
+            tbSearch.PrefixIcon = Properties.Resources.Icon__2_;
             tbSearch.ReadOnly = false;
             tbSearch.Size = new Size(572, 48);
             tbSearch.TabIndex = 1;
@@ -294,7 +292,6 @@ namespace DoAnLapTrinhTrucQuan
             pnlVaitro.BorderRadius = 8;
             pnlVaitro.BorderWidth = 1;
             pnlVaitro.Controls.Add(cbVaitro);
-            pnlVaitro.Controls.Add(lbVaitro);
             pnlVaitro.Dock = DockStyle.Fill;
             pnlVaitro.FillColor = Color.White;
             pnlVaitro.Location = new Point(585, 0);
@@ -319,17 +316,7 @@ namespace DoAnLapTrinhTrucQuan
             cbVaitro.Size = new Size(122, 28);
             cbVaitro.TabIndex = 9;
             // 
-            // lbVaitro
             // 
-            lbVaitro.AutoSize = true;
-            lbVaitro.BackColor = Color.Transparent;
-            lbVaitro.Font = UIHelper.FontSmallBold;
-            lbVaitro.ForeColor = UIHelper.BadgeGrayText;
-            lbVaitro.Location = new Point(11, 14);
-            lbVaitro.Name = "lbVaitro";
-            lbVaitro.Size = new Size(64, 20);
-            lbVaitro.TabIndex = 8;
-            lbVaitro.Text = "VAI TRÒ:";
             // 
             // pnlTrangthai
             // 
@@ -338,7 +325,6 @@ namespace DoAnLapTrinhTrucQuan
             pnlTrangthai.BorderRadius = 8;
             pnlTrangthai.BorderWidth = 1;
             pnlTrangthai.Controls.Add(cbTrangthai);
-            pnlTrangthai.Controls.Add(lbTrangthai);
             pnlTrangthai.Dock = DockStyle.Fill;
             pnlTrangthai.FillColor = Color.White;
             pnlTrangthai.Location = new Point(808, 0);
@@ -363,17 +349,7 @@ namespace DoAnLapTrinhTrucQuan
             cbTrangthai.Size = new Size(128, 28);
             cbTrangthai.TabIndex = 10;
             // 
-            // lbTrangthai
             // 
-            lbTrangthai.AutoSize = true;
-            lbTrangthai.BackColor = Color.Transparent;
-            lbTrangthai.Font = UIHelper.FontSmallBold;
-            lbTrangthai.ForeColor = UIHelper.BadgeGrayText;
-            lbTrangthai.Location = new Point(11, 14);
-            lbTrangthai.Name = "lbTrangthai";
-            lbTrangthai.Size = new Size(94, 20);
-            lbTrangthai.TabIndex = 9;
-            lbTrangthai.Text = "TRẠNG THÁI:";
             // 
             // pnlChinhsua
             // 
@@ -852,7 +828,6 @@ namespace DoAnLapTrinhTrucQuan
         private RoundedTextBox tbSearch;
         private RoundedPanel pnlVaitro;
         private ComboBox cbVaitro;
-        private Label lbVaitro;
         private Panel pnlChinhsua;
         private Panel pnlHeaderchinhsua;
         private Label LbTennvmain;
@@ -877,7 +852,6 @@ namespace DoAnLapTrinhTrucQuan
         private DoAnLapTrinhTrucQuan.Helpers.RoundedButton btnKhoa;
         private DoAnLapTrinhTrucQuan.Helpers.RoundedButton btnHuy;
         private RoundedPanel pnlTrangthai;
-        private Label lbTrangthai;
         private ComboBox cbTrangthai;
         private DataGridView dgvNhanvien;
         private DataGridViewTextBoxColumn MaNV;

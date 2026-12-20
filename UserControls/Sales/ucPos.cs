@@ -98,6 +98,9 @@ public partial class ucPos : UserControl
         SalesStyle.Card(cboStock, 4);
         SalesStyle.Card(tlpCart);
         SalesStyle.Card(cboCategory, 4);
+        SalesStyle.Filter(cboCategory, "Nhóm");
+        SalesStyle.Filter(cboStock, "Trạng thái");
+        SalesStyle.Filter(cboService, "Hình thức");
         SalesStyle.Grid(dgvCart, 1, 2);
         tlpCart.BackColor = Color.White;
         tlpCart.Padding = Padding.Empty;

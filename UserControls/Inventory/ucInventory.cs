@@ -26,6 +26,8 @@ namespace DoAnLapTrinhTrucQuan.UserControls
         public ucInventory()
         {
             InitializeComponent();
+            SalesStyle.Filter(cboNhom, "Nhóm");
+            SalesStyle.Filter(cboTrangThai, "Trạng thái");
             _bll = new InventoryBLL();
 
             Dock = DockStyle.Fill;
