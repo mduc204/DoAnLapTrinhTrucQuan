@@ -46,7 +46,7 @@ namespace DoAnLapTrinhTrucQuan.DAL
             return dt.Rows.Count > 0 ? MapEmployee(dt.Rows[0]) : null;
         }
 
-        public DataTable GetAllEmployees()
+        public DataTable GetAllEmployee()
         {
             const string sql = @"
                 SELECT e.EmployeeId, e.Code, e.FullName, e.Username, e.PasswordHash,

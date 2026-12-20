@@ -18,7 +18,7 @@ namespace DoAnLapTrinhTrucQuan.BLL
             _dal = new InventoryDAL();
         }
 
-        public List<Ingredient> LoadIngredients()
+        public List<Ingredient> LoadIngredient()
         {
             return _dal.GetAll();
         }
@@ -111,7 +111,7 @@ namespace DoAnLapTrinhTrucQuan.BLL
             return _dal.ToggleActive(id);
         }
 
-        public List<string> GetCategories()
+        public List<string> GetCategory()
         {
             return _dal.GetAll().Select(x => x.GroupName).Distinct().OrderBy(x => x).ToList();
         }

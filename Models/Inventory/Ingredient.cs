@@ -1,7 +1,7 @@
 namespace DoAnLapTrinhTrucQuan.Models.Inventory
 {
     /// <summary>
-    /// Model Nguyên vật liệu kho (singular: Ingredient, Table: Ingredients)
+    /// Model Nguyên vật liệu kho (singular: Ingredient, Table: Ingredient)
     /// </summary>
     public class Ingredient
     {

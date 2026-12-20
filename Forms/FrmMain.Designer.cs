@@ -31,7 +31,7 @@
             pnlContent = new Panel();
             pnlMenu = new Panel();
             pnlMenuScroll = new Panel();
-            pnlMenuItems = new Panel();
+            pnlMenuItem = new Panel();
             btnMenuReports = new Button();
             btnMenuTables = new Button();
             btnMenuMyShifts = new Button();
@@ -39,7 +39,7 @@
             btnMenuStaff = new Button();
             btnMenuVouchers = new Button();
             btnMenuInventory = new Button();
-            btnMenuCategories = new Button();
+            btnMenuCategory = new Button();
             btnMenuProducts = new Button();
             btnMenuInvoices = new Button();
             btnMenuOrders = new Button();
@@ -56,7 +56,7 @@
             lblBrandIcon = new Label();
             pnlMenu.SuspendLayout();
             pnlMenuScroll.SuspendLayout();
-            pnlMenuItems.SuspendLayout();
+            pnlMenuItem.SuspendLayout();
             pnlMenuFooter.SuspendLayout();
             pnlBrand.SuspendLayout();
             SuspendLayout();
@@ -85,35 +85,35 @@
             // pnlMenuScroll
             // 
             pnlMenuScroll.AutoScroll = true;
-            pnlMenuScroll.Controls.Add(pnlMenuItems);
+            pnlMenuScroll.Controls.Add(pnlMenuItem);
             pnlMenuScroll.Dock = DockStyle.Fill;
             pnlMenuScroll.Location = new Point(0, 74);
             pnlMenuScroll.Name = "pnlMenuScroll";
             pnlMenuScroll.Size = new Size(220, 614);
             pnlMenuScroll.TabIndex = 1;
             // 
-            // pnlMenuItems
+            // pnlMenuItem
             // 
-            pnlMenuItems.Controls.Add(btnMenuReports);
-            pnlMenuItems.Controls.Add(btnMenuTables);
-            pnlMenuItems.Controls.Add(btnMenuMyShifts);
-            pnlMenuItems.Controls.Add(btnMenuSchedule);
-            pnlMenuItems.Controls.Add(btnMenuStaff);
-            pnlMenuItems.Controls.Add(btnMenuVouchers);
-            pnlMenuItems.Controls.Add(btnMenuInventory);
-            pnlMenuItems.Controls.Add(btnMenuCategories);
-            pnlMenuItems.Controls.Add(btnMenuProducts);
-            pnlMenuItems.Controls.Add(btnMenuInvoices);
-            pnlMenuItems.Controls.Add(btnMenuOrders);
-            pnlMenuItems.Controls.Add(btnMenuPos);
-            pnlMenuItems.Controls.Add(btnMenuTableMap);
-            pnlMenuItems.Controls.Add(btnMenuDashboard);
-            pnlMenuItems.Dock = DockStyle.Top;
-            pnlMenuItems.Location = new Point(0, 0);
-            pnlMenuItems.Name = "pnlMenuItems";
-            pnlMenuItems.Padding = new Padding(4, 6, 4, 6);
-            pnlMenuItems.Size = new Size(220, 488);
-            pnlMenuItems.TabIndex = 0;
+            pnlMenuItem.Controls.Add(btnMenuReports);
+            pnlMenuItem.Controls.Add(btnMenuTables);
+            pnlMenuItem.Controls.Add(btnMenuMyShifts);
+            pnlMenuItem.Controls.Add(btnMenuSchedule);
+            pnlMenuItem.Controls.Add(btnMenuStaff);
+            pnlMenuItem.Controls.Add(btnMenuVouchers);
+            pnlMenuItem.Controls.Add(btnMenuInventory);
+            pnlMenuItem.Controls.Add(btnMenuCategory);
+            pnlMenuItem.Controls.Add(btnMenuProducts);
+            pnlMenuItem.Controls.Add(btnMenuInvoices);
+            pnlMenuItem.Controls.Add(btnMenuOrders);
+            pnlMenuItem.Controls.Add(btnMenuPos);
+            pnlMenuItem.Controls.Add(btnMenuTableMap);
+            pnlMenuItem.Controls.Add(btnMenuDashboard);
+            pnlMenuItem.Dock = DockStyle.Top;
+            pnlMenuItem.Location = new Point(0, 0);
+            pnlMenuItem.Name = "pnlMenuItem";
+            pnlMenuItem.Padding = new Padding(4, 6, 4, 6);
+            pnlMenuItem.Size = new Size(220, 488);
+            pnlMenuItem.TabIndex = 0;
             // 
             // btnMenuReports
             // 
@@ -262,26 +262,26 @@
             btnMenuInventory.UseMnemonic = false;
             btnMenuInventory.UseVisualStyleBackColor = false;
             // 
-            // btnMenuCategories
+            // btnMenuCategory
             // 
-            btnMenuCategories.BackColor = Color.FromArgb(82, 54, 34);
-            btnMenuCategories.Dock = DockStyle.Top;
-            btnMenuCategories.FlatAppearance.BorderSize = 0;
-            btnMenuCategories.FlatAppearance.MouseDownBackColor = Color.FromArgb(129, 92, 66);
-            btnMenuCategories.FlatAppearance.MouseOverBackColor = Color.FromArgb(110, 76, 52);
-            btnMenuCategories.FlatStyle = FlatStyle.Flat;
-            btnMenuCategories.ForeColor = Color.FromArgb(248, 218, 195);
-            btnMenuCategories.ImageAlign = ContentAlignment.MiddleLeft;
-            btnMenuCategories.Location = new Point(4, 210);
-            btnMenuCategories.Name = "btnMenuCategories";
-            btnMenuCategories.Padding = new Padding(10, 0, 8, 0);
-            btnMenuCategories.Size = new Size(212, 34);
-            btnMenuCategories.TabIndex = 6;
-            btnMenuCategories.Text = "Danh mục";
-            btnMenuCategories.TextAlign = ContentAlignment.MiddleLeft;
-            btnMenuCategories.TextImageRelation = TextImageRelation.ImageBeforeText;
-            btnMenuCategories.UseMnemonic = false;
-            btnMenuCategories.UseVisualStyleBackColor = false;
+            btnMenuCategory.BackColor = Color.FromArgb(82, 54, 34);
+            btnMenuCategory.Dock = DockStyle.Top;
+            btnMenuCategory.FlatAppearance.BorderSize = 0;
+            btnMenuCategory.FlatAppearance.MouseDownBackColor = Color.FromArgb(129, 92, 66);
+            btnMenuCategory.FlatAppearance.MouseOverBackColor = Color.FromArgb(110, 76, 52);
+            btnMenuCategory.FlatStyle = FlatStyle.Flat;
+            btnMenuCategory.ForeColor = Color.FromArgb(248, 218, 195);
+            btnMenuCategory.ImageAlign = ContentAlignment.MiddleLeft;
+            btnMenuCategory.Location = new Point(4, 210);
+            btnMenuCategory.Name = "btnMenuCategory";
+            btnMenuCategory.Padding = new Padding(10, 0, 8, 0);
+            btnMenuCategory.Size = new Size(212, 34);
+            btnMenuCategory.TabIndex = 6;
+            btnMenuCategory.Text = "Danh mục";
+            btnMenuCategory.TextAlign = ContentAlignment.MiddleLeft;
+            btnMenuCategory.TextImageRelation = TextImageRelation.ImageBeforeText;
+            btnMenuCategory.UseMnemonic = false;
+            btnMenuCategory.UseVisualStyleBackColor = false;
             // 
             // btnMenuProducts
             // 
@@ -524,7 +524,7 @@
             Text = "Mộc Café";
             pnlMenu.ResumeLayout(false);
             pnlMenuScroll.ResumeLayout(false);
-            pnlMenuItems.ResumeLayout(false);
+            pnlMenuItem.ResumeLayout(false);
             pnlMenuFooter.ResumeLayout(false);
             pnlMenuFooter.PerformLayout();
             pnlBrand.ResumeLayout(false);
@@ -541,14 +541,14 @@
         private Label lblBrandName;
         private Label lblBrandSubtitle;
         private Panel pnlMenuScroll;
-        private Panel pnlMenuItems;
+        private Panel pnlMenuItem;
         private Button btnMenuDashboard;
         private Button btnMenuTableMap;
         private Button btnMenuPos;
         private Button btnMenuOrders;
         private Button btnMenuInvoices;
         private Button btnMenuProducts;
-        private Button btnMenuCategories;
+        private Button btnMenuCategory;
         private Button btnMenuInventory;
         private Button btnMenuVouchers;
         private Button btnMenuStaff;

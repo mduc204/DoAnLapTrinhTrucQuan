@@ -82,7 +82,7 @@ namespace DoAnLapTrinhTrucQuan
             cbVaitro.Items.AddRange(["Tất cả", "Phục vụ", "Thu ngân", "Quản kho", "Pha chế", "Quản lý"]);
             tbVaitro.Items.Clear();
             tbVaitro.Items.AddRange(["Phục vụ", "Thu ngân", "Quản kho", "Pha chế", "Quản lý"]);
-            LoadEmployees();
+            LoadEmployee();
 
             cbTrangthai.Items.Insert(0, "Tất cả");
             cbVaitro.SelectedIndex = 0;
@@ -178,10 +178,10 @@ namespace DoAnLapTrinhTrucQuan
             MessageBox.Show("Đã lưu thay đổi thông tin nhân viên.", "Quản lý nhân viên", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
-        private void LoadEmployees()
+        private void LoadEmployee()
         {
             dgvNhanvien.Rows.Clear();
-            foreach (System.Data.DataRow row in _accountDal.GetAllEmployees().Rows)
+            foreach (System.Data.DataRow row in _accountDal.GetAllEmployee().Rows)
             {
                 var employee = new EmployeeAccount
                 {
@@ -467,7 +467,7 @@ namespace DoAnLapTrinhTrucQuan
                     return;
                 }
 
-                LoadEmployees();
+                LoadEmployee();
                 cbVaitro.SelectedIndex = 0;
                 cbTrangthai.SelectedIndex = 0;
                 ApplyFilters();
