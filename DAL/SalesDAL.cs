@@ -90,32 +90,27 @@ internal static class SalesDAL
         return $"DH{Convert.ToInt32(value):000000}";
     }
 
-    internal static void LoadOrders(IReadOnlyList<DiningTable> tables, DiningTable takeaway,
-        List<Invoice> invoices, List<SalesRecord> cancelled)
+    internal sealed record OrderData(Dictionary<string, Order> Open, List<SalesRecord> History);
+
+    internal static OrderData LoadOrders(bool includeHistory)
     {
+        var open = new Dictionary<string, Order>();
+        var history = new List<SalesRecord>();
         var rows = DbHelper.ExecuteQuery("""
             SELECT o.Code AS OrderCode, t.Code AS TableCode, o.CreatedAt, o.Status,
                    COALESCE(v.Code,'') AS VoucherCode, o.DiscountAmount,
                    m.Code AS ProductCode, m.Name AS ProductName, d.Quantity, d.UnitPrice,
-                   COALESCE(d.Note,'') AS Note, i.Code AS InvoiceCode,
-                   COALESCE(p.PaidAt,i.IssuedAt) AS PaidAt,
-                   COALESCE(p.AmountReceived,p.Amount,0) AS AmountReceived,
-                   COALESCE(e.FullName,'') AS CashierName,
-                   CASE p.Method WHEN 'Cash' THEN N'Tiền mặt' WHEN 'Card' THEN N'Thẻ POS'
-                        WHEN 'Transfer' THEN N'Chuyển khoản' ELSE N'' END AS PaymentMethod
+                   COALESCE(d.Note,'') AS Note
             FROM SaleOrder o
             INNER JOIN SaleOrderDetail d ON d.OrderId=o.OrderId
             INNER JOIN MenuItem m ON m.MenuItemId=d.MenuItemId
             LEFT JOIN DiningTable t ON t.TableId=o.TableId
             LEFT JOIN Voucher v ON v.VoucherId=o.VoucherId
-            LEFT JOIN Invoice i ON i.OrderId=o.OrderId
-            LEFT JOIN Payment p ON p.OrderId=o.OrderId
-            LEFT JOIN Employee e ON e.EmployeeId=p.EmployeeId
-            ORDER BY o.OrderId,d.OrderDetailId
-            """);
-        foreach (var table in tables.Append(takeaway)) table.Order = null;
-        invoices.Clear();
-        cancelled.Clear();
+            WHERE o.Status = 'Open' OR (@IncludeHistory = 1 AND
+                (o.Status = 'Cancelled' OR (o.Status = 'Paid' AND EXISTS
+                    (SELECT 1 FROM Invoice i WHERE i.OrderId = o.OrderId AND i.Code IS NOT NULL))))
+            ORDER BY o.OrderId,d.OrderDetailId OPTION (RECOMPILE)
+            """, [new SqlParameter("@IncludeHistory", SqlDbType.Bit) { Value = includeHistory }]);
         foreach (var group in rows.AsEnumerable().GroupBy(r => (string)r["OrderCode"]))
         {
             var row = group.First();
@@ -128,18 +123,17 @@ internal static class SalesDAL
             switch ((string)row["Status"])
             {
                 case "Open":
-                    var table = tableCode is null ? takeaway : tables.FirstOrDefault(item => item.Id == tableCode);
-                    if (table is not null) table.Order = order;
+                    open[tableCode ?? string.Empty] = order;
                     break;
                 case "Cancelled":
-                    cancelled.Add(new(order, tableName, null, "Đã hủy", true));
+                    history.Add(new(order, tableName, null, "Đã hủy", true));
                     break;
-                case "Paid" when row["InvoiceCode"] != DBNull.Value:
-                    invoices.Add(new((string)row["InvoiceCode"], order, tableName, (string)row["PaymentMethod"],
-                        Convert.ToDecimal(row["AmountReceived"]), Convert.ToDateTime(row["PaidAt"]), (string)row["CashierName"]));
+                case "Paid":
+                    history.Add(new(order, tableName, null, "Đã thanh toán"));
                     break;
             }
         }
+        return new(open, history);
     }
 
     internal static void Save(Order order, string? tableCode, int status)

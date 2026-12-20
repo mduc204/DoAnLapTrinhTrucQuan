@@ -125,7 +125,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls
         #endregion
 
         #region 2. Tải & Lọc Dữ Liệu
-        private void LoadVouchers()
+        internal void LoadVouchers()
         {
             ApplyFilter();
             UpdateStats();

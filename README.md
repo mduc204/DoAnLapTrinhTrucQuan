@@ -2,6 +2,16 @@
 
 Hệ thống quản lý quán cafe (Windows Forms .NET 10).
 
+## Gửi OTP khi quên mật khẩu
+
+1. Dùng tài khoản Gmail dành cho cửa hàng. Bật xác minh hai bước rồi [tạo mật khẩu ứng dụng Google](https://myaccount.google.com/apppasswords). Một số tài khoản tổ chức có thể bị giới hạn bởi quản trị viên.
+2. Mở PowerShell tại thư mục dự án bằng tài khoản Windows chạy ứng dụng. Chạy `.\Configure-Gmail.ps1`, nhập địa chỉ gửi và mật khẩu ứng dụng 16 ký tự. Không dùng mật khẩu đăng nhập Gmail.
+3. Kiểm tra nhân viên có email đã đăng ký và tài khoản đang hoạt động. Tại màn hình đăng nhập, chọn **Quên mật khẩu**, nhập tên đăng nhập và email. Kiểm tra cả thư rác nếu chưa nhận được mã.
+
+Ứng dụng dùng SMTP qua STARTTLS trên `smtp.gmail.com` cổng 587. Cấu hình nằm tại `%LOCALAPPDATA%\MocCafe\gmail.dat`, được Windows DPAPI mã hóa cho người dùng hiện tại. Chạy lại script để thay đổi cấu hình. Chỉ triển khai trên máy tin cậy vì ứng dụng chạy dưới tài khoản Windows này có thể giải mã cấu hình. Thu hồi mật khẩu ứng dụng trên Google khi ngừng sử dụng.
+
+Mã có hiệu lực 5 phút tính từ lúc tạo. Hoàn tất đổi mật khẩu trong thời gian này. Sau 5 lần nhập sai phải xin mã mới. Mỗi tài khoản cần chờ 60 giây giữa hai yêu cầu. Mã mới thay thế mã trước đó. Dùng bảng `PasswordResetOtp` hiện có trong `DB/DataBase_DoAn.sql`.
+
 Nhánh feature/m01-quanlymon
 
 Phân hệ Quản lý món và Định lượng nguyên liệu (M01):

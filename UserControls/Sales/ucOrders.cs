@@ -10,6 +10,8 @@ public partial class ucOrders : UserControl
     private sealed record KitchenBatch(string Name, decimal Price, int Quantity, int Stage, string ProductId, string Note);
     private readonly Dictionary<string, List<KitchenBatch>> _batches = [];
     private SalesRecord[] _records = [];
+    private SalesRecord[] _visible = [];
+    internal event Action? RefreshRequested;
     private bool _loading;
     internal event Action<DiningTable?>? SaleRequested;
     internal event Action<SalesRecord>? CancelRequested;
@@ -44,8 +46,10 @@ public partial class ucOrders : UserControl
         {
             grid.DefaultCellStyle.WrapMode = DataGridViewTriState.True;
             grid.RowTemplate.MinimumHeight = grid.RowTemplate.Height;
-            grid.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCellsExceptHeaders;
+            grid.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.DisplayedCellsExceptHeaders;
         }
+        dgvOrders.VirtualMode = true;
+        dgvOrders.CellValueNeeded += OrderCellValueNeeded;
         dgvOrders.Columns[2].FillWeight = 128;
         tlpDetail.BackColor = Color.White;
         SalesStyle.Summary(lblSummary);
@@ -70,7 +74,7 @@ public partial class ucOrders : UserControl
         txtSearch.TextChanged += (_, _) => RenderOrders();
         dgvOrders.SelectionChanged += (_, _) => { if (!_loading) RenderDetails(); };
         dgvItems.SelectionChanged += (_, _) => UpdateAction();
-        btnRefresh.Click += (_, _) => RenderOrders();
+        btnRefresh.Click += (_, _) => RefreshRequested?.Invoke();
         btnCreateOrder.Click += (_, _) => SaleRequested?.Invoke(null);
         btnAddItems.Click += (_, _) => { if (Selected?.ActiveTable is { } table) SaleRequested?.Invoke(table); };
         btnCancel.Click += (_, _) =>
@@ -88,7 +92,25 @@ public partial class ucOrders : UserControl
         };
     }
 
-    private SalesRecord? Selected => dgvOrders.CurrentRow?.Tag as SalesRecord;
+    private SalesRecord? Selected => dgvOrders.CurrentCell is { RowIndex: var index } &&
+        (uint)index < (uint)_visible.Length ? _visible[index] : null;
+
+    private void OrderCellValueNeeded(object? sender, DataGridViewCellValueEventArgs e)
+    {
+        if ((uint)e.RowIndex >= (uint)_visible.Length) return;
+        var record = _visible[e.RowIndex];
+        var batches = _batches[record.Order.Code];
+        e.Value = e.ColumnIndex switch
+        {
+            0 => record.Order.Code,
+            1 => record.Order.OpenedAt,
+            2 => record.Table,
+            3 => Invoice.Money(record.Order.Total),
+            4 => record.Cancelled || batches.Count == 0 ? "—" : Stages[batches.Min(b => b.Stage)],
+            5 => record.PaymentStatus,
+            _ => null
+        };
+    }
 
     internal void LoadOrders(IEnumerable<SalesRecord> records)
     {
@@ -110,20 +132,24 @@ public partial class ucOrders : UserControl
     {
         string? selected = Selected?.Order.Code;
         _loading = true;
-        dgvOrders.Rows.Clear();
+        int service = cboService.SelectedIndex;
+        int payment = cboPayment.SelectedIndex;
+        string status = cboPayment.Text;
+        int kitchen = cboKitchen.SelectedIndex;
+        string query = txtSearch.Text.Trim();
         var visible = _records.Where(r =>
-            (cboService.SelectedIndex <= 0 || (r.Table == "Mang về") == (cboService.SelectedIndex == 2)) &&
-            (cboPayment.SelectedIndex <= 0 || r.PaymentStatus == cboPayment.Text) &&
-            (cboKitchen.SelectedIndex <= 0 || !r.Cancelled && _batches[r.Order.Code].Any(b => b.Stage == cboKitchen.SelectedIndex - 1)) &&
-            (r.Order.Code + " " + r.Table).Contains(txtSearch.Text.Trim(), StringComparison.OrdinalIgnoreCase)).ToArray();
-        foreach (var r in visible)
+            (service <= 0 || (r.Table == "Mang về") == (service == 2)) &&
+            (payment <= 0 || r.PaymentStatus == status) &&
+            (kitchen <= 0 || !r.Cancelled && _batches[r.Order.Code].Any(b => b.Stage == kitchen - 1)) &&
+            (query.Length == 0 || (r.Order.Code + " " + r.Table).Contains(query, StringComparison.OrdinalIgnoreCase))).ToArray();
+        _visible = visible;
+        dgvOrders.RowCount = visible.Length;
+        if (visible.Length > 0)
         {
-            var batches = _batches[r.Order.Code];
-            string stage = r.Cancelled || batches.Count == 0 ? "—" : Stages[batches.Min(b => b.Stage)];
-            var row = dgvOrders.Rows[dgvOrders.Rows.Add(r.Order.Code, r.Order.OpenedAt, r.Table, Invoice.Money(r.Order.Total), stage, r.PaymentStatus)];
-            row.Tag = r;
-            if (r.Order.Code == selected) dgvOrders.CurrentCell = row.Cells[0];
+            int index = selected == null ? 0 : Math.Max(0, Array.FindIndex(visible, r => r.Order.Code == selected));
+            dgvOrders.CurrentCell = dgvOrders.Rows[index].Cells[0];
         }
+        dgvOrders.Invalidate();
         lblSummary.Text = $"{visible.Length} đơn    ·    Chưa thu {Invoice.Money(visible.Where(r => r.ActiveTable != null).Sum(r => r.Order.Total))}    ·    Chờ ra món {visible.Where(r => !r.Cancelled).Sum(r => _batches[r.Order.Code].Where(b => b.Stage == 2).Sum(b => b.Quantity))} phần";
         _loading = false;
         RenderDetails();

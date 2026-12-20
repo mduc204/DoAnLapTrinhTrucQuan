@@ -85,7 +85,7 @@ namespace DoAnLapTrinhTrucQuan
             this.lblOTPSubtitle.Name = "lblOTPSubtitle";
             this.lblOTPSubtitle.Size = new System.Drawing.Size(392, 32);
             this.lblOTPSubtitle.TabIndex = 1;
-            this.lblOTPSubtitle.Text = "Mã gồm 6 số đã được gửi đến\nsố *** *** 678";
+            this.lblOTPSubtitle.Text = "Mã gồm 6 số đã được gửi đến\nemail đã đăng ký";
 
             // 
             // pnlOTPBoxes
@@ -202,7 +202,7 @@ namespace DoAnLapTrinhTrucQuan
             this.lblCountdown.Name = "lblCountdown";
             this.lblCountdown.Size = new System.Drawing.Size(120, 15);
             this.lblCountdown.TabIndex = 3;
-            this.lblCountdown.Text = "Mã hết hạn sau 01:00";
+            this.lblCountdown.Text = "Mã hết hạn sau 05:00";
 
             // 
             // lnkResend
@@ -210,7 +210,7 @@ namespace DoAnLapTrinhTrucQuan
             this.lnkResend.AutoSize = true;
             this.lnkResend.Font = new System.Drawing.Font("Segoe UI", 9F);
             this.lnkResend.LinkColor = System.Drawing.Color.Brown;
-            this.lnkResend.Location = new System.Drawing.Point(330, 150);
+            this.lnkResend.Location = new System.Drawing.Point(278, 150);
             this.lnkResend.Name = "lnkResend";
             this.lnkResend.Size = new System.Drawing.Size(60, 15);
             this.lnkResend.TabIndex = 4;

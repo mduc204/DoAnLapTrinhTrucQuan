@@ -8,9 +8,8 @@ namespace DoAnLapTrinhTrucQuan
 {
     public partial class dlgForgotPassword : Form
     {
-        private readonly AccountBLL _accountBll = new();
-        private int _resetEmployeeId = 0;
-        private bool _isStep2 = false;
+        private PasswordReset reset = new();
+        private bool busy;
 
         [DllImport("user32.dll")]
         private static extern bool ReleaseCapture();
@@ -36,14 +35,17 @@ namespace DoAnLapTrinhTrucQuan
 
         private void ShowStep1()
         {
-            _isStep2 = false;
+            reset = new PasswordReset();
+            txtNewPassword.Clear();
+            txtConfirmPassword.Clear();
+            AcceptButton = btnSendOTP;
             stepOne.Visible = true;
             stepTwo.Visible = false;
         }
 
         private void ShowStep2()
         {
-            _isStep2 = true;
+            AcceptButton = btnChangePassword;
             stepOne.Visible = false;
             stepTwo.Visible = true;
         }
@@ -54,54 +56,46 @@ namespace DoAnLapTrinhTrucQuan
             this.Close();
         }
 
-        private void btnSendOTP_Click(object sender, EventArgs e)
+        protected override void OnFormClosing(FormClosingEventArgs e)
         {
+            base.OnFormClosing(e);
+            if (busy && e.CloseReason == CloseReason.UserClosing) e.Cancel = true;
+        }
+
+        private async void btnSendOTP_Click(object sender, EventArgs e)
+        {
+            if (busy) return;
             string username = txtFPUsername.Text.Trim();
-            string contact = txtFPContact.Text.Trim();
-
-            if (string.IsNullOrWhiteSpace(username))
+            string email = txtFPContact.Text.Trim();
+            if (username.Length == 0 || email.Length == 0)
             {
-                MessageBox.Show("Vui lòng nhập tên đăng nhập.", "Thông báo",
-                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                txtFPUsername.Focus();
+                MessageBox.Show(this, "Vui lòng nhập tên đăng nhập và email đã đăng ký.");
                 return;
             }
 
-            if (string.IsNullOrWhiteSpace(contact))
+            busy = true;
+            stepOne.Enabled = false;
+            string label = btnSendOTP.Text;
+            btnSendOTP.Text = "Đang gửi…";
+            string? error;
+            try { error = await reset.RequestAsync(username, email); }
+            finally
             {
-                MessageBox.Show("Vui lòng nhập số điện thoại hoặc email.", "Thông báo",
-                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                txtFPContact.Focus();
+                busy = false;
+                stepOne.Enabled = true;
+                btnSendOTP.Text = label;
+            }
+            if (error != null)
+            {
+                MessageBox.Show(this, error, "Gửi mã OTP");
                 return;
             }
 
-            if (!_accountBll.RequestPasswordResetOtp(username, contact, out int employeeId, out string generatedOtp, out string errorMessage))
+            using var otp = new dlgOTP(reset, username, email);
+            if (otp.ShowDialog(this) == DialogResult.OK)
             {
-                MessageBox.Show(errorMessage, "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
-
-            _resetEmployeeId = employeeId;
-            MessageBox.Show($"Mã OTP xác thực của bạn là: {generatedOtp}\n(Hiệu lực trong 5 phút)",
-                "Mã OTP khôi phục mật khẩu", MessageBoxButtons.OK, MessageBoxIcon.Information);
-
-            using (dlgOTP formOTP = new dlgOTP(_resetEmployeeId, username, contact))
-            {
-                DialogResult result;
-                Opacity = 0.62;
-                try
-                {
-                    result = formOTP.ShowDialog(this);
-                }
-                finally
-                {
-                    Opacity = 1;
-                }
-
-                if (result == DialogResult.OK)
-                {
-                    ShowStep2();
-                }
+                ShowStep2();
+                txtNewPassword.Focus();
             }
         }
 
@@ -110,15 +104,22 @@ namespace DoAnLapTrinhTrucQuan
             ShowStep1();
         }
 
-        private void btnChangePassword_Click(object sender, EventArgs e)
+        private async void btnChangePassword_Click(object sender, EventArgs e)
         {
-            string newPassword = txtNewPassword.Text.Trim();
-            string confirmPassword = txtConfirmPassword.Text.Trim();
-
-            if (!_accountBll.ResetPassword(_resetEmployeeId, newPassword, confirmPassword, out string errorMessage))
+            if (busy) return;
+            busy = true;
+            stepTwo.Enabled = false;
+            string? error;
+            try { error = await reset.CompleteAsync(txtNewPassword.Text.Trim(), txtConfirmPassword.Text.Trim()); }
+            finally
             {
-                MessageBox.Show(errorMessage, "Thông báo",
-                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                busy = false;
+                stepTwo.Enabled = true;
+            }
+            if (error != null)
+            {
+                MessageBox.Show(this, error, "Đặt lại mật khẩu");
+                if (reset.SecondsLeft == 0) ShowStep1();
                 return;
             }
 

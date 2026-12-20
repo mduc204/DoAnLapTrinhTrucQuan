@@ -31,9 +31,10 @@ namespace DoAnLapTrinhTrucQuan.UserControls
             _productBLL = new ProductBLL();
 
             SetupStyles();
-            InitializeEvents();
             LoadCategoryToComboBox();
-            LoadProducts();
+            InitializeEvents();
+            RefreshData();
+            AdjustSplitterRatio();
         }
 
         #region 1. Khởi tạo Giao diện & Căn lề chuẩn cho DataGridView
@@ -161,25 +162,20 @@ namespace DoAnLapTrinhTrucQuan.UserControls
         #endregion
 
         #region 4. Nạp & Lọc Dữ liệu Sản Phẩm
-        private void LoadProducts()
+        internal void RefreshData()
         {
-            _displayedProducts = _productBLL.LoadProducts()
-                .OrderBy(m => m.CategoryId)
-                .ThenBy(m => m.ProductId)
-                .ToList();
-
-            RenderProductGrid();
-            UpdateHeaderStats();
-            AdjustSplitterRatio();
+            var products = _productBLL.LoadProducts();
+            ApplyFilter(products);
+            UpdateHeaderStats(products);
         }
 
-        private void ApplyFilter()
+        private void ApplyFilter(List<Product>? products = null)
         {
             string keyword = (txtSearch.Text ?? "").Trim().ToLower();
             string selectedCat = cboFilterCategory.SelectedIndex > 0 ? cboFilterCategory.SelectedItem?.ToString() ?? "" : "";
             int statusIndex = cboFilterStatus.SelectedIndex;
 
-            _displayedProducts = _productBLL.LoadProducts().Where(m =>
+            _displayedProducts = (products ?? _productBLL.LoadProducts()).Where(m =>
             {
                 bool matchKeyword = string.IsNullOrEmpty(keyword) ||
                                    m.ProductId.ToLower().Contains(keyword) ||
@@ -228,9 +224,9 @@ namespace DoAnLapTrinhTrucQuan.UserControls
             }
         }
 
-        private void UpdateHeaderStats()
+        private void UpdateHeaderStats(List<Product>? allProducts = null)
         {
-            var allProducts = _productBLL.LoadProducts();
+            allProducts ??= _productBLL.LoadProducts();
             int total = allProducts.Count;
             int active = allProducts.Count(m => m.Status == "Đang bán");
             int suspended = allProducts.Count(m => m.Status == "Tạm ngưng");
@@ -579,8 +575,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls
 
                     _productBLL.SaveBOM(newProduct.ProductId, new List<RecipeBOM>());
 
-                    ApplyFilter();
-                    UpdateHeaderStats();
+                    RefreshData();
 
                     foreach (DataGridViewRow row in dgvProduct.Rows)
                     {

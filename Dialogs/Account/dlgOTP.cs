@@ -1,5 +1,4 @@
 using System;
-using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
 using DoAnLapTrinhTrucQuan.BLL;
@@ -8,78 +7,43 @@ namespace DoAnLapTrinhTrucQuan
 {
     public partial class dlgOTP : Form
     {
-        private readonly AccountBLL _accountBll = new();
-        private readonly int _employeeId;
-        private readonly string _username = string.Empty;
-        private readonly string _contact = string.Empty;
-        private System.Windows.Forms.Timer _countdownTimer;
-        private int _secondsLeft = 60;
-        private System.Windows.Forms.TextBox[] otpBoxes;
+        private readonly PasswordReset reset;
+        private readonly string username;
+        private readonly string email;
+        private readonly System.Windows.Forms.Timer timer = new() { Interval = 500 };
+        private readonly TextBox[] otpBoxes;
+        private bool busy;
 
-        public dlgOTP() : this(0, string.Empty, "số *** *** 678")
-        {
-        }
+        public dlgOTP() : this(new PasswordReset(), "", "") { }
 
-        public dlgOTP(string recipient) : this(0, string.Empty, recipient)
-        {
-        }
-
-        public dlgOTP(int employeeId, string username, string recipient)
+        internal dlgOTP(PasswordReset reset, string username, string email)
         {
             InitializeComponent();
-            _employeeId = employeeId;
-            _username = username;
-            _contact = recipient;
-            otpBoxes = new[] { otpBox0, otpBox1, otpBox2, otpBox3, otpBox4, otpBox5 };
-            lblOTPSubtitle.Text = $"Mã gồm 6 số đã được gửi đến {MaskRecipient(recipient)}";
+            this.reset = reset;
+            this.username = username;
+            this.email = email;
+            otpBoxes = [otpBox0, otpBox1, otpBox2, otpBox3, otpBox4, otpBox5];
+            int at = email.IndexOf('@');
+            if (at > 0)
+                lblOTPSubtitle.Text = $"Mã gồm 6 số đã được gửi đến {email[0]}***{email[at..]}";
             CancelButton = btnCancel;
             AcceptButton = btnConfirm;
-
-            _countdownTimer = new System.Windows.Forms.Timer();
-            _countdownTimer.Interval = 1000;
-            _countdownTimer.Tick += CountdownTimer_Tick;
-            _countdownTimer.Start();
-
-            foreach (var box in otpBoxes)
-                box.KeyPress += OtpBox_KeyPress;
+            timer.Tick += (_, _) => UpdateCountdown();
+            Disposed += (_, _) => timer.Dispose();
+            UpdateCountdown();
+            timer.Start();
+            Shown += (_, _) => otpBox0.Focus();
         }
 
-        private void OtpBox_KeyPress(object? sender, KeyPressEventArgs e)
+        private void UpdateCountdown()
         {
-            e.Handled = !char.IsControl(e.KeyChar) && !char.IsDigit(e.KeyChar);
-        }
-
-        private static string MaskRecipient(string recipient)
-        {
-            if (recipient.Contains('@'))
-            {
-                int atIndex = recipient.IndexOf('@');
-                string visibleStart = recipient.Length > 0 ? recipient[..1] : string.Empty;
-                return $"email {visibleStart}***{recipient[atIndex..]}";
-            }
-
-            string digits = new string(recipient.Where(char.IsDigit).ToArray());
-            if (digits.Length < 4)
-                return "số điện thoại đã đăng ký";
-
-            return $"số *** *** {digits[^3..]}";
-        }
-
-        private void CountdownTimer_Tick(object sender, EventArgs e)
-        {
-            _secondsLeft--;
-            if (_secondsLeft > 0)
-            {
-                lblCountdown.Text = $"Mã hết hạn sau {_secondsLeft / 60:D2}:{_secondsLeft % 60:D2}";
-                lblCountdown.ForeColor = Color.FromArgb(220, 50, 50);
-            }
-            else
-            {
-                _countdownTimer.Stop();
-                lblCountdown.Text = "Mã đã hết hạn";
-                lblCountdown.ForeColor = Color.FromArgb(220, 50, 50);
-                btnConfirm.Enabled = false;
-            }
+            int left = reset.SecondsLeft;
+            int wait = reset.ResendIn;
+            lblCountdown.Text = left == 0 ? "Mã không còn hiệu lực" :
+                $"Mã hết hạn sau {left / 60:D2}:{left % 60:D2}";
+            btnConfirm.Enabled = !busy && left > 0;
+            lnkResend.Enabled = !busy && wait == 0;
+            lnkResend.Text = wait == 0 ? "Gửi lại mã" : $"Gửi lại sau {wait}s";
         }
 
         private void OtpBox_TextChanged(object sender, EventArgs e)
@@ -93,7 +57,7 @@ namespace DoAnLapTrinhTrucQuan
                 box.SelectionStart = 1;
             }
 
-            if (box.Text.Length == 1 && !char.IsDigit(box.Text[0]))
+            if (box.Text.Length == 1 && !char.IsAsciiDigit(box.Text[0]))
             {
                 box.Clear();
                 return;
@@ -116,54 +80,59 @@ namespace DoAnLapTrinhTrucQuan
             }
         }
 
-        private void btnCancel_Click(object sender, EventArgs e)
+        private void btnCancel_Click(object sender, EventArgs e) => DialogResult = DialogResult.Cancel;
+
+        private void SetBusy(bool value)
         {
-            _countdownTimer.Stop();
-            this.DialogResult = DialogResult.Cancel;
-            this.Close();
+            busy = value;
+            btnCancel.Enabled = !value;
+            foreach (var box in otpBoxes) box.Enabled = !value;
+            UpdateCountdown();
         }
 
-        private void btnConfirm_Click(object sender, EventArgs e)
+        private async void btnConfirm_Click(object sender, EventArgs e)
         {
-            string otp = string.Concat(otpBoxes.Select(t => t.Text));
-
-            if (!_accountBll.VerifyOtp(_employeeId, otp, out string errorMessage))
+            if (busy) return;
+            SetBusy(true);
+            string? error;
+            try { error = await reset.VerifyAsync(string.Concat(otpBoxes.Select(t => t.Text))); }
+            finally { SetBusy(false); }
+            if (error == null)
             {
-                MessageBox.Show(errorMessage, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                DialogResult = DialogResult.OK;
                 return;
             }
-
-            _countdownTimer.Stop();
-            this.DialogResult = DialogResult.OK;
-            this.Close();
+            MessageBox.Show(this, error, "Xác thực OTP");
+            ClearBoxes();
         }
 
-        private void lnkResend_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
+        private async void lnkResend_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
         {
-            if (!_accountBll.RequestPasswordResetOtp(_username, _contact, out _, out string newOtp, out string errorMessage))
+            if (busy || reset.ResendIn > 0) return;
+            SetBusy(true);
+            btnConfirm.Text = "Đang gửi…";
+            string? error;
+            try { error = await reset.RequestAsync(username, email); }
+            finally
             {
-                MessageBox.Show(errorMessage, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                return;
+                btnConfirm.Text = "Xác nhận";
+                SetBusy(false);
             }
+            MessageBox.Show(this, error ?? "Đã gửi mã mới đến email đã đăng ký.", "Gửi lại mã");
+            ClearBoxes();
+        }
 
-            _secondsLeft = 60;
-            _countdownTimer.Start();
-            lblCountdown.Text = "Mã hết hạn sau 01:00";
-            btnConfirm.Enabled = true;
-
-            foreach (var box in otpBoxes)
-            {
-                box.Text = string.Empty;
-            }
-
-            otpBoxes[0].Focus();
-            MessageBox.Show($"Mã OTP mới (Demo): {newOtp}", "Gửi lại OTP", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        private void ClearBoxes()
+        {
+            foreach (var box in otpBoxes) box.Clear();
+            otpBox0.Focus();
         }
 
         protected override void OnFormClosing(FormClosingEventArgs e)
         {
-            _countdownTimer.Stop();
             base.OnFormClosing(e);
+            if (busy && e.CloseReason == CloseReason.UserClosing) e.Cancel = true;
+            if (!e.Cancel) timer.Stop();
         }
     }
 }

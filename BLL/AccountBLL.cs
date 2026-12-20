@@ -1,5 +1,4 @@
 using System;
-using System.Security.Cryptography;
 using System.Text.RegularExpressions;
 using DoAnLapTrinhTrucQuan.DAL;
 using DoAnLapTrinhTrucQuan.Helpers;
@@ -9,8 +8,6 @@ namespace DoAnLapTrinhTrucQuan.BLL
 {
     public class AccountBLL
     {
-        private const int MaxOtpAttempts = 5;
-        private const int OtpExpiryMinutes = 5;
         private readonly AccountDAL _accountDal = new();
 
         public bool Login(string username, string password, out string errorMessage)
@@ -117,121 +114,10 @@ namespace DoAnLapTrinhTrucQuan.BLL
             }
         }
 
-        public bool RequestPasswordResetOtp(
-            string username,
-            string contact,
-            out int employeeId,
-            out string generatedOtp,
-            out string errorMessage)
+        public bool AdminResetPassword(int employeeId, string newPassword, string confirmPassword, out string errorMessage)
         {
-            employeeId = 0;
-            generatedOtp = string.Empty;
-            errorMessage = string.Empty;
-
-            if (string.IsNullOrWhiteSpace(username))
-            {
-                errorMessage = "Vui lòng nhập tên đăng nhập.";
-                return false;
-            }
-
-            if (string.IsNullOrWhiteSpace(contact))
-            {
-                errorMessage = "Vui lòng nhập số điện thoại hoặc email.";
-                return false;
-            }
-
-            try
-            {
-                EmployeeAccount? emp = _accountDal.GetByUsernameAndContact(username, contact);
-                if (emp == null)
-                {
-                    errorMessage = "Không tìm thấy tài khoản khớp với tên đăng nhập và thông tin liên hệ.";
-                    return false;
-                }
-
-                if (!emp.IsActive)
-                {
-                    errorMessage = "Tài khoản đã bị khóa, không thể đặt lại mật khẩu.";
-                    return false;
-                }
-
-                employeeId = emp.EmployeeId;
-                generatedOtp = RandomNumberGenerator.GetInt32(100000, 1000000).ToString("D6");
-                string otpHash = PasswordHelper.HashPassword(generatedOtp);
-
-                _accountDal.InvalidateUnusedOtps(emp.EmployeeId);
-                _accountDal.CreateOtp(emp.EmployeeId, otpHash, DateTime.Now.AddMinutes(OtpExpiryMinutes));
-                return true;
-            }
-            catch (Exception ex)
-            {
-                errorMessage = "Lỗi tạo mã OTP: " + ex.Message;
-                return false;
-            }
-        }
-
-        public bool VerifyOtp(int employeeId, string otpInput, out string errorMessage)
-        {
-            errorMessage = string.Empty;
-
-            if (employeeId <= 0)
-            {
-                errorMessage = "Phiên đặt lại mật khẩu không hợp lệ.";
-                return false;
-            }
-
-            if (string.IsNullOrWhiteSpace(otpInput) || otpInput.Trim().Length != 6)
-            {
-                errorMessage = "Vui lòng nhập đủ 6 chữ số OTP.";
-                return false;
-            }
-
-            try
-            {
-                PasswordResetOtp? otp = _accountDal.GetLatestActiveOtp(employeeId);
-                if (otp == null)
-                {
-                    errorMessage = "Không có mã OTP hợp lệ. Vui lòng gửi lại mã.";
-                    return false;
-                }
-
-                if (otp.ExpiresAt < DateTime.Now)
-                {
-                    _accountDal.MarkOtpUsed(otp.OtpId);
-                    errorMessage = "Mã OTP đã hết hạn. Vui lòng gửi lại mã mới.";
-                    return false;
-                }
-
-                if (otp.AttemptCount >= MaxOtpAttempts)
-                {
-                    _accountDal.MarkOtpUsed(otp.OtpId);
-                    errorMessage = "Bạn đã nhập sai quá số lần cho phép. Vui lòng gửi lại mã mới.";
-                    return false;
-                }
-
-                if (!PasswordHelper.VerifyPassword(otpInput.Trim(), otp.OtpCode))
-                {
-                    _accountDal.IncrementOtpAttempt(otp.OtpId);
-                    int remaining = MaxOtpAttempts - (otp.AttemptCount + 1);
-                    errorMessage = remaining > 0
-                        ? $"Mã OTP không chính xác. Còn {remaining} lần thử."
-                        : "Mã OTP không chính xác. Vui lòng yêu cầu mã mới.";
-                    return false;
-                }
-
-                _accountDal.MarkOtpUsed(otp.OtpId);
-                return true;
-            }
-            catch (Exception ex)
-            {
-                errorMessage = "Lỗi xác thực OTP: " + ex.Message;
-                return false;
-            }
-        }
-
-        public bool ResetPassword(int employeeId, string newPassword, string confirmPassword, out string errorMessage)
-        {
-            errorMessage = string.Empty;
+            errorMessage = "Chỉ quản lý được đặt lại mật khẩu nhân viên.";
+            if (!Session.IsLoggedIn || !Session.IsAdmin) return false;
 
             if (!ValidateNewPassword(newPassword, confirmPassword, requireLowercase: false, out errorMessage))
                 return false;
@@ -384,7 +270,7 @@ namespace DoAnLapTrinhTrucQuan.BLL
             }
         }
 
-        private static bool ValidateNewPassword(
+        internal static bool ValidateNewPassword(
             string newPassword,
             string confirmPassword,
             bool requireLowercase,

@@ -112,7 +112,7 @@ namespace DoAnLapTrinhTrucQuan
             lblFPSubtitle.Name = "lblFPSubtitle";
             lblFPSubtitle.Size = new Size(728, 85);
             lblFPSubtitle.TabIndex = 1;
-            lblFPSubtitle.Text = "Nhập tên đăng nhập và số điện thoại hoặc email đã đăng ký để nhận mã OTP.";
+            lblFPSubtitle.Text = "Nhập tên đăng nhập và email đã đăng ký để nhận mã OTP.";
             // 
             // lblFPUsernameLabel
             // 
@@ -156,7 +156,7 @@ namespace DoAnLapTrinhTrucQuan
             lblFPContactLabel.Name = "lblFPContactLabel";
             lblFPContactLabel.Size = new Size(294, 32);
             lblFPContactLabel.TabIndex = 3;
-            lblFPContactLabel.Text = "Số điện thoại hoặc email";
+            lblFPContactLabel.Text = "Email đã đăng ký";
             // 
             // pnlFPContact
             // 
@@ -176,7 +176,7 @@ namespace DoAnLapTrinhTrucQuan
             txtFPContact.Location = new Point(19, 17);
             txtFPContact.Margin = new Padding(6, 6, 6, 6);
             txtFPContact.Name = "txtFPContact";
-            txtFPContact.PlaceholderText = "0912 345 678 hoặc email@moccafe.vn";
+            txtFPContact.PlaceholderText = "email@example.com";
             txtFPContact.Size = new Size(687, 36);
             txtFPContact.TabIndex = 0;
             // 
