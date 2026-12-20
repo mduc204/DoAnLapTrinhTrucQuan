@@ -1,3 +1,4 @@
+using System.Data;
 using DoAnLapTrinhTrucQuan.DAL;
 using DoAnLapTrinhTrucQuan.BLL;
 using DoAnLapTrinhTrucQuan.Dialogs;
@@ -10,6 +11,9 @@ public partial class ucPos : UserControl
 {
     private sealed record Product(string Code, string Name, string Category, decimal Price, string Icon, bool Available = true);
     private Product[] Products = [];
+    private readonly VoucherBLL _voucherBLL = new();
+    private readonly DoAnLapTrinhTrucQuan.BLL.PaymentBLL _paymentBLL = new();
+    private readonly InvoiceBLL _invoiceBLL = new();
     internal string Cashier { get; set; } = Environment.UserName;
     internal void Reload(IReadOnlyList<DiningTable> tables)
     {
@@ -144,8 +148,12 @@ public partial class ucPos : UserControl
 
     internal void OpenSale(IReadOnlyList<DiningTable> tables, DiningTable? requested)
     {
-        Products = new ProductBLL().LoadProducts().Where(p => p.Status == "Đang bán")
-            .Select(p => new Product(p.ProductId,p.ProductName,p.CategoryName,p.Price,"☕")).ToArray();
+        var productRows = SalesDAL.Products();
+        Products = productRows.AsEnumerable()
+            .Select(row => new Product(row["ProductId"].ToString() ?? string.Empty,
+                row["ProductName"].ToString() ?? string.Empty, row["CategoryName"].ToString() ?? string.Empty,
+                Convert.ToDecimal(row["Price"]), "☕"))
+            .ToArray();
         cboCategory.Items.Clear();
         cboCategory.Items.Add("Tất cả món");
         cboCategory.Items.AddRange(Products.Select(p => p.Category).Distinct().ToArray());
@@ -158,7 +166,8 @@ public partial class ucPos : UserControl
         if (selected is null || !choices.Contains(selected)) selected = choices[0];
         cboService.SelectedItem = selected;
         _loading = false;
-        LoadOrder(selected);
+        if (!SalesDAL.Run(() => LoadOrder(selected)))
+            return;
     }
 
     private void LoadOrder(DiningTable table)
@@ -270,12 +279,20 @@ public partial class ucPos : UserControl
         if (_table is null) return;
         string code = txtVoucher.Text.Trim().ToUpperInvariant();
         var order = _drafts[_table];
-        decimal discount = 0;
-        if (code != "")
+        if (code.Length == 0)
         {
-            if (!SalesDAL.Run(() => discount = SalesDAL.Discount(new VoucherDAL().GetByCode(code), order.Subtotal, _table == _takeaway)))
-                return;
+            _drafts[_table] = order with { Voucher = string.Empty, Discount = 0 };
+            RenderCart();
+            return;
         }
+
+        if (!_voucherBLL.ApplyVoucher(code, order.Subtotal, _table == _takeaway,
+            out decimal discount, out string errorMessage))
+        {
+            MessageBox.Show(this, errorMessage, "Áp dụng voucher", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return;
+        }
+
         _drafts[_table] = order with { Voucher = code, Discount = discount };
         RenderCart();
     }
@@ -314,19 +331,44 @@ public partial class ucPos : UserControl
     {
         if (_table is null || _drafts[_table].Lines.Length == 0) return;
         var order = _drafts[_table];
-        using var payment = new dlgPayment(TableName(_table), order);
-        if (payment.ShowDialog(this) != DialogResult.OK) return;
+        using var paymentDialog = new dlgPayment(TableName(_table), order);
+        if (paymentDialog.ShowDialog(this) != DialogResult.OK) return;
+
         string tableName = TableName(_table);
-        var invoice = new Invoice("HD" + order.Code[2..], order, tableName, payment.PaymentMethod, payment.Received, DateTime.Now, Cashier);
-        if (!SalesDAL.Run(() => SalesDAL.Save(order, _table == _takeaway ? null : _table.Id, 2, invoice))) return;
-        _payments.Add(invoice);
+        string? tableCode = _table == _takeaway ? null : _table.Id;
+        if (!_paymentBLL.CompletePayment(order, tableCode, paymentDialog.PaymentMethod,
+            paymentDialog.Received, out var paymentRecord, out string errorMessage))
+        {
+            MessageBox.Show(this, errorMessage, "Thanh toán", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            return;
+        }
+
+        Invoice? invoice = null;
+        string? invoiceLoadError = null;
+        try
+        {
+            invoice = _invoiceBLL.GetInvoiceByCode(paymentRecord!.InvoiceCode);
+        }
+        catch (Microsoft.Data.SqlClient.SqlException ex)
+        {
+            invoiceLoadError = ex.Message;
+        }
+
         _drafts.Remove(_table);
         _table.Order = null;
-        _table.State = _table == _takeaway ? TableState.Empty : TableState.Cleaning;
+        _table.State = TableState.Empty;
         _table.Note = "Khách vừa thanh toán";
         _table = null;
-        if (payment.PrintReceipt)
+        if (invoice is null)
+        {
+            string reason = invoiceLoadError is null ? "Không tìm thấy bản ghi hóa đơn." : invoiceLoadError;
+            MessageBox.Show(this, $"Đã thanh toán nhưng không tải được hóa đơn {paymentRecord!.InvoiceCode}: {reason}",
+                "Hóa đơn", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        }
+        else if (paymentDialog.PrintReceipt)
+        {
             dlgReceipt.ShowInvoice(this, invoice);
+        }
         ReturnRequested?.Invoke();
     }
 }

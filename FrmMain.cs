@@ -155,8 +155,7 @@ namespace DoAnLapTrinhTrucQuan
             btnDonhang.Click += (_, _) => ShowOrders();
             btnHoadon.Click += (_, _) =>
             {
-                if (!ReloadSales()) return;
-                invoices.LoadInvoices(pos.Invoices);
+                invoices.LoadInvoices();
                 LoadControl(invoices, btnHoadon);
             };
 

@@ -1,3 +1,4 @@
+using DoAnLapTrinhTrucQuan.BLL;
 using DoAnLapTrinhTrucQuan.Helpers;
 using System.Globalization;
 using DoAnLapTrinhTrucQuan.Models;
@@ -64,6 +65,7 @@ public partial class dlgPayment : Form
     internal bool PrintReceipt => chkPrintReceipt.Checked;
     internal string PaymentMethod => _method.Text;
     internal decimal Received => _method == btnCash ? ReadAmount() : _due;
+    internal decimal ChangeAmount => PaymentBLL.CalculateChange(_due, Math.Max(0, Received));
     private void SetAmount(decimal amount) => txtTender.Text = amount.ToString("0", CultureInfo.InvariantCulture);
 
     private decimal ReadAmount() =>
@@ -101,6 +103,6 @@ public partial class dlgPayment : Form
         lblChange.Text = !cash ? $"Thanh toán qua {_method.Text}: {Invoice.Money(_due)}"
             : received < 0 ? "Nhập số tiền bằng chữ số."
             : received < _due ? $"Còn thiếu     {Invoice.Money(_due - received)}"
-            : $"Tiền thừa trả khách     {Invoice.Money(received - _due)}";
+            : $"Tiền thừa trả khách     {Invoice.Money(ChangeAmount)}";
     }
 }

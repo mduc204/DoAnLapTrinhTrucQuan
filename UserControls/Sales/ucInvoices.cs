@@ -1,4 +1,5 @@
 using ClosedXML.Excel;
+using DoAnLapTrinhTrucQuan.BLL;
 using DoAnLapTrinhTrucQuan.Models;
 using DoAnLapTrinhTrucQuan.Dialogs;
 using DoAnLapTrinhTrucQuan.Helpers;
@@ -7,6 +8,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls.Sales;
 
 public partial class ucInvoices : UserControl
 {
+    private readonly InvoiceBLL _invoiceBLL = new();
     private IReadOnlyList<Invoice> _invoices = [];
     private Invoice[] _visible = [];
     private static readonly string[] Headers = ["Mã HĐ", "Mã đơn", "Giờ xuất", "Vị trí / Kênh", "Thu ngân", "Phương thức", "Tổng tiền"];
@@ -62,25 +64,44 @@ public partial class ucInvoices : UserControl
         cboMethod.SelectedIndex = cboService.SelectedIndex = 0;
         dtpFrom.AccessibleName = "Từ ngày";
         dtpTo.AccessibleName = "Đến ngày";
-        dtpFrom.Value = dtpTo.Value = DateTime.Today;
-        dtpFrom.ValueChanged += (_, _) => RenderInvoices();
-        dtpTo.ValueChanged += (_, _) => RenderInvoices();
+        dtpFrom.Value = DateTime.Today.AddDays(-30);
+        dtpTo.Value = DateTime.Today;
+        dtpFrom.ValueChanged += (_, _) => LoadInvoices();
+        dtpTo.ValueChanged += (_, _) => LoadInvoices();
         cboMethod.SelectedIndexChanged += (_, _) => RenderInvoices();
         cboService.SelectedIndexChanged += (_, _) => RenderInvoices();
         txtSearch.TextChanged += (_, _) => RenderInvoices();
-        btnRefresh.Click += (_, _) => RenderInvoices();
+        btnRefresh.Click += (_, _) => LoadInvoices();
         dgvInvoices.SelectionChanged += (_, _) => RenderPreview();
         btnPrint.Click += (_, _) =>
         {
             if (dgvInvoices.CurrentRow?.Tag is Invoice invoice) dlgReceipt.ShowInvoice(this, invoice);
         };
         btnExportExcel.Click += (_, _) => ExportInvoices();
+        LoadInvoices();
     }
 
-    internal void LoadInvoices(IReadOnlyList<Invoice> invoices)
+    internal void LoadInvoices()
     {
-        _invoices = invoices;
-        RenderInvoices();
+        if (dtpFrom.Value.Date > dtpTo.Value.Date)
+        {
+            _invoices = [];
+            RenderInvoices();
+            return;
+        }
+
+        try
+        {
+            _invoices = _invoiceBLL.LoadInvoices(dtpFrom.Value, dtpTo.Value);
+            RenderInvoices();
+        }
+        catch (Microsoft.Data.SqlClient.SqlException ex)
+        {
+            _invoices = [];
+            RenderInvoices();
+            MessageBox.Show(this, "Không thể tải hóa đơn từ cơ sở dữ liệu: " + ex.Message,
+                "Hóa đơn", MessageBoxButtons.OK, MessageBoxIcon.Error);
+        }
     }
 
     private void RenderInvoices()
