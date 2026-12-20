@@ -1,4 +1,5 @@
 using System.Data;
+using DoAnLapTrinhTrucQuan.Models;
 using DoAnLapTrinhTrucQuan.DAL;
 using DoAnLapTrinhTrucQuan.Helpers;
 using Microsoft.Data.SqlClient;
@@ -30,6 +31,7 @@ namespace DoAnLapTrinhTrucQuan
         }
 
         private readonly List<TableInfo> allTables = new();
+        private List<TableArea> areas = new();
         private TableInfo? selectedTable;
         private string activeFilter = "Tất cả";
         private bool updatingFilterOptions;
@@ -131,6 +133,7 @@ namespace DoAnLapTrinhTrucQuan
         // ─── Load tables ───────────────────────────────────────────────────────
         private void LoadStoredTables()
         {
+            areas = SalesDAL.Areas();
             allTables.Clear();
             foreach (DataRow row in SalesDAL.Tables(includeInactive: true).Rows)
                 allTables.Add(new TableInfo {
@@ -147,26 +150,75 @@ namespace DoAnLapTrinhTrucQuan
                 throw new InvalidOperationException("Bàn đang phục vụ hoặc dữ liệu đã thay đổi.");
         });
 
-        private void AddArea()
+        private static Form CreateDialog(string title, int height, out RoundedButton save)
         {
-            string name = Microsoft.VisualBasic.Interaction.InputBox("Tên khu vực mới", "Thêm khu vực").Trim();
-            if (name.Length == 0) return;
-            string group = Microsoft.VisualBasic.Interaction.InputBox("0 = Trong nhà, 1 = Sân vườn, 2 = Máy lạnh", "Nhóm trên sơ đồ", "0");
-            if (!int.TryParse(group, out var area) || area < 0 || area > 2) return;
-            if (Write("INSERT INTO Area(Name) VALUES(@name)", new SqlParameter("@name", name)))
-                MessageBox.Show("Đã thêm khu vực " + name + ". Khu vực được xếp trên sơ đồ theo tên.");
+            var dialog = new Form
+            {
+                Text = title, ClientSize = new Size(440, height), Font = UIHelper.FontRegular,
+                FormBorderStyle = FormBorderStyle.FixedDialog, StartPosition = FormStartPosition.CenterParent,
+                BackColor = UIHelper.BgMain, MinimizeBox = false, MaximizeBox = false
+            };
+            save = new RoundedButton { Text = title };
+            var cancel = new RoundedButton { Text = "Hủy", DialogResult = DialogResult.Cancel };
+            SalesStyle.ActionButton(save, true);
+            SalesStyle.ActionButton(cancel);
+            save.SetBounds(248, height - 62, 168, 40);
+            cancel.SetBounds(126, height - 62, 110, 40);
+            dialog.Controls.AddRange([cancel, save]);
+            dialog.CancelButton = cancel;
+            dialog.AcceptButton = save;
+            return dialog;
         }
 
-        // ─── Filter options ───────────────────────────────────────────────────
+        private static Label Caption(string text, int x, int y) => new()
+        {
+            Text = text, AutoSize = true, Location = new Point(x, y), ForeColor = UIHelper.TextMain
+        };
+
+        private void AddArea()
+        {
+            using var dialog = CreateDialog("Thêm khu vực", 200, out var save);
+            var input = new TextBox { MaxLength = 50, PlaceholderText = "Ví dụ: Tầng 3, Phòng VIP" };
+            input.SetBounds(24, 52, 392, 34);
+            dialog.Controls.AddRange([Caption("Tên khu vực", 24, 20), input]);
+            dialog.Shown += (_, _) => input.Focus();
+            string name = "";
+            save.Click += (_, _) =>
+            {
+                if (!SalesDAL.Run(() =>
+                {
+                    name = TableArea.NormalizeName(input.Text);
+                    if (name.Length is 0 or > 50 || name.Equals("Tất cả", StringComparison.OrdinalIgnoreCase))
+                        throw new InvalidOperationException("Vui lòng nhập tên khu vực hợp lệ.");
+                    if (areas.Any(a => TableArea.NormalizeName(a.Name).Equals(name, StringComparison.OrdinalIgnoreCase)))
+                        throw new InvalidOperationException("Khu vực đã tồn tại.");
+                    SalesDAL.AddArea(name);
+                })) return;
+                dialog.DialogResult = DialogResult.OK;
+            };
+            if (dialog.ShowDialog(this) != DialogResult.OK) return;
+            RefreshArea(name);
+        }
+
+        private void RefreshArea(string name, string? code = null)
+        {
+            if (!SalesDAL.Run(LoadStoredTables)) return;
+            activeFilter = name;
+            ClearDetail();
+            txtSearch.Text = string.Empty;
+            BuildFilterComboBox();
+            LoadTableList();
+            if (allTables.FirstOrDefault(t => t.Ma == code) is { } table)
+            {
+                LoadDetail(table);
+                SelectRowForTable(table);
+            }
+        }
+
         private void BuildFilterComboBox()
         {
-            var filters = new[]
-            {
-                (Label: "Tất cả", Count: allTables.Count),
-                (Label: "Tầng 1", Count: allTables.Count(t => t.KhuVuc.StartsWith("Tầng 1"))),
-                (Label: "Tầng 2", Count: allTables.Count(t => t.KhuVuc.StartsWith("Tầng 2"))),
-                (Label: "Sân vườn", Count: allTables.Count(t => t.KhuVuc.StartsWith("Sân vườn"))),
-            };
+            var filters = areas.Select(a => (Label: a.Name, Count: allTables.Count(t => t.KhuVuc == a.Name)))
+                .Prepend((Label: "Tất cả", Count: allTables.Count)).ToArray();
 
             int selectedIndex = Array.FindIndex(filters, filter => filter.Label == activeFilter);
             if (selectedIndex < 0)
@@ -195,7 +247,7 @@ namespace DoAnLapTrinhTrucQuan
             string search = txtSearch.Text.Trim().ToLower();
             var filtered = allTables.AsEnumerable();
             if (activeFilter != "Tất cả")
-                filtered = filtered.Where(t => t.KhuVuc.StartsWith(activeFilter));
+                filtered = filtered.Where(t => t.KhuVuc == activeFilter);
             if (!string.IsNullOrEmpty(search))
                 filtered = filtered.Where(t => t.Ma.ToLower().Contains(search) || t.TenHienThi.ToLower().Contains(search));
 
@@ -246,8 +298,8 @@ namespace DoAnLapTrinhTrucQuan
 
         private void UpdateStatCards()
         {
-            int CountOf(string prefix) => allTables.Count(t => t.KhuVuc.StartsWith(prefix));
-            int SeatsOf(string prefix) => allTables.Where(t => t.KhuVuc.StartsWith(prefix)).Sum(t => t.SucChuaMax);
+            int CountOf(string prefix) => allTables.Count(t => t.KhuVuc == prefix);
+            int SeatsOf(string prefix) => allTables.Where(t => t.KhuVuc == prefix).Sum(t => t.SucChuaMax);
             var tamNgung = allTables.Where(t => t.TrangThai == "Tạm ngưng").ToList();
 
             lblStatTotal.Text = $"{allTables.Count}";
@@ -287,13 +339,8 @@ namespace DoAnLapTrinhTrucQuan
             cboFilterZone.SelectedIndexChanged += (_, _) =>
             {
                 if (updatingFilterOptions || cboFilterZone.SelectedIndex < 0) return;
-                activeFilter = cboFilterZone.SelectedIndex switch
-                {
-                    1 => "Tầng 1",
-                    2 => "Tầng 2",
-                    3 => "Sân vườn",
-                    _ => "Tất cả"
-                };
+                activeFilter = cboFilterZone.SelectedIndex == 0 ? "Tất cả" : areas[cboFilterZone.SelectedIndex - 1].Name;
+                ClearDetail();
                 LoadTableList();
             };
             dgvBan.SelectionChanged += DgvBan_SelectionChanged;
@@ -545,35 +592,52 @@ namespace DoAnLapTrinhTrucQuan
 
         private void BtnThemBan_Click(object? sender, EventArgs e)
         {
-            string? area = null;
-            if (!SalesDAL.Run(() => area = DbHelper.ExecuteScalar(
-                "SELECT TOP 1 Name FROM Area WHERE IsActive=1 ORDER BY AreaId") as string)) return;
-            if (area == null)
+            if (!SalesDAL.Run(() => areas = SalesDAL.Areas())) return;
+            BuildFilterComboBox();
+            if (areas.Count == 0)
             {
-                MessageBox.Show("Hãy thêm khu vực trước khi thêm bàn.");
+                MessageBox.Show(this, "Hãy thêm khu vực trước khi thêm bàn.");
                 return;
             }
-            string newMa = Microsoft.VisualBasic.Interaction.InputBox("Mã bàn mới", "Thêm bàn").Trim();
-            if (newMa.Length == 0) return;
-            var newTable = new TableInfo
+
+            using var dialog = CreateDialog("Thêm bàn", 286, out var save);
+            var location = new ComboBox
             {
-                Ma = newMa,
-                TenHienThi = $"Bàn {newMa} - Mới",
-                KhuVuc = area,
-                TrangThai = "Hoạt động",
-                SucChua = 4,
-                SucChuaMax = 4,
-                X = 50,
-                Y = 50
+                DropDownStyle = ComboBoxStyle.DropDownList, DataSource = areas,
+                DisplayMember = nameof(TableArea.Name)
             };
-            if (!Write("INSERT INTO DiningTable(Code,AreaId,Capacity,Status) VALUES(@id,(SELECT AreaId FROM Area WHERE Name=@area AND IsActive=1),@capacity,'Available')",
-                new("@id", newMa), new("@area", newTable.KhuVuc), new("@capacity", newTable.SucChua))) return;
-            allTables.Add(newTable);
-            activeFilter = "Tất cả";
-            LoadDetail(newTable);
-            BuildFilterComboBox();
-            LoadTableList();
-            SelectRowForTable(newTable);
+            location.SetBounds(24, 50, 392, 34);
+            var code = new TextBox { ReadOnly = true, BackColor = UIHelper.HeaderBg, TabStop = false };
+            code.SetBounds(24, 144, 180, 34);
+            var seats = new NumericUpDown { Minimum = 1, Maximum = int.MaxValue, Value = 4 };
+            seats.SetBounds(228, 144, 188, 34);
+            dialog.Controls.AddRange([Caption("Vị trí / Khu vực", 24, 18), location,
+                Caption("Mã bàn tự sinh", 24, 110), code, Caption("Sức chứa (chỗ)", 228, 110), seats]);
+
+            void Preview()
+            {
+                code.Clear();
+                save.Enabled = location.SelectedItem is TableArea area &&
+                    SalesDAL.Run(() => code.Text = SalesDAL.TableCode(area));
+            }
+            dialog.Shown += (_, _) =>
+            {
+                location.SelectedIndex = Math.Max(0, areas.FindIndex(a => a.Name == activeFilter));
+                location.SelectedIndexChanged += (_, _) => Preview();
+                Preview();
+                location.Focus();
+            };
+            string savedCode = "";
+            string savedArea = "";
+            save.Click += (_, _) =>
+            {
+                if (location.SelectedItem is not TableArea area) return;
+                if (!SalesDAL.Run(() => savedCode = SalesDAL.TableCode(area, (int)seats.Value))) return;
+                savedArea = area.Name;
+                dialog.DialogResult = DialogResult.OK;
+            };
+            if (dialog.ShowDialog(this) == DialogResult.OK)
+                RefreshArea(savedArea, savedCode);
         }
     }
 }
