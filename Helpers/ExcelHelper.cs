@@ -14,6 +14,38 @@ namespace DoAnLapTrinhTrucQuan.Helpers
     /// </summary>
     public static class ExcelHelper
     {
+        internal static void FormatReportSheet(IXLWorksheet sheet, string title, string period, params string[] headers)
+        {
+            int columns = headers.Length;
+            int last = Math.Max(4, sheet.LastRowUsed()?.RowNumber() ?? 4);
+            var coffee = XLColor.FromArgb(111, 78, 55);
+            var cream = XLColor.FromArgb(246, 239, 230);
+            sheet.ShowGridLines = false;
+            sheet.Range(1, 1, 1, columns).Merge().Value = title + " - MỘC CAFÉ";
+            sheet.Range(2, 1, 2, columns).Merge().Value = $"Ngày xuất: {DateTime.Now:dd/MM/yyyy HH:mm}  |  Người xuất: {Session.FullName}";
+            sheet.Range(3, 1, 3, columns).Merge().Value = period;
+            var heading = sheet.Range(1, 1, 3, columns);
+            heading.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+            heading.Style.Font.FontColor = coffee;
+            sheet.Cell(1, 1).Style.Font.Bold = true;
+            sheet.Cell(1, 1).Style.Font.FontSize = 14;
+            sheet.Row(1).Height = 34;
+            sheet.Rows(2, last).Height = 22;
+            sheet.Row(4).Height = 28;
+            for (int i = 0; i < columns; i++)
+                sheet.Cell(4, i + 1).Value = headers[i];
+            var header = sheet.Range(4, 1, 4, columns);
+            header.Style.Fill.BackgroundColor = coffee;
+            header.Style.Font.FontColor = XLColor.White;
+            header.Style.Font.Bold = true;
+            header.Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
+            sheet.Range(1, 1, last, columns).Style.Alignment.Vertical = XLAlignmentVerticalValues.Center;
+            for (int row = 6; row <= last; row += 2)
+                sheet.Range(row, 1, row, columns).Style.Fill.BackgroundColor = cream;
+            sheet.SheetView.FreezeRows(4);
+            sheet.PageSetup.FitToPages(1, 0);
+        }
+
         /// <summary>
         /// Xuất danh sách nguyên liệu ra tệp Excel (.xlsx) với định dạng bảng Mộc Café chuyên nghiệp
         /// </summary>
@@ -560,7 +592,7 @@ namespace DoAnLapTrinhTrucQuan.Helpers
                 {
                     ws.Row(currentRow).Height = 22;
 
-                    ws.Cell(currentRow, 1).Value = emp.Code;
+                    ws.Cell(currentRow, 1).Value = emp.Code.ToUpperInvariant();
                     ws.Cell(currentRow, 1).Style.Alignment.Horizontal = XLAlignmentHorizontalValues.Center;
                     ws.Cell(currentRow, 1).Style.Font.Bold = true;
 

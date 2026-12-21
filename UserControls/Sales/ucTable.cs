@@ -64,18 +64,16 @@ namespace DoAnLapTrinhTrucQuan
             lblPageTitle.ForeColor = UIHelper.TextMain;
             btnThemBan.Text = "+ Thêm bàn";
             btnThemKhuVuc.Text = "+ Thêm khu vực";
-            btnLuuToaDo.Text = "Lưu vị trí bàn";
             btnXuatExcel.Text = "Xuất Excel/CSV";
             btnLuuDetail.Text = "Lưu thông tin bàn";
             SalesStyle.ActionButton(btnThemBan, true);
             SalesStyle.ActionButton(btnLuuDetail, true);
             SalesStyle.ActionButton(btnHuyDetail);
             SalesStyle.ActionButton(btnThemKhuVuc);
-            SalesStyle.ActionButton(btnLuuToaDo);
             SalesStyle.ActionButton(btnXuatExcel);
             lblToolbarSep.Visible = false;
             pnlToolbar.Dock = DockStyle.Right;
-            pnlToolbar.Width = 568;
+            pnlToolbar.Width = 424;
             pnlToolbar.Padding = new Padding(0, 16, 12, 0);
             pnlTitleRow.Controls.Add(pnlToolbar);
             pnlTitleRow.Height = 68;
@@ -355,7 +353,6 @@ namespace DoAnLapTrinhTrucQuan
 
             btnThemBan.Click += BtnThemBan_Click;
             btnThemKhuVuc.Click += (_, _) => AddArea();
-            btnLuuToaDo.Click += BtnLuuViTriBan_Click;
             btnXuatExcel.Click += BtnXuatExcel_Click;
 
             btnHuyDetail.Click += (_, _) =>
@@ -370,49 +367,6 @@ namespace DoAnLapTrinhTrucQuan
             btnLuuDetail.Click += BtnLuuDetail_Click;
             btnTamNgung.Click += BtnTamNgung_Click;
             btnXoaBan.Click += BtnXoaBan_Click;
-        }
-
-        private void BtnLuuViTriBan_Click(object? sender, EventArgs e)
-        {
-            if (allTables.Count == 0)
-            {
-                MessageBox.Show(this, "Chưa có bàn nào để lưu vị trí.", "Lưu vị trí bàn", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
-
-            if (selectedTable != null)
-            {
-                string areaName = txtDetailKhuVuc.Text.Trim();
-                if (!int.TryParse(txtDetailSucChua.Text, out int seats) || seats < 1)
-                {
-                    MessageBox.Show(this, "Sức chứa của bàn đang chọn không hợp lệ.", "Lưu vị trí bàn", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                    return;
-                }
-
-                if (!Write("UPDATE DiningTable SET AreaId=(SELECT AreaId FROM Area WHERE Name=@area AND IsActive=1),Capacity=@capacity WHERE Code=@id AND IsActive=1",
-                    new("@area", areaName), new("@capacity", seats), new("@id", selectedTable.Ma)))
-                    return;
-
-                selectedTable.KhuVuc = areaName;
-                selectedTable.SucChua = seats;
-                selectedTable.SucChuaMax = seats;
-            }
-
-            if (!SalesDAL.Run(LoadStoredTables)) return;
-            BuildFilterComboBox();
-            LoadTableList();
-            if (selectedTable != null)
-            {
-                var reloaded = allTables.FirstOrDefault(t => t.Ma == selectedTable.Ma);
-                if (reloaded != null)
-                {
-                    LoadDetail(reloaded);
-                    SelectRowForTable(reloaded);
-                }
-            }
-
-            MessageBox.Show(this, $"Đã lưu và đồng bộ vị trí {allTables.Count} bàn trong {areas.Count} khu vực vào SQL Server.",
-                "Lưu vị trí bàn thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         private void BtnXuatExcel_Click(object? sender, EventArgs e)

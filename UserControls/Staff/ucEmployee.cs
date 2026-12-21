@@ -233,7 +233,7 @@ namespace DoAnLapTrinhTrucQuan
                     string text = $"{employee.Code} {employee.FullName} {employee.Phone}";
                     if (!text.Contains(query, StringComparison.CurrentCultureIgnoreCase)) continue;
 
-                    int index = dgvNhanvien.Rows.Add(employee.Code, employee.FullName, employee.Phone,
+                    int index = dgvNhanvien.Rows.Add(employee.Code.ToUpperInvariant(), employee.FullName, employee.Phone,
                         employee.RoleName, status);
                     dgvNhanvien.Rows[index].Tag = employee;
                     if (employee.EmployeeId == selectedId) selectedIndex = index;
@@ -256,7 +256,7 @@ namespace DoAnLapTrinhTrucQuan
             pnlChinhsua.Visible = employee != null;
             if (employee == null) return;
 
-            tbManhanvien.Text = lbManvmain.Text = employee.Code;
+            tbManhanvien.Text = lbManvmain.Text = employee.Code.ToUpperInvariant();
             tbHoten.Text = LbTennvmain.Text = employee.FullName;
             textBox2.Text = employee.Phone;
             tbVaitro.SelectedItem = employee.RoleName;
@@ -352,29 +352,6 @@ namespace DoAnLapTrinhTrucQuan
 
         private void dgvNhanvien_CellPainting(object? sender, DataGridViewCellPaintingEventArgs e)
         {
-            if (e.RowIndex >= 0 && e.ColumnIndex == MaNV.Index)
-            {
-                e.PaintBackground(e.CellBounds, true);
-
-                var code = (e.FormattedValue?.ToString() ?? string.Empty).ToLowerInvariant();
-                var regularFont = e.CellStyle.Font ?? UIHelper.FontRegular;
-                using var zeroFont = new Font(regularFont, FontStyle.Bold);
-                var x = e.CellBounds.Left + 8;
-                foreach (var character in code)
-                {
-                    var text = character.ToString();
-                    var codeFont = character == '0' ? zeroFont : regularFont;
-                    var glyphSize = TextRenderer.MeasureText(text, codeFont, Size.Empty, TextFormatFlags.NoPadding);
-                    var glyphBounds = new Rectangle(x, e.CellBounds.Top, glyphSize.Width, e.CellBounds.Height);
-                    TextRenderer.DrawText(e.Graphics, text, codeFont, glyphBounds, e.CellStyle.ForeColor,
-                        TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix | TextFormatFlags.VerticalCenter);
-                    x += glyphSize.Width;
-                }
-
-                e.Handled = true;
-                return;
-            }
-
             if (e.RowIndex < 0 || (e.ColumnIndex != VaiTro.Index && e.ColumnIndex != TrangThai.Index))
                 return;
 

@@ -209,7 +209,6 @@ namespace DoAnLapTrinhTrucQuan.UserControls
             lblQuickStats.Name = "lblQuickStats";
             lblQuickStats.Size = new Size(783, 20);
             lblQuickStats.TabIndex = 0;
-            lblQuickStats.Text = "12 voucher • 5 đang hiệu lực • 3 sắp diễn ra • 4 hết hạn / tạm dừng   |   Đã giảm tháng này: 4.820.000 đ - 215 hóa đơn";
             // 
             // pnlTitleAndButtons
             // 
@@ -424,7 +423,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls
             colTenChuongTrinh.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
             colTenChuongTrinh.FillWeight = 32F;
             colTenChuongTrinh.HeaderText = "TÊN CHƯƠNG TRÌNH";
-            colTenChuongTrinh.MinimumWidth = 200;
+            colTenChuongTrinh.MinimumWidth = 188;
             colTenChuongTrinh.Name = "colTenChuongTrinh";
             colTenChuongTrinh.ReadOnly = true;
             // 
@@ -475,7 +474,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls
             colThaoTac.MinimumWidth = 6;
             colThaoTac.Name = "colThaoTac";
             colThaoTac.ReadOnly = true;
-            colThaoTac.Width = 105;
+            colThaoTac.Width = 84;
             // 
             // pnlDetailCard
             // 

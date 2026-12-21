@@ -37,6 +37,9 @@ public partial class ucOrders : UserControl
         SalesStyle.Card(dgvOrders);
         SalesStyle.Card(tlpDetail);
         SalesStyle.Grid(dgvOrders, -1, 3);
+        dgvOrders.Columns[0].DefaultCellStyle.Font = UIHelper.FontBold;
+        dgvOrders.Columns[3].DefaultCellStyle.Font = UIHelper.FontBold;
+        dgvOrders.Columns[3].DefaultCellStyle.Padding = new Padding(0, 0, 8, 0);
         SalesStyle.Grid(dgvItems, 1);
         foreach (var grid in new[] { dgvOrders, dgvItems })
         {

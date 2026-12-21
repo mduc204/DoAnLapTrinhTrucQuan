@@ -21,7 +21,6 @@ namespace DoAnLapTrinhTrucQuan
             btnThemBan = new DoAnLapTrinhTrucQuan.Helpers.RoundedButton();
             btnThemKhuVuc = new DoAnLapTrinhTrucQuan.Helpers.RoundedButton();
             lblToolbarSep = new Label();
-            btnLuuToaDo = new DoAnLapTrinhTrucQuan.Helpers.RoundedButton();
             btnXuatExcel = new DoAnLapTrinhTrucQuan.Helpers.RoundedButton();
             pnlTitleRow = new Panel();
             lblPageTitle = new Label();
@@ -154,7 +153,6 @@ namespace DoAnLapTrinhTrucQuan
             pnlToolbar.Controls.Add(btnThemBan);
             pnlToolbar.Controls.Add(btnThemKhuVuc);
             pnlToolbar.Controls.Add(lblToolbarSep);
-            pnlToolbar.Controls.Add(btnLuuToaDo);
             pnlToolbar.Controls.Add(btnXuatExcel);
             pnlToolbar.Dock = DockStyle.Top;
             pnlToolbar.Location = new Point(0, 0);
@@ -211,26 +209,7 @@ namespace DoAnLapTrinhTrucQuan
             lblToolbarSep.Name = "lblToolbarSep";
             lblToolbarSep.Size = new Size(1, 29);
             lblToolbarSep.TabIndex = 2;
-            // 
-            // btnLuuToaDo
-            // 
-            btnLuuToaDo.AutoSize = true;
-            btnLuuToaDo.AutoSizeMode = AutoSizeMode.GrowAndShrink;
-            btnLuuToaDo.BackColor = UIHelper.CardWhite;
-            btnLuuToaDo.Cursor = Cursors.Hand;
-            btnLuuToaDo.FlatAppearance.BorderColor = UIHelper.BorderColor;
-            btnLuuToaDo.FlatStyle = FlatStyle.Flat;
-            btnLuuToaDo.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            btnLuuToaDo.ForeColor = UIHelper.TextMain;
-            btnLuuToaDo.Location = new Point(382, 8);
-            btnLuuToaDo.Margin = new Padding(0, 0, 7, 0);
-            btnLuuToaDo.Name = "btnLuuToaDo";
-            btnLuuToaDo.Padding = new Padding(7, 2, 7, 2);
-            btnLuuToaDo.Size = new Size(183, 36);
-            btnLuuToaDo.TabIndex = 3;
-            btnLuuToaDo.Text = "💾  Lưu tọa độ sơ đồ";
-            btnLuuToaDo.UseVisualStyleBackColor = false;
-            // 
+            //
             // btnXuatExcel
             // 
             btnXuatExcel.AutoSize = true;
@@ -959,9 +938,7 @@ namespace DoAnLapTrinhTrucQuan
             pnlFilterCombo.Padding = new Padding(8, 5, 6, 5);
             pnlFilterCombo.Size = new Size(247, 46);
             pnlFilterCombo.TabIndex = 1;
-            // 
-            // 
-            // 
+            //
             // cboFilterZone
             // 
             cboFilterZone.BackColor = UIHelper.CardWhite;
@@ -1490,7 +1467,6 @@ namespace DoAnLapTrinhTrucQuan
         private DoAnLapTrinhTrucQuan.Helpers.RoundedButton btnThemBan;
         private DoAnLapTrinhTrucQuan.Helpers.RoundedButton btnThemKhuVuc;
         private Label lblToolbarSep;
-        private DoAnLapTrinhTrucQuan.Helpers.RoundedButton btnLuuToaDo;
         private DoAnLapTrinhTrucQuan.Helpers.RoundedButton btnXuatExcel;
         private Panel pnlTitleRow;
         private Label lblPageTitle;
