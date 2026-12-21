@@ -56,6 +56,9 @@ public partial class ucInvoices : UserControl
         SalesStyle.Card(dgvInvoices);
         SalesStyle.Card(tlpDetail);
         SalesStyle.Grid(dgvInvoices, -1, 6);
+        dgvInvoices.Columns[0].DefaultCellStyle.Font = UIHelper.FontBold;
+        dgvInvoices.Columns[6].DefaultCellStyle.Font = UIHelper.FontBold;
+        dgvInvoices.Columns[6].DefaultCellStyle.Padding = new Padding(0, 0, 8, 0);
         dgvInvoices.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
         dgvInvoices.ColumnHeadersDefaultCellStyle.Padding = new Padding(0, 5, 0, 5);
         dgvInvoices.DefaultCellStyle.WrapMode = DataGridViewTriState.True;

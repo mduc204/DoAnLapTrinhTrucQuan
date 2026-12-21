@@ -42,6 +42,12 @@ internal static class ReportDAL
             LEFT JOIN Costs c ON c.MenuItemId=d.MenuItemId
             GROUP BY m.MenuItemId,m.Name ORDER BY 2 DESC,4 DESC,m.MenuItemId;
 
+            IF OBJECT_ID('dbo.CashHandover', 'U') IS NULL
+            BEGIN
+                SELECT TOP (0) ShiftId FROM Shift;
+                RETURN;
+            END;
+
             ;WITH Days AS (
                 SELECT CAST(@start AS date) AS BusinessDate
                 UNION ALL

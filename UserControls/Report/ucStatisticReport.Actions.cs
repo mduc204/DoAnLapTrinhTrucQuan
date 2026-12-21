@@ -58,6 +58,13 @@ public partial class ucStatisticReport
         pnlCashDiffBar.BackColor = CreamBorder;
         if (row == null)
         {
+            if (!currentData.Shifts.Columns.Contains("Opening"))
+            {
+                lblCashStatusBadge.Text = "Chưa thiết lập";
+                lblCashInVal.Text = $"{currentData.CashIn:N0} đ";
+                lblCashierName.Text = "Thiếu bảng CashHandover. Chưa thể bàn giao ca.";
+                return;
+            }
             lblCashStatusBadge.Text = "Theo thu ngân";
             lblCashInVal.Text = $"{currentData.CashIn:N0} đ";
             lblCashOpenVal.Text = lblCashOutVal.Text = cashCounted.Text = lblCashDiffVal.Text = lblCashTotalVal.Text = "Két chung";
@@ -145,11 +152,14 @@ public partial class ucStatisticReport
         form.ShowDialog(this);
     }
 
-    private IEnumerable<(string Name, object Value)> Summary()
+    private IEnumerable<(string Name, object Value)> Summary(bool includePeriod = true)
     {
         var d = currentData;
-        yield return ("Thời gian", d.DateRangeText);
-        yield return ("Bộ lọc", d.Filter.Caption);
+        if (includePeriod)
+        {
+            yield return ("Thời gian", d.DateRangeText);
+            yield return ("Bộ lọc", d.Filter.Caption);
+        }
         yield return ("Doanh thu thuần (đ)", d.NetRevenue);
         yield return ("Số đơn", d.TotalOrders);
         yield return ("Trung bình mỗi đơn (đ)", d.AvgOrder);
@@ -166,11 +176,13 @@ public partial class ucStatisticReport
             yield return ("Người cập nhật", row["FullName"]);
             yield return ("Đầu ca (đ)", row["Opening"]);
             yield return ("Chi (đ)", row["Expenses"]);
-            yield return ("Dự kiến trong két", lblCashTotalVal.Text);
+            decimal sales = (decimal)row[row.IsNull("Counted") ? "CashSales" : "Sales"];
+            decimal expected = (decimal)row["Opening"] + sales - (decimal)row["Expenses"];
+            yield return ("Dự kiến trong két", expected);
             if (row.IsNull("Counted")) yield break;
             yield return ("Thu khi bàn giao (đ)", row["Sales"]);
             yield return ("Thực đếm (đ)", row["Counted"]);
-            yield return ("Chênh lệch", lblCashDiffVal.Text);
+            yield return ("Chênh lệch", (decimal)row["Counted"] - expected);
         }
     }
 
@@ -205,32 +217,53 @@ public partial class ucStatisticReport
     private void WriteWorkbook(string path)
     {
         using var book = new XLWorkbook();
+        var data = currentData;
+        var filter = data.Filter;
+        string period = $"{filter.Start:dd/MM/yyyy} – {filter.End.AddDays(-1):dd/MM/yyyy}  |  {filter.Caption}";
+        const string money = "#,##0 \"đ\"";
         var sheet = book.AddWorksheet("Doanh thu");
-        int index = 1;
-        foreach (var (name, value) in Summary())
+        int index = 5;
+        foreach (var (name, value) in Summary(includePeriod: false))
         {
             sheet.Cell(index, 1).Value = name;
-            sheet.Cell(index++, 2).Value = XLCellValue.FromObject(value);
+            var cell = sheet.Cell(index, 2);
+            cell.Value = XLCellValue.FromObject(value);
+            if (cell.DataType == XLDataType.Number)
+                cell.Style.NumberFormat.Format = name == "Số đơn" ? "#,##0" : money;
+            if (name == "Doanh thu thuần (đ)") sheet.Range(index, 1, index, 2).Style.Font.Bold = true;
+            index++;
         }
-        sheet.Column(1).Style.Font.Bold = true;
+        if (!data.Shifts.Columns.Contains("Opening"))
+        {
+            sheet.Cell(index, 1).Value = "Bàn giao ca";
+            sheet.Cell(index, 2).Value = "Chưa thiết lập";
+        }
+        sheet.Column(1).Width = 42;
+        sheet.Column(2).Width = 58;
+        ExcelHelper.FormatReportSheet(sheet, "BÁO CÁO DOANH THU", period, "Chỉ tiêu", "Giá trị");
+
         var hours = book.AddWorksheet("Theo giờ");
-        hours.Cell(1,1).Value = "Giờ";
-        hours.Cell(1,2).Value = "Doanh thu (đ)";
         for (int i = 0; i < 24; i++)
         {
-            hours.Cell(i+2,1).Value = hourLabels[i];
-            hours.Cell(i+2,2).Value = currentData.HourlyRevenue[i];
+            hours.Cell(i + 5, 1).Value = hourLabels[i];
+            hours.Cell(i + 5, 2).Value = data.HourlyRevenue[i];
         }
+        hours.Columns(1, 2).Width = 50;
+        hours.Range("B5:B28").Style.NumberFormat.Format = money;
+        ExcelHelper.FormatReportSheet(hours, "DOANH THU THEO GIỜ", period, "Giờ", "Doanh thu (đ)");
+
         var items = book.AddWorksheet("Món đã bán");
-        for (int i = 0; i < currentData.Items.Columns.Count; i++)
-            items.Cell(1,i+1).Value = currentData.Items.Columns[i].ColumnName;
-        if (currentData.Items.Rows.Count > 0) items.Cell(2,1).InsertData(currentData.Items);
-        foreach (var ws in book.Worksheets)
+        var headers = data.Items.Columns.Cast<DataColumn>().Select(c => c.ColumnName).ToArray();
+        if (data.Items.Rows.Count > 0)
         {
-            ws.Row(1).Style.Font.Bold = true;
-            ws.ColumnsUsed().Style.NumberFormat.Format = "#,##0";
-            ws.ColumnsUsed().AdjustToContents();
+            items.Cell(5, 1).InsertData(data.Items);
+            items.Range(5, 3, 4 + data.Items.Rows.Count, headers.Length).Style.NumberFormat.Format = money;
+            items.Range(4, 1, 4 + data.Items.Rows.Count, headers.Length).SetAutoFilter();
         }
+        items.Column(1).Width = 38;
+        items.Column(2).Width = 12;
+        items.Columns(3, headers.Length).Width = 24;
+        ExcelHelper.FormatReportSheet(items, "MÓN ĐÃ BÁN", period, headers);
         book.SaveAs(path);
     }
 
