@@ -113,7 +113,9 @@ public partial class ucOrders : UserControl
 
     internal void LoadOrders(IEnumerable<SalesRecord> records)
     {
-        _records = records.OrderByDescending(record => record.Order.Code).ToArray();
+        _records = records.OrderByDescending(record => record.Order.CreatedAt)
+            .ThenByDescending(record => record.Order.Code)
+            .ToArray();
         foreach (var record in _records)
         {
             if (!_batches.TryGetValue(record.Order.Code, out var batches))

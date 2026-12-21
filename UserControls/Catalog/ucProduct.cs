@@ -115,13 +115,16 @@ namespace DoAnLapTrinhTrucQuan.UserControls
 
         private void AdjustSplitterRatio()
         {
-            if (splitMain.Height > 320)
+            if (splitMain.Height >= LogicalToDeviceUnits(480))
             {
-                int targetHDist = (int)(splitMain.Height * 0.58);
-                if (targetHDist >= 260 && targetHDist <= splitMain.Height - 160)
-                {
-                    splitMain.SplitterDistance = targetHDist;
-                }
+                // Chừa đủ ba hàng nhập liệu và ít nhất một hàng định lượng.
+                int height = splitMain.Height;
+                int top = Math.Max(LogicalToDeviceUnits(316), (int)(height * 0.58));
+                splitMain.SplitterDistance = top;
+                pnlMoTaSection.Height = Math.Clamp(top - LogicalToDeviceUnits(264),
+                    LogicalToDeviceUnits(52), LogicalToDeviceUnits(96));
+                picProductDetail.Height = Math.Min(LogicalToDeviceUnits(130),
+                    Math.Max(0, pnlImageContainer.Height - lblKichThuocAnh.Height));
             }
 
             if (splitMasterDetail.Width > 550)

@@ -116,7 +116,7 @@ internal static class SalesDAL
             var row = group.First();
             var lines = group.Select(item => new OrderLine((string)item["ProductName"], Convert.ToInt32(item["Quantity"]),
                 Convert.ToDecimal(item["UnitPrice"]), (string)item["ProductCode"], (string)item["Note"])).ToArray();
-            var order = new Order(group.Key, Convert.ToDateTime(row["CreatedAt"]).ToString("HH:mm"), 1,
+            var order = new Order(group.Key, (DateTime)row["CreatedAt"], 1,
                 lines, (string)row["VoucherCode"], 1, Convert.ToDecimal(row["DiscountAmount"]));
             string? tableCode = row.Field<string>("TableCode");
             string tableName = tableCode is null ? "Mang về" : $"Tại quán · Bàn {tableCode}";

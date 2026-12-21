@@ -314,21 +314,21 @@ namespace DoAnLapTrinhTrucQuan
 
         private void LayoutTopbar()
         {
-            const int rightInset = 16;
-            picAvttopbar.Location = new Point(
-                pnlTopbar.ClientSize.Width - picAvttopbar.Width - rightInset, 12);
+            int centerY = pnlTopbar.ClientSize.Height / 2;
+            int size = picAvttopbar.Height;
+            int avatarX = pnlTopbar.ClientSize.Width - LogicalToDeviceUnits(16) - size;
+            picAvttopbar.SetBounds(avatarX, centerY - size / 2, size, size);
 
-            lbTentopbar.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            lbTentopbar.AutoSize = false;
-            lbTentopbar.TextAlign = ContentAlignment.MiddleRight;
-            lbTentopbar.Size = new Size(160, 26);
-            lbTentopbar.Location = new Point(picAvttopbar.Left - lbTentopbar.Width - 12, 0);
-
-            lbRoletopbar.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            lbRoletopbar.AutoSize = false;
-            lbRoletopbar.TextAlign = ContentAlignment.MiddleRight;
-            lbRoletopbar.Size = new Size(160, 26);
-            lbRoletopbar.Location = new Point(picAvttopbar.Left - lbRoletopbar.Width - 12, 24);
+            int textWidth = LogicalToDeviceUnits(200);
+            int textLeft = avatarX - LogicalToDeviceUnits(12) - textWidth;
+            int lineHeight = Math.Min(centerY, Math.Max(lbTentopbar.Font.Height, lbRoletopbar.Font.Height) + 2);
+            foreach (var label in new[] { lbTentopbar, lbRoletopbar })
+            {
+                label.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+                label.AutoSize = false;
+                label.TextAlign = ContentAlignment.MiddleRight;
+                label.SetBounds(textLeft, label == lbTentopbar ? centerY - lineHeight : centerY, textWidth, lineHeight);
+            }
         }
 
         // ── Load UserControl into content panel ──────────────────────────
@@ -351,11 +351,8 @@ namespace DoAnLapTrinhTrucQuan
             // Giữ đủ chỗ cho biểu mẫu và bảng khi cửa sổ nhỏ hoặc DPI cao.
             Size minimum = uc switch
             {
-                ucProduct => new Size(1140, 790),
-                ucInventory => new Size(1140, 640),
-                ucVoucher => new Size(1140, 650),
-                ucEmployee => new Size(1140, 665),
-                ucMySchedule or ucShiftSchedule => new Size(1150, 730),
+                ucProduct or ucInventory or ucVoucher or ucEmployee => new Size(1120, 640),
+                ucMySchedule or ucShiftSchedule => new Size(1080, 600),
                 ucTable or ucStatisticReport => new Size(1140, 620),
                 ucPersonalInfo => new Size(1010, 590),
                 ucPos => new Size(980, 615),

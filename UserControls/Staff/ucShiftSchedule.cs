@@ -31,15 +31,11 @@ namespace DoAnLapTrinhTrucQuan
             btnCongbo.Image = null;
             btnCongbo.Text = "Tải lại lịch";
             btnCongbo.TextAlign = ContentAlignment.MiddleCenter;
-            btnCongbo.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            btnCongbo.SetBounds(pnlToolbar.ClientSize.Width - 155, 20, 138, 38);
             pnlToolbar.Controls.Add(btnSaochep);
             SalesStyle.ActionButton(btnSaochep);
             btnSaochep.Text = "Yêu cầu đổi ca";
             btnSaochep.TextAlign = ContentAlignment.MiddleCenter;
             btnSaochep.Image = null;
-            btnSaochep.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            btnSaochep.SetBounds(btnCongbo.Left - 198, 20, 188, 38);
             btnSaochep.Visible = schedule.CanManage;
             btnSaochep.Click += (_, _) =>
             {
@@ -52,22 +48,16 @@ namespace DoAnLapTrinhTrucQuan
             BackColor = pnlToolbar.BackColor = pnlHeader.BackColor = UIHelper.BgMain;
             lHeader.Font = UIHelper.FontTitleLarge;
             lHeader.ForeColor = UIHelper.TextMain;
-            lHeader.Location = new Point(16, 20);
+            Padding = new Padding(0, 0, 0, LogicalToDeviceUnits(16));
             pnlCard.Padding = new Padding(16);
             SalesStyle.ActionButton(btnTuantruoc);
             SalesStyle.ActionButton(btnTuansau);
             btnTuantruoc.Text = "Tuần trước";
             btnTuansau.Text = "Tuần sau";
-            flowLayoutPanel1.BackColor = UIHelper.BgMain;
-            ScheduleStyle.WeekToolbar(lblTuan, label1);
-            flowLayoutPanel1.WrapContents = false;
-            btnTuantruoc.Width = btnTuansau.Width = 125;
-            flowLayoutPanel1.Width = 750;
             label47.Text = "Bấm ngày hoặc ca để xếp lịch";
-            label47.AutoSize = false;
-            label47.SetBounds(pnlHeader.Width - 332, 10, 316, 40);
-            label47.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            label47.BackColor = UIHelper.BadgeGreenBg;
+            label47.Width = LogicalToDeviceUnits(288);
+            label47.BackColor = UIHelper.HeaderBg;
+            ScheduleStyle.WeekToolbar(pnlToolbar, lHeader, btnSaochep, btnCongbo, flowLayoutPanel1, lblTuan, label1, label47);
             displayedWeekStart = GetWeekStart(DateTime.Today);
             SetupGrid();
             ConfigureTimeLabels();

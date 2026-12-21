@@ -78,7 +78,7 @@ internal sealed class InvoiceDAL
         var lines = linesTable.AsEnumerable().Select(line => new OrderLine(
             (string)line["ProductName"], Convert.ToInt32(line["Quantity"]), Convert.ToDecimal(line["UnitPrice"]),
             (string)line["ProductCode"], (string)line["Note"])).ToArray();
-        var order = new Order((string)row["OrderCode"], Convert.ToDateTime(row["CreatedAt"]).ToString("HH:mm"),
+        var order = new Order((string)row["OrderCode"], (DateTime)row["CreatedAt"],
             1, lines, (string)row["VoucherCode"], 1, Convert.ToDecimal(row["DiscountAmount"]));
         string? tableCode = row["TableCode"] == DBNull.Value ? null : (string)row["TableCode"];
         string method = row["Method"]?.ToString() switch
