@@ -353,8 +353,8 @@ namespace DoAnLapTrinhTrucQuan
 
             btnThemBan.Click += BtnThemBan_Click;
             btnThemKhuVuc.Click += (_, _) => AddArea();
-            btnLuuToaDo.Click += (_, _) => MessageBox.Show("Đã lưu tọa độ sơ đồ tất cả các bàn.", "Thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
-            btnXuatExcel.Click += (_, _) => MessageBox.Show($"Đã xuất danh sách {allTables.Count} bàn ra định dạng CSV.", "Xuất dữ liệu", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            btnLuuToaDo.Click += BtnLuuViTriBan_Click;
+            btnXuatExcel.Click += BtnXuatExcel_Click;
 
             btnHuyDetail.Click += (_, _) =>
             {
@@ -368,6 +368,114 @@ namespace DoAnLapTrinhTrucQuan
             btnLuuDetail.Click += BtnLuuDetail_Click;
             btnTamNgung.Click += BtnTamNgung_Click;
             btnXoaBan.Click += BtnXoaBan_Click;
+        }
+
+        private void BtnLuuViTriBan_Click(object? sender, EventArgs e)
+        {
+            if (allTables.Count == 0)
+            {
+                MessageBox.Show(this, "Chưa có bàn nào để lưu vị trí.", "Lưu vị trí bàn", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            if (selectedTable != null)
+            {
+                string areaName = txtDetailKhuVuc.Text.Trim();
+                if (!int.TryParse(txtDetailSucChua.Text, out int seats) || seats < 1)
+                {
+                    MessageBox.Show(this, "Sức chứa của bàn đang chọn không hợp lệ.", "Lưu vị trí bàn", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+
+                if (!Write("UPDATE DiningTable SET AreaId=(SELECT AreaId FROM Area WHERE Name=@area AND IsActive=1),Capacity=@capacity WHERE Code=@id AND IsActive=1",
+                    new("@area", areaName), new("@capacity", seats), new("@id", selectedTable.Ma)))
+                    return;
+
+                selectedTable.KhuVuc = areaName;
+                selectedTable.SucChua = seats;
+                selectedTable.SucChuaMax = seats;
+            }
+
+            if (!SalesDAL.Run(LoadStoredTables)) return;
+            BuildFilterComboBox();
+            LoadTableList();
+            if (selectedTable != null)
+            {
+                var reloaded = allTables.FirstOrDefault(t => t.Ma == selectedTable.Ma);
+                if (reloaded != null)
+                {
+                    LoadDetail(reloaded);
+                    SelectRowForTable(reloaded);
+                }
+            }
+
+            MessageBox.Show(this, $"Đã lưu và đồng bộ vị trí {allTables.Count} bàn trong {areas.Count} khu vực vào SQL Server.",
+                "Lưu vị trí bàn thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+
+        private void BtnXuatExcel_Click(object? sender, EventArgs e)
+        {
+            if (allTables.Count == 0)
+            {
+                MessageBox.Show(this, "Không có dữ liệu bàn nào để xuất.", "Xuất Excel/CSV", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            using SaveFileDialog sfd = new SaveFileDialog
+            {
+                Title = "Xuất danh sách khu vực & bàn",
+                Filter = "Tệp Excel (*.xlsx)|*.xlsx|Tệp CSV (*.csv)|*.csv",
+                FileName = $"DanhSachBan_MocCafe_{DateTime.Now:yyyyMMdd_HHmm}.xlsx"
+            };
+
+            if (sfd.ShowDialog(FindForm()) != DialogResult.OK)
+                return;
+
+            bool ok;
+            string err = string.Empty;
+            if (sfd.FileName.EndsWith(".csv", StringComparison.OrdinalIgnoreCase))
+            {
+                try
+                {
+                    using var sw = new System.IO.StreamWriter(sfd.FileName, false, System.Text.Encoding.UTF8);
+                    sw.WriteLine("MaBan,TenHienThi,KhuVuc,LoaiBan,SucChua,TrangThai");
+                    foreach (var t in allTables)
+                        sw.WriteLine($"\"{t.Ma}\",\"{t.TenHienThi}\",\"{t.KhuVuc}\",\"{t.LoaiBan}\",{t.SucChua},\"{t.TrangThai}\"");
+                    ok = true;
+                }
+                catch (Exception ex)
+                {
+                    ok = false;
+                    err = ex.Message;
+                }
+            }
+            else
+            {
+                var rows = allTables.Select(t => (t.Ma, t.TenHienThi, t.KhuVuc, t.LoaiBan, t.SucChua, t.SucChuaMax, t.TrangThai));
+                ok = ExcelHelper.ExportTablesToExcel(sfd.FileName, rows, out err);
+            }
+
+            if (ok)
+            {
+                var res = MessageBox.Show(
+                    $"Đã xuất {allTables.Count} bàn thành công!\nĐường dẫn: {sfd.FileName}\n\nBạn có muốn mở tệp ngay không?",
+                    "Xuất Excel thành công",
+                    MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Information);
+
+                if (res == DialogResult.Yes)
+                {
+                    try
+                    {
+                        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(sfd.FileName) { UseShellExecute = true });
+                    }
+                    catch { }
+                }
+            }
+            else
+            {
+                MessageBox.Show(this, $"Lỗi khi xuất tệp: {err}", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
 
         private void PaintBorder(object? sender, PaintEventArgs e) => PaintBorder(sender, e, FieldBorder);

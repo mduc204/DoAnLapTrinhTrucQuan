@@ -185,6 +185,21 @@ public partial class ucStatisticReport
     {
         if (SavePath("xlsx") is not string path) return;
         WriteWorkbook(path);
+        var res = MessageBox.Show(
+            this,
+            $"Đã xuất báo cáo doanh thu ra tệp Excel thành công!\nĐường dẫn: {path}\n\nBạn có muốn mở tệp ngay không?",
+            "Xuất Excel thành công",
+            MessageBoxButtons.YesNo,
+            MessageBoxIcon.Information);
+
+        if (res == DialogResult.Yes)
+        {
+            try
+            {
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(path) { UseShellExecute = true });
+            }
+            catch { }
+        }
     }
 
     private void WriteWorkbook(string path)
