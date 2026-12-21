@@ -350,7 +350,11 @@ namespace DoAnLapTrinhTrucQuan.Helpers
                         }
                     }
 
-                    if (headerRow == -1) headerRow = 1;
+                    if (headerRow == -1)
+                    {
+                        errorMessage = "Không tìm thấy tiêu đề cột nguyên liệu. Hãy dùng tệp mẫu.";
+                        return false;
+                    }
 
                     // Xác định vị trí các cột
                     int colMa = -1, colTen = -1, colNhom = -1, colDVT = -1, colTon = -1, colMin = -1, colGia = -1;
@@ -363,45 +367,49 @@ namespace DoAnLapTrinhTrucQuan.Helpers
                         if (colMa == -1 && headerText.Contains("MÃ")) colMa = c;
                         else if (colTen == -1 && headerText.Contains("TÊN")) colTen = c;
                         else if (colNhom == -1 && headerText.Contains("NHÓM")) colNhom = c;
-                        else if (colDVT == -1 && (headerText.Contains("ĐƠN VỊ") || headerText.Contains("ĐVT"))) colDVT = c;
+                        else if (headerText.Contains("GIÁ") || headerText.Contains("VỐN")) colGia = c;
+                        else if (headerText.Contains("ĐƠN VỊ") || headerText.Contains("ĐVT")) colDVT = c;
                         else if (colTon == -1 && headerText.Contains("TỒN")) colTon = c;
                         else if (colMin == -1 && (headerText.Contains("TỐI THIỂU") || headerText.Contains("ĐỊNH MỨC"))) colMin = c;
-                        else if (colGia == -1 && (headerText.Contains("GIÁ") || headerText.Contains("VỐN"))) colGia = c;
                     }
 
-                    // Nếu không nhận diện được tên cột, dùng vị trí mặc định
-                    if (colMa == -1) colMa = 1;
-                    if (colTen == -1) colTen = 2;
-                    if (colNhom == -1) colNhom = 3;
-                    if (colDVT == -1) colDVT = 4;
-                    if (colTon == -1) colTon = 5;
-                    if (colMin == -1) colMin = 6;
-                    if (colGia == -1) colGia = 7;
+                    var missing = new List<string>();
+                    if (colTen < 0) missing.Add("Tên nguyên liệu");
+                    if (colNhom < 0) missing.Add("Nhóm");
+                    if (colDVT < 0) missing.Add("Đơn vị tính");
+                    if (colTon < 0) missing.Add("Tồn kho");
+                    if (colMin < 0) missing.Add("Mức tối thiểu");
+                    if (colGia < 0) missing.Add("Giá vốn");
+                    if (missing.Count > 0)
+                    {
+                        errorMessage = "Thiếu cột bắt buộc: " + string.Join(", ", missing);
+                        return false;
+                    }
 
+                    var codes = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                    var errors = new List<string>();
+                    var validRows = new List<Ingredient>();
                     int lastRow = ws.LastRowUsed()?.RowNumber() ?? headerRow;
                     for (int r = headerRow + 1; r <= lastRow; r++)
                     {
+                        if (ws.Row(r).IsEmpty()) continue;
                         string tenNL = ws.Cell(r, colTen).GetString().Trim();
-                        if (string.IsNullOrWhiteSpace(tenNL)) continue; // Bỏ qua dòng trống
+                        string maNL = colMa > 0 ? ws.Cell(r, colMa).GetString().Trim() : "";
+                        string nhom = ws.Cell(r, colNhom).GetString().Trim();
+                        string dvt = ws.Cell(r, colDVT).GetString().Trim();
 
-                        // Chặn an toàn nếu file bị lặp lại dòng tiêu đề
-                        string upperTen = tenNL.ToUpperInvariant();
-                        if (upperTen == "TÊN NGUYÊN LIỆU" || upperTen == "TÊN NGUYÊN LIỆU (*)" || upperTen == "TÊN NL")
-                            continue;
-
-                        string maNL = colMa > 0 ? ws.Cell(r, colMa).GetString().Trim() : string.Empty;
-                        if (maNL.Equals("MÃ NL", StringComparison.OrdinalIgnoreCase) || maNL.Equals("MÃ", StringComparison.OrdinalIgnoreCase))
-                            continue;
-
-                        string nhom = colNhom > 0 ? ws.Cell(r, colNhom).GetString().Trim() : "Khác";
-                        string dvt = colDVT > 0 ? ws.Cell(r, colDVT).GetString().Trim() : "gram (g)";
-
-                        decimal tonKho = ParseDecimalCell(ws.Cell(r, colTon), 0);
-                        decimal minStock = ParseDecimalCell(ws.Cell(r, colMin), 10);
-                        decimal giaVon = ParseDecimalCell(ws.Cell(r, colGia), 0);
-
-                        if (string.IsNullOrWhiteSpace(nhom)) nhom = "Khác";
-                        if (string.IsNullOrWhiteSpace(dvt)) dvt = "gram (g)";
+                        int before = errors.Count;
+                        if (maNL.Length > 0 && !codes.Add(maNL)) errors.Add($"Dòng {r}: trùng mã {maNL}.");
+                        if (tenNL.Length == 0) errors.Add($"Dòng {r}: thiếu tên nguyên liệu.");
+                        if (nhom.Length == 0) errors.Add($"Dòng {r}: thiếu nhóm.");
+                        if (dvt.Length == 0) errors.Add($"Dòng {r}: thiếu đơn vị tính.");
+                        decimal tonKho = ParseDecimalCell(ws.Cell(r, colTon), -1);
+                        decimal minStock = ParseDecimalCell(ws.Cell(r, colMin), -1);
+                        decimal giaVon = ParseDecimalCell(ws.Cell(r, colGia), -1);
+                        if (tonKho < 0) errors.Add($"Dòng {r}: tồn kho phải là số không âm.");
+                        if (minStock < 0) errors.Add($"Dòng {r}: mức tối thiểu phải là số không âm.");
+                        if (giaVon < 0) errors.Add($"Dòng {r}: giá vốn phải là số không âm.");
+                        if (errors.Count > before) continue;
 
                         var ing = new Ingredient
                         {
@@ -416,9 +424,17 @@ namespace DoAnLapTrinhTrucQuan.Helpers
                             IsActive = true
                         };
 
-                        importedList.Add(ing);
+                        validRows.Add(ing);
                     }
 
+                    if (errors.Count > 0)
+                    {
+                        errorMessage = string.Join(Environment.NewLine, errors.Take(10));
+                        if (errors.Count > 10) errorMessage += $"\nCòn {errors.Count - 10} lỗi khác.";
+                        return false;
+                    }
+
+                    importedList = validRows;
                     if (importedList.Count == 0)
                     {
                         errorMessage = "Không tìm thấy dòng nguyên liệu hợp lệ nào trong tệp Excel!";
@@ -433,6 +449,31 @@ namespace DoAnLapTrinhTrucQuan.Helpers
                 errorMessage = ex.Message;
                 return false;
             }
+        }
+
+        public static void ExportProductsToExcel(string path, IReadOnlyList<Product> products)
+        {
+            using var book = new XLWorkbook();
+            var sheet = book.AddWorksheet("Danh sách món");
+            int row = 5;
+            foreach (var product in products)
+            {
+                sheet.Cell(row, 1).Value = product.ProductId;
+                sheet.Cell(row, 2).Value = product.ProductName;
+                sheet.Cell(row, 3).Value = product.CategoryName;
+                sheet.Cell(row, 4).Value = product.Price;
+                sheet.Cell(row, 5).Value = product.CostPrice;
+                sheet.Cell(row, 6).Value = product.ProfitMargin / 100m;
+                sheet.Cell(row, 7).Value = product.Status;
+                row++;
+            }
+
+            FormatReportSheet(sheet, "DANH SÁCH MÓN", $"{products.Count} món",
+                "Mã món", "Tên món", "Danh mục", "Giá bán (đ)", "Giá vốn (đ)", "Tỷ lệ lãi", "Trạng thái");
+            sheet.Columns(4, 5).Style.NumberFormat.Format = "#,##0";
+            sheet.Column(6).Style.NumberFormat.Format = "0%";
+            sheet.Columns(1, 7).AdjustToContents(4, row - 1, 16, 80);
+            book.SaveAs(path);
         }
 
         public static bool ExportVouchersToExcel(string filePath, IEnumerable<Voucher> vouchers, out string errorMessage)

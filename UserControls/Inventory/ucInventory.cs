@@ -189,16 +189,15 @@ namespace DoAnLapTrinhTrucQuan.UserControls
         public void LoadData()
         {
             _allIngredient = _bll.LoadIngredient();
-            CapNhatThongKe();
             ApplyFilter();
             AdjustSplitterRatio();
         }
 
         private void CapNhatThongKe()
         {
-            int total = _allIngredient.Count;
-            int sapHet = _allIngredient.Count(x => x.IsActive && x.StockQuantity > 0 && x.StockQuantity <= x.MinStock);
-            int hetHang = _allIngredient.Count(x => x.IsActive && x.StockQuantity <= 0);
+            int total = _filteredIngredient.Count;
+            int sapHet = _filteredIngredient.Count(x => x.IsActive && x.StockQuantity > 0 && x.StockQuantity <= x.MinStock);
+            int hetHang = _filteredIngredient.Count(x => x.IsActive && x.StockQuantity <= 0);
 
             lblSubtitle.Text = $"{total} nguyên liệu · {sapHet} sắp hết · {hetHang} hết hàng";
         }
@@ -233,6 +232,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls
                 return matchKeyword && matchNhom && matchStatus;
             }).ToList();
 
+            CapNhatThongKe();
             BindGrid();
         }
 
