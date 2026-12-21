@@ -717,20 +717,24 @@ namespace DoAnLapTrinhTrucQuan.UserControls
         {
             using (SaveFileDialog sfd = new SaveFileDialog())
             {
-                sfd.Filter = "CSV File (*.csv)|*.csv|Excel File (*.xlsx)|*.xlsx";
-                sfd.FileName = $"DanhSachMon_DoAnLapTrinhTrucQuan_{DateTime.Now:yyyyMMdd}.csv";
+                sfd.Filter = "Excel (*.xlsx)|*.xlsx|CSV (*.csv)|*.csv";
+                sfd.FileName = $"DanhSachMon_DoAnLapTrinhTrucQuan_{DateTime.Now:yyyyMMdd}.xlsx";
 
                 if (sfd.ShowDialog() == DialogResult.OK)
                 {
                     try
                     {
-                        using (StreamWriter sw = new StreamWriter(sfd.FileName, false, System.Text.Encoding.UTF8))
+                        if (Path.GetExtension(sfd.FileName).Equals(".csv", StringComparison.OrdinalIgnoreCase))
                         {
+                            using var sw = new StreamWriter(sfd.FileName, false, System.Text.Encoding.UTF8);
+                            static string Quote(string value) => "\"" + value.Replace("\"", "\"\"") + "\"";
                             sw.WriteLine("ProductId,ProductName,CategoryName,Price,CostPrice,ProfitMargin,Status");
                             foreach (var m in _displayedProducts)
-                            {
-                                sw.WriteLine($"\"{m.ProductId}\",\"{m.ProductName}\",\"{m.CategoryName}\",{m.Price},{m.CostPrice},{m.ProfitMargin},\"{m.Status}\"");
-                            }
+                                sw.WriteLine(FormattableString.Invariant($"{Quote(m.ProductId)},{Quote(m.ProductName)},{Quote(m.CategoryName)},{m.Price},{m.CostPrice},{m.ProfitMargin},{Quote(m.Status)}"));
+                        }
+                        else
+                        {
+                            ExcelHelper.ExportProductsToExcel(sfd.FileName, _displayedProducts);
                         }
                         var res = MessageBox.Show(
                             $"Đã xuất thành công danh sách {_displayedProducts.Count} món ra file:\n{sfd.FileName}\n\nBạn có muốn mở tệp ngay không?",

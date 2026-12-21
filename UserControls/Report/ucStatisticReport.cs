@@ -380,12 +380,13 @@ namespace DoAnLapTrinhTrucQuan
             btnXuatExcel.SetBounds(btnXuatPdf.Left - 128, 8, 120, 36);
 
             // Filter card
-            lblCaLabel.Location = new Point(205, 8);
-            cboCa.SetBounds(240, 4, 175, 30);
-            lblThuNganLabel.Location = new Point(430, 8);
-            cboThuNgan.SetBounds(520, 4, 225, 30);
-            btnApDung.Size = new Size(120,32);
-            btnApDung.Location = new Point(pnlFilterControls.Width - btnApDung.Width, 1);
+            btnApDung.SetBounds(pnlFilterControls.ClientSize.Width - 120, 1, 120, 32);
+            lblCaLabel.Location = new Point(lblDateRange.Right + 16, 8);
+            cboCa.SetBounds(lblCaLabel.Right + 8, 4, 175, 30);
+            lblThuNganLabel.Location = new Point(cboCa.Right + 16, 8);
+            int cashierLeft = lblThuNganLabel.Right + 8;
+            int cashierWidth = Math.Min(225, btnApDung.Left - cashierLeft - 16);
+            cboThuNgan.SetBounds(cashierLeft, 4, cashierWidth, 30);
 
             // KPI 5 equal cards
             pnlKpiRow.Width = innerW;

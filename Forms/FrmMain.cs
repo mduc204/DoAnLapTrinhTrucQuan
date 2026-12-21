@@ -17,6 +17,9 @@ namespace DoAnLapTrinhTrucQuan
         private ucPersonalInfo? profileControl;
         private string currentUsername = "Quản lý ca";
         private Button? _activeNavButton = null;
+        private static readonly Font MenuRegular = new("Segoe UI", 11F);
+        private static readonly Font MenuBold = new("Segoe UI", 11F, FontStyle.Bold);
+        private bool compactMenu;
 
         public frmMain() : this(Session.FullName)
         {
@@ -306,10 +309,14 @@ namespace DoAnLapTrinhTrucQuan
             int menuHeight = flowLayoutPanel1.Controls.Cast<Control>()
                 .Where(item => item.Visible).Sum(item => item.Height + item.Margin.Vertical);
             int width = flowLayoutPanel1.Width;
-            if (menuHeight > flowLayoutPanel1.Height)
+            compactMenu = menuHeight > flowLayoutPanel1.Height;
+            if (compactMenu)
                 width -= SystemInformation.VerticalScrollBarWidth;
             foreach (Control item in flowLayoutPanel1.Controls)
+            {
                 item.Width = Math.Max(0, width - item.Margin.Horizontal);
+                item.Font = MenuFontFor(item == _activeNavButton);
+            }
         }
 
         private void LayoutTopbar()
@@ -387,19 +394,25 @@ namespace DoAnLapTrinhTrucQuan
             }
         }
 
+        private Font MenuFontFor(bool active)
+        {
+            if (compactMenu) return active ? UIHelper.FontBold : UIHelper.FontRegular;
+            return active ? MenuBold : MenuRegular;
+        }
+
         private void SetActiveNavButton(Button btn)
         {
             if (_activeNavButton != null && _activeNavButton != btn)
             {
                 _activeNavButton.BackColor = Color.FromArgb(85, 55, 34);
                 _activeNavButton.ForeColor = Color.FromArgb(238, 193, 164);
-                _activeNavButton.Font = new Font("Segoe UI", 11F, FontStyle.Regular);
+                _activeNavButton.Font = MenuFontFor(false);
             }
 
             _activeNavButton = btn;
             _activeNavButton.BackColor = Color.FromArgb(106, 80, 63);
             _activeNavButton.ForeColor = Color.White;
-            _activeNavButton.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
+            _activeNavButton.Font = MenuFontFor(true);
         }
 
         private void KhoiTaoDongHo()

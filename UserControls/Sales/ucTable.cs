@@ -651,7 +651,16 @@ namespace DoAnLapTrinhTrucQuan
             var result = MessageBox.Show($"Bạn có chắc muốn xóa bàn {selectedTable.Ma}?\nHành động này không thể hoàn tác.", "Xác nhận xóa", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
             if (result == DialogResult.Yes)
             {
-                if (!Write("UPDATE DiningTable SET IsActive=0 WHERE Code=@id AND Status='Available' AND IsActive=1 AND NOT EXISTS (SELECT 1 FROM SaleOrder WHERE TableId=DiningTable.TableId AND Status='Open')", new SqlParameter("@id", selectedTable.Ma))) return;
+                if (!SalesDAL.Run(() =>
+                {
+                    int deleted = DbHelper.ExecuteNonQuery("""
+                        DELETE FROM DiningTable
+                        WHERE Code = @id AND Status = 'Available'
+                          AND NOT EXISTS (SELECT 1 FROM SaleOrder WHERE TableId = DiningTable.TableId)
+                        """, [new SqlParameter("@id", selectedTable.Ma)]);
+                    if (deleted != 1)
+                        throw new InvalidOperationException("Chỉ xóa được bàn trống chưa có giao dịch. Với bàn có lịch sử, hãy dùng Tạm ngưng.");
+                })) return;
                 allTables.Remove(selectedTable);
                 ClearDetail();
                 BuildFilterComboBox();

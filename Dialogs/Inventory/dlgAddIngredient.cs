@@ -247,11 +247,15 @@ namespace DoAnLapTrinhTrucQuan.Forms
 
                 if (ofd.ShowDialog(this) == DialogResult.OK)
                 {
+                    _importedPreviewList.Clear();
+                    btnNhapNguyenLieu.Enabled = btnXemTruoc.Enabled = false;
+                    lblDropTitle.Text = Path.GetFileName(ofd.FileName);
+                    lblDropSub.Text = "Chưa có dữ liệu hợp lệ";
+                    lblNoteNhap.Text = "";
                     _selectedExcelPath = ofd.FileName;
                     if (ExcelHelper.ImportIngredientFromExcel(_selectedExcelPath, out var imported, out string err))
                     {
                         _importedPreviewList = imported;
-                        lblDropTitle.Text = Path.GetFileName(_selectedExcelPath);
                         lblDropSub.Text = $"Đã tải {_importedPreviewList.Count} dòng dữ liệu hợp lệ";
 
                         btnNhapNguyenLieu.NormalBackColor = UIHelper.PrimaryCoffee;

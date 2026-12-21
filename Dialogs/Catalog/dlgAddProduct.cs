@@ -96,7 +96,7 @@ namespace DoAnLapTrinhTrucQuan.Dialogs
         };
 
         private Image? _customImage;
-        private bool _hasCustomImage = false;
+        private string _imagePath = string.Empty;
 
         public dlgAddProduct()
         {
@@ -163,7 +163,7 @@ namespace DoAnLapTrinhTrucQuan.Dialogs
 
         private void UpdateDefaultImage()
         {
-            if (_hasCustomImage && _customImage != null)
+            if (_customImage != null)
             {
                 picProductImage.Image = _customImage;
                 return;
@@ -195,7 +195,7 @@ namespace DoAnLapTrinhTrucQuan.Dialogs
                         {
                             _customImage = new Bitmap(Image.FromStream(ms));
                         }
-                        _hasCustomImage = true;
+                        _imagePath = ofd.FileName;
                         picProductImage.Image = _customImage;
                     }
                     catch (Exception ex)
@@ -239,7 +239,7 @@ namespace DoAnLapTrinhTrucQuan.Dialogs
                 return;
             }
 
-            Image finalImage = _hasCustomImage && _customImage != null
+            Image finalImage = _customImage != null
                 ? _customImage
                 : MockDataService.Instance.TaoHinhMinhHoa(productId, productName, cfg.PreviewColor, Color.White);
 
@@ -254,6 +254,7 @@ namespace DoAnLapTrinhTrucQuan.Dialogs
                 Description = txtDescription.Text.Trim(),
                 Status = cboStatus.SelectedItem?.ToString() ?? "Đang bán",
                 HasRecipe = chkHasRecipe.Checked,
+                ImagePath = _imagePath,
                 Image = finalImage
             };
 
