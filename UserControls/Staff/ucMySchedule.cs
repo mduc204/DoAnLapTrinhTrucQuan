@@ -32,11 +32,14 @@ namespace DoAnLapTrinhTrucQuan.UserControls.Staff
             BackColor = pnlToolbar.BackColor = pnlHeader.BackColor = UIHelper.BgMain;
             lHeader.Font = UIHelper.FontTitleLarge;
             lHeader.ForeColor = UIHelper.TextMain;
-            lHeader.Location = new Point(16, 20);
-            pnlCard.Padding = new Padding(16);
             SalesStyle.ActionButton(btnTuantruoc);
             SalesStyle.ActionButton(btnTuansau);
-            SalesStyle.ActionButton(btnNhap);
+            SalesStyle.ActionButton(btnNhap, true);
+            btnNhap.EnabledChanged += (_, _) =>
+            {
+                btnNhap.NormalBackColor = btnNhap.Enabled ? UIHelper.PrimaryCoffee : UIHelper.BadgeGrayBg;
+                btnNhap.ForeColor = btnNhap.Enabled ? Color.White : UIHelper.TextMuted;
+            };
             btnTuantruoc.Text = "Tuần trước";
             btnTuansau.Text = "Tuần sau";
             lHeader.Text = "Lịch làm của tôi";
@@ -59,14 +62,6 @@ namespace DoAnLapTrinhTrucQuan.UserControls.Staff
 
             pnlCard.Dock = DockStyle.None;
             pnlCard.Padding = new Padding(16);
-            Resize += (_, _) => LayoutScheduleAndSummary();
-            LayoutScheduleAndSummary();
-
-            ScheduleStyle.WeekToolbar(lblTuan, label1);
-            flowLayoutPanel1.WrapContents = false;
-            flowLayoutPanel1.BackColor = UIHelper.BgMain;
-            btnTuantruoc.Width = btnTuansau.Width = 125;
-            flowLayoutPanel1.Width = 750;
             summaryStack.AutoScroll = true;
             nearest.LinkColor = UIHelper.TextMain;
             summaryStack.Controls.Add(nearest);
@@ -74,8 +69,11 @@ namespace DoAnLapTrinhTrucQuan.UserControls.Staff
             var history = new RoundedButton { Text = "Yêu cầu đổi ca của tôi" };
             pnlToolbar.Controls.Add(history);
             SalesStyle.ActionButton(history);
-            history.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            history.SetBounds(pnlToolbar.Width - 250, 20, 232, 40);
+            pnlToolbar.Controls.Add(btnNhap);
+            label47.Width = LogicalToDeviceUnits(152);
+            ScheduleStyle.WeekToolbar(pnlToolbar, lHeader, history, btnNhap, flowLayoutPanel1, lblTuan, label1, label47);
+            Resize += (_, _) => LayoutScheduleAndSummary();
+            LayoutScheduleAndSummary();
             history.Click += (_, _) =>
             {
                 using var requests = new dlgShiftRequests(false);
@@ -193,24 +191,16 @@ namespace DoAnLapTrinhTrucQuan.UserControls.Staff
 
         private void LayoutScheduleAndSummary()
         {
-            btnNhap.SetBounds(pnlHeader.Width - 140, 10, 124, 38);
-            label47.Location = new Point(btnNhap.Left - label47.Width - 8, 11);
-            var headerBottom = pnlToolbar.Height + pnlHeader.Height;
-            var summaryWidth = Math.Min(360, Math.Max(280, (int)(ClientSize.Width * 0.25)));
-            var gap = 12;
-            var rightMargin = 16;
-            var leftWidth = Math.Max(500, ClientSize.Width - summaryWidth - gap - rightMargin);
-
-            pnlCard.Location = new Point(0, headerBottom);
-            pnlCard.Size = new Size(leftWidth, Math.Max(0, ClientSize.Height - headerBottom));
-
-            summaryPanel.Location = new Point(leftWidth + gap, headerBottom + 2);
-            summaryPanel.Size = new Size(Math.Max(0, ClientSize.Width - summaryPanel.Left - rightMargin), Math.Max(0, ClientSize.Height - headerBottom - 2));
-
+            int inset = LogicalToDeviceUnits(16);
+            int gap = LogicalToDeviceUnits(12);
+            int top = pnlHeader.Bottom;
+            int height = Math.Max(0, ClientSize.Height - top - inset);
+            int summaryWidth = Math.Clamp(ClientSize.Width / 4, LogicalToDeviceUnits(288), LogicalToDeviceUnits(360));
+            int leftWidth = Math.Max(0, ClientSize.Width - 2 * inset - gap - summaryWidth);
+            pnlCard.SetBounds(inset, top, leftWidth, height);
+            summaryPanel.SetBounds(pnlCard.Right + gap, top, summaryWidth, height);
             foreach (var card in summaryCards)
-            {
-                card.Width = Math.Max(0, summaryPanel.ClientSize.Width - 8);
-            }
+                card.Width = summaryStack.ClientSize.Width;
         }
 
         private static DateTime GetWeekStart(DateTime date)

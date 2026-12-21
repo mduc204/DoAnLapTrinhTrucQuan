@@ -26,8 +26,7 @@ namespace DoAnLapTrinhTrucQuan
         private void LayoutEmployeePage()
         {
             int right = ClientSize.Width - 16;
-            int height = Math.Max(240, ClientSize.Height - 84);
-            int detailWidth = LogicalToDeviceUnits(408);
+            int detailWidth = Math.Max(LogicalToDeviceUnits(408), btnDatlaimatkhau.Right + pnlChinhsua.Padding.Right);
             int listWidth = Math.Max(320, right - detailWidth - 28);
             lbQuanlynhanvien.Location = new Point(16, 10);
             lblEmployeeStats.Location = new Point(19, 44);
@@ -35,7 +34,7 @@ namespace DoAnLapTrinhTrucQuan
             btnXuatexcelnhanvien.SetBounds(right - 120, 20, 120, 36);
             btnThemnhanvien.SetBounds(right - 288, 20, 160, 36);
             int top = pnlSearchnhanvien.Bottom;
-            height -= top - 68;
+            int height = Math.Max(240, ClientSize.Height - top - 12);
             pnlDanhsachnhanvien.SetBounds(16, top, listWidth, height);
             pnlChinhsua.SetBounds(right - detailWidth, top, detailWidth, height);
             pnlTrong.Bounds = pnlChinhsua.Bounds;
@@ -59,6 +58,13 @@ namespace DoAnLapTrinhTrucQuan
             SalesStyle.FilterGrid(tlpFilter, 3);
             SalesStyle.Filter(cbVaitro, "Vai trò");
             SalesStyle.Filter(cbTrangthai, "Trạng thái");
+            // Giữ hàng nút trong khung trên màn hình 768p.
+            pnlHeaderchinhsua.Height = LogicalToDeviceUnits(60);
+            picAvt.Top = (pnlHeaderchinhsua.Height - picAvt.Height) / 2;
+            lbManvmain.Top = 4;
+            LbTennvmain.Top = lbManvmain.Bottom;
+            foreach (Control field in pnlChinhsua.Controls)
+                if (field != pnlHeaderchinhsua) field.Top -= LogicalToDeviceUnits(16);
             pnlChinhsua.Controls.Add(btnXoa);
             SalesStyle.ActionButton(btnXoa);
             btnXoa.ForeColor = UIHelper.DangerRed;

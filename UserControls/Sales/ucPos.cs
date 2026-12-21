@@ -178,7 +178,7 @@ public partial class ucPos : UserControl
     {
         _table = table;
         if (!_drafts.ContainsKey(table))
-            _drafts[table] = table.Order ?? new Order(nextCode ?? SalesDAL.NextCode(), DateTime.Now.ToString("HH:mm"), table == _takeaway ? 0 : 1, []);
+            _drafts[table] = table.Order ?? new Order(nextCode ?? SalesDAL.NextCode(), DateTime.Now, table == _takeaway ? 0 : 1, []);
         RenderCart();
     }
 

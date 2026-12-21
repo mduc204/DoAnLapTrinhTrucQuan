@@ -343,7 +343,8 @@ namespace DoAnLapTrinhTrucQuan
 
         private void WireEvents()
         {
-            pnlScroll.Resize += (_, _) => LayoutResponsive();
+            pnlContainer.Dock = DockStyle.Top;
+            pnlContainer.Resize += (_, _) => LayoutResponsive();
             pnlHourlyChart.Paint += PnlHourlyChart_Paint;
             pnlHourlyChart.MouseMove += PnlHourlyChart_MouseMove;
             pnlHourlyChart.MouseLeave += (_, _) => { hoveredBarIndex = -1; chartToolTip.Hide(pnlHourlyChart); pnlHourlyChart.Invalidate(); };
@@ -363,9 +364,7 @@ namespace DoAnLapTrinhTrucQuan
 
         private void LayoutResponsive()
         {
-            int contentWidth = Math.Max(980, pnlScroll.ClientSize.Width - 20);
-            pnlContainer.Width = contentWidth;
-            int innerW = contentWidth - 40;
+            int innerW = Math.Max(940, pnlContainer.ClientSize.Width - 40);
 
             // Header
             pnlHeader.SetBounds(20, 12, innerW, 56);
@@ -438,8 +437,6 @@ namespace DoAnLapTrinhTrucQuan
             lblCashierName.AutoSize = false;
             lblCashierName.SetBounds(0, 0, pnlCashFooter.Width, 40);
             btnXacNhanKetCa.SetBounds(0, 43, pnlCashFooter.Width, 36);
-            pnlCashFooter.SetBounds(14, 228, botRightW - 28, 48);
-            btnXacNhanKetCa.SetBounds(pnlCashFooter.Width - 164, 6, 156, 36);
         }
 
         // ─── Custom Paint: Hourly Bar Chart ───────────────────────────────────
