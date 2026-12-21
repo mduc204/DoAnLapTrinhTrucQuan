@@ -279,7 +279,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls.Staff
             tlpLich.ResumeLayout();
         }
 
-        private void RefreshWeekDisplay()
+        internal void RefreshWeekDisplay()
         {
             UpdateWeekLabels();
             foreach (Label cell in cells) cell.Visible = false;

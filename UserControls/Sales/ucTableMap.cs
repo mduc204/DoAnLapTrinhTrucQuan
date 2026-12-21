@@ -21,10 +21,9 @@ namespace DoAnLapTrinhTrucQuan.UserControls.Sales
         internal event Action<DiningTable, bool>? SaleRequested;
         internal event Action? RefreshRequested;
         internal event Action? ConfigureRequested;
-        internal void LoadTables()
+        internal void LoadTables(DataTable rows)
         {
             var old = _tables.ToDictionary(t => t.Id);
-            var rows = SalesDAL.Tables();
             _tables.Clear();
             foreach (DataRow row in rows.Rows)
             {

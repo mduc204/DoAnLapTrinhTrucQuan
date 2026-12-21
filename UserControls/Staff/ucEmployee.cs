@@ -147,7 +147,7 @@ namespace DoAnLapTrinhTrucQuan
             }
         }
 
-        private void LoadEmployee(int? selectedId = null, bool resetFilters = false)
+        internal void LoadEmployee(int? selectedId = null, bool resetFilters = false)
         {
             refreshing = true;
             try
@@ -255,7 +255,7 @@ namespace DoAnLapTrinhTrucQuan
             if (string.IsNullOrEmpty(password))
                 return;
 
-            if (!_accountBll.ResetPassword(employee.EmployeeId, password, password, out string errorMessage))
+            if (!_accountBll.AdminResetPassword(employee.EmployeeId, password, password, out string errorMessage))
             {
                 MessageBox.Show(errorMessage, "Đặt lại mật khẩu", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;

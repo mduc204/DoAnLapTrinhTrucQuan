@@ -143,7 +143,7 @@ namespace DoAnLapTrinhTrucQuan
             tlpLich.ResumeLayout();
         }
 
-        private void RefreshWeekDisplay()
+        internal void RefreshWeekDisplay()
         {
             UpdateWeekLabels();
             shifts.Clear();
