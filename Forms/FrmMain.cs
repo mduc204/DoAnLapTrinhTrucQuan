@@ -66,7 +66,6 @@ namespace DoAnLapTrinhTrucQuan
 
             // Các chức năng quản trị chỉ hiển thị với Quản lý (IsAdmin = true)
             btnQuanlymon.Visible = isAdmin;
-            btnDanhmuc.Visible = isAdmin;
             btnNguyenlieukho.Visible = isAdmin;
             btnVoucher.Visible = isAdmin;
             btnQuanlynhanvien.Visible = isAdmin;
@@ -163,9 +162,6 @@ namespace DoAnLapTrinhTrucQuan
 
             // Module M04: Quản lý Voucher & Khuyến mãi
             btnVoucher.Click += (_, _) => OpenModule(() => new ucVoucher(), btnVoucher);
-
-            // Module Danh mục
-            btnDanhmuc.Click += (_, _) => OpenModule(() => new ucDanhMuc(), btnDanhmuc);
 
             // Module M02 & M03: Tồn kho, Nguyên liệu & Nhập xuất Excel
             btnNguyenlieukho.Click += (_, _) => OpenModule(() => new ucInventory(), btnNguyenlieukho);
@@ -339,7 +335,7 @@ namespace DoAnLapTrinhTrucQuan
         private void LoadControl(UserControl uc, Button? navBtn = null)
         {
             if (navBtn != null && !Session.IsAdmin && navBtn.Name is
-                "btnQuanlymon" or "btnDanhmuc" or "btnNguyenlieukho" or "btnVoucher" or
+                "btnQuanlymon" or "btnNguyenlieukho" or "btnVoucher" or
                 "btnQuanlynhanvien" or "btnXepca" or "btnQuanlyban" or "btnBaocao")
             {
                 MessageBox.Show("Bạn không có quyền truy cập chức năng này.", "Phân quyền", MessageBoxButtons.OK, MessageBoxIcon.Warning);

@@ -747,7 +747,43 @@ namespace DoAnLapTrinhTrucQuan.UserControls
 
         private void BtnExportExcel_Click(object? sender, EventArgs e)
         {
-            MessageHelper.ShowInfo($"Đã xuất danh sách {_displayedVouchers.Count} mã Voucher khuyến mãi ra file Excel thành công!", "Xuất dữ liệu");
+            if (_displayedVouchers.Count == 0)
+            {
+                MessageHelper.ShowWarning("Không có voucher nào để xuất Excel!", "Xuất dữ liệu");
+                return;
+            }
+
+            using SaveFileDialog sfd = new SaveFileDialog
+            {
+                Title = "Xuất danh sách Voucher ra tệp Excel",
+                Filter = "Tệp Excel (*.xlsx)|*.xlsx",
+                FileName = $"DanhSachVoucher_MocCafe_{DateTime.Now:yyyyMMdd_HHmm}.xlsx"
+            };
+
+            if (sfd.ShowDialog(this.FindForm()) != DialogResult.OK)
+                return;
+
+            if (ExcelHelper.ExportVouchersToExcel(sfd.FileName, _displayedVouchers, out string err))
+            {
+                var res = MessageBox.Show(
+                    $"Đã xuất {_displayedVouchers.Count} voucher ra tệp Excel thành công!\nĐường dẫn: {sfd.FileName}\n\nBạn có muốn mở tệp ngay không?",
+                    "Xuất Excel thành công",
+                    MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Information);
+
+                if (res == DialogResult.Yes)
+                {
+                    try
+                    {
+                        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(sfd.FileName) { UseShellExecute = true });
+                    }
+                    catch { }
+                }
+            }
+            else
+            {
+                MessageHelper.ShowError($"Lỗi khi xuất tệp Excel: {err}", "Lỗi");
+            }
         }
 
         private void BtnHistory_Click(object? sender, EventArgs e)

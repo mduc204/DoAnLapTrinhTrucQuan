@@ -39,7 +39,6 @@
             btnDonhang = new Button();
             btnHoadon = new Button();
             btnQuanlymon = new Button();
-            btnDanhmuc = new Button();
             btnNguyenlieukho = new Button();
             btnVoucher = new Button();
             btnQuanlynhanvien = new Button();
@@ -129,7 +128,6 @@
             flowLayoutPanel1.Controls.Add(btnDonhang);
             flowLayoutPanel1.Controls.Add(btnHoadon);
             flowLayoutPanel1.Controls.Add(btnQuanlymon);
-            flowLayoutPanel1.Controls.Add(btnDanhmuc);
             flowLayoutPanel1.Controls.Add(btnNguyenlieukho);
             flowLayoutPanel1.Controls.Add(btnVoucher);
             flowLayoutPanel1.Controls.Add(btnQuanlynhanvien);
@@ -234,24 +232,6 @@
             btnQuanlymon.TextAlign = ContentAlignment.MiddleLeft;
             btnQuanlymon.TextImageRelation = TextImageRelation.ImageBeforeText;
             btnQuanlymon.UseVisualStyleBackColor = true;
-            //
-            // btnDanhmuc
-            //
-            btnDanhmuc.FlatAppearance.BorderSize = 0;
-            btnDanhmuc.FlatStyle = FlatStyle.Flat;
-            btnDanhmuc.Font = new Font("Segoe UI", 11F);
-            btnDanhmuc.ForeColor = Color.FromArgb(238, 193, 164);
-            btnDanhmuc.Image = Properties.Resources.Container__5_;
-            btnDanhmuc.ImageAlign = ContentAlignment.MiddleLeft;
-            btnDanhmuc.Location = new Point(3, 258);
-            btnDanhmuc.Name = "btnDanhmuc";
-            btnDanhmuc.Padding = new Padding(15, 0, 0, 0);
-            btnDanhmuc.Size = new Size(234, 45);
-            btnDanhmuc.TabIndex = 6;
-            btnDanhmuc.Text = "Danh mục";
-            btnDanhmuc.TextAlign = ContentAlignment.MiddleLeft;
-            btnDanhmuc.TextImageRelation = TextImageRelation.ImageBeforeText;
-            btnDanhmuc.UseVisualStyleBackColor = true;
             //
             // btnNguyenlieukho
             //
@@ -563,7 +543,6 @@
         private Button btnDonhang;
         private Button btnHoadon;
         private Button btnQuanlymon;
-        private Button btnDanhmuc;
         private Button btnNguyenlieukho;
         private Button btnVoucher;
         private Button btnQuanlynhanvien;

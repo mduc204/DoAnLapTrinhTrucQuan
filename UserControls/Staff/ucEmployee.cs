@@ -85,6 +85,7 @@ namespace DoAnLapTrinhTrucQuan
             btnThemnhanvien.Text = "+ Thêm nhân viên";
             SalesStyle.ActionButton(btnThemnhanvien, true);
             SalesStyle.ActionButton(btnXuatexcelnhanvien);
+            btnXuatexcelnhanvien.Click += BtnExportExcel_Click;
             SalesStyle.ActionButton(btnLuu, true);
             SalesStyle.ActionButton(btnHuy);
             SalesStyle.ActionButton(btnDatlaimatkhau);
@@ -164,6 +165,54 @@ namespace DoAnLapTrinhTrucQuan
             }
             finally { refreshing = false; }
             ApplyFilters(selectedId);
+        }
+
+        private void BtnExportExcel_Click(object? sender, EventArgs e)
+        {
+            var exportList = new List<EmployeeAccount>();
+            foreach (DataGridViewRow row in dgvNhanvien.Rows)
+            {
+                if (row.Tag is EmployeeAccount emp)
+                    exportList.Add(emp);
+            }
+
+            if (exportList.Count == 0)
+            {
+                MessageBox.Show("Không có nhân viên nào để xuất Excel.", "Xuất Excel", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            using SaveFileDialog sfd = new SaveFileDialog
+            {
+                Title = "Xuất danh sách nhân viên ra tệp Excel",
+                Filter = "Tệp Excel (*.xlsx)|*.xlsx",
+                FileName = $"DanhSachNhanVien_MocCafe_{DateTime.Now:yyyyMMdd_HHmm}.xlsx"
+            };
+
+            if (sfd.ShowDialog(FindForm()) != DialogResult.OK)
+                return;
+
+            if (ExcelHelper.ExportEmployeesToExcel(sfd.FileName, exportList, out string err))
+            {
+                var res = MessageBox.Show(
+                    $"Đã xuất {exportList.Count} nhân viên ra tệp Excel thành công!\nĐường dẫn: {sfd.FileName}\n\nBạn có muốn mở tệp ngay không?",
+                    "Xuất Excel thành công",
+                    MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Information);
+
+                if (res == DialogResult.Yes)
+                {
+                    try
+                    {
+                        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(sfd.FileName) { UseShellExecute = true });
+                    }
+                    catch { }
+                }
+            }
+            else
+            {
+                MessageBox.Show($"Lỗi khi xuất tệp Excel: {err}", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
 
         private void ApplyFilters(int? selectedId = null)

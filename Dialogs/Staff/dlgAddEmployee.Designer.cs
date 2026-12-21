@@ -541,5 +541,9 @@ namespace DoAnLapTrinhTrucQuan.Forms
         private Panel pnlEmail;
         private Panel pnlUsername;
         private Panel pnlPassword;
+        private RoundedPanel pnlCard;
+        private Label lbTieudeIcon;
+        private Panel divider1;
+        private Panel divider2;
     }
 }

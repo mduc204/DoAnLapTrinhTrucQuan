@@ -153,6 +153,21 @@ public partial class ucInvoices : UserControl
         try
         {
             SaveWorkbook(dialog.FileName, _visible);
+            var res = MessageBox.Show(
+                this,
+                $"Đã xuất {_visible.Length} hóa đơn ra tệp Excel thành công!\nĐường dẫn: {dialog.FileName}\n\nBạn có muốn mở tệp ngay không?",
+                "Xuất Excel thành công",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Information);
+
+            if (res == DialogResult.Yes)
+            {
+                try
+                {
+                    System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(dialog.FileName) { UseShellExecute = true });
+                }
+                catch { }
+            }
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {

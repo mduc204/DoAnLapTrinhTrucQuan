@@ -24,6 +24,11 @@ namespace DoAnLapTrinhTrucQuan.Forms
         private void SetupGrid(List<Ingredient> Ingredient)
         {
             UIHelper.StyleDataGridView(dgvPreview);
+            dgvPreview.ScrollBars = ScrollBars.Vertical;
+            dgvPreview.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+            dgvPreview.ColumnHeadersDefaultCellStyle.WrapMode = DataGridViewTriState.False;
+            dgvPreview.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
+            dgvPreview.ColumnHeadersHeight = 42;
             dgvPreview.CellPainting += DgvPreview_CellPainting;
 
             dgvPreview.Columns.Clear();
@@ -36,27 +41,44 @@ namespace DoAnLapTrinhTrucQuan.Forms
             dgvPreview.Columns.Add("colGia", "ĐƠN GIÁ NHẬP");
             dgvPreview.Columns.Add("colTrangThai", "TRẠNG THÁI");
 
-            dgvPreview.Columns["colMa"].Width = 85;
+            dgvPreview.Columns["colMa"].FillWeight = 10;
+            dgvPreview.Columns["colMa"].MinimumWidth = 80;
             dgvPreview.Columns["colMa"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            dgvPreview.Columns["colMa"].HeaderCell.Style.Alignment = DataGridViewContentAlignment.MiddleCenter;
 
-            dgvPreview.Columns["colTen"].AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill;
-            dgvPreview.Columns["colTen"].MinimumWidth = 180;
+            dgvPreview.Columns["colTen"].FillWeight = 28;
+            dgvPreview.Columns["colTen"].MinimumWidth = 200;
+            dgvPreview.Columns["colTen"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleLeft;
 
-            dgvPreview.Columns["colNhom"].Width = 110;
-            dgvPreview.Columns["colDVT"].Width = 90;
+            dgvPreview.Columns["colNhom"].FillWeight = 11;
+            dgvPreview.Columns["colNhom"].MinimumWidth = 90;
+            dgvPreview.Columns["colNhom"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            dgvPreview.Columns["colNhom"].HeaderCell.Style.Alignment = DataGridViewContentAlignment.MiddleCenter;
+
+            dgvPreview.Columns["colDVT"].FillWeight = 11;
+            dgvPreview.Columns["colDVT"].MinimumWidth = 95;
             dgvPreview.Columns["colDVT"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            dgvPreview.Columns["colDVT"].HeaderCell.Style.Alignment = DataGridViewContentAlignment.MiddleCenter;
 
-            dgvPreview.Columns["colTon"].Width = 100;
-            dgvPreview.Columns["colTon"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
+            dgvPreview.Columns["colTon"].FillWeight = 10;
+            dgvPreview.Columns["colTon"].MinimumWidth = 85;
+            dgvPreview.Columns["colTon"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            dgvPreview.Columns["colTon"].HeaderCell.Style.Alignment = DataGridViewContentAlignment.MiddleCenter;
 
-            dgvPreview.Columns["colMin"].Width = 95;
-            dgvPreview.Columns["colMin"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
+            dgvPreview.Columns["colMin"].FillWeight = 10;
+            dgvPreview.Columns["colMin"].MinimumWidth = 85;
+            dgvPreview.Columns["colMin"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            dgvPreview.Columns["colMin"].HeaderCell.Style.Alignment = DataGridViewContentAlignment.MiddleCenter;
 
-            dgvPreview.Columns["colGia"].Width = 115;
-            dgvPreview.Columns["colGia"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
+            dgvPreview.Columns["colGia"].FillWeight = 12;
+            dgvPreview.Columns["colGia"].MinimumWidth = 105;
+            dgvPreview.Columns["colGia"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            dgvPreview.Columns["colGia"].HeaderCell.Style.Alignment = DataGridViewContentAlignment.MiddleCenter;
 
-            dgvPreview.Columns["colTrangThai"].Width = 110;
+            dgvPreview.Columns["colTrangThai"].FillWeight = 13;
+            dgvPreview.Columns["colTrangThai"].MinimumWidth = 120;
             dgvPreview.Columns["colTrangThai"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
+            dgvPreview.Columns["colTrangThai"].HeaderCell.Style.Alignment = DataGridViewContentAlignment.MiddleCenter;
 
             foreach (var ing in Ingredient)
             {

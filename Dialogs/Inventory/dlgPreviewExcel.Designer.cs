@@ -40,7 +40,7 @@ namespace DoAnLapTrinhTrucQuan.Forms
             pnlHeader.Location = new System.Drawing.Point(0, 0);
             pnlHeader.Name = "pnlHeader";
             pnlHeader.Padding = new System.Windows.Forms.Padding(20, 14, 20, 10);
-            pnlHeader.Size = new System.Drawing.Size(860, 64);
+            pnlHeader.Size = new System.Drawing.Size(1040, 64);
             pnlHeader.TabIndex = 0;
             // 
             // lblTitle
@@ -71,9 +71,9 @@ namespace DoAnLapTrinhTrucQuan.Forms
             pnlBottom.Controls.Add(lblCount);
             pnlBottom.Controls.Add(btnDong);
             pnlBottom.Dock = System.Windows.Forms.DockStyle.Bottom;
-            pnlBottom.Location = new System.Drawing.Point(0, 460);
+            pnlBottom.Location = new System.Drawing.Point(0, 484);
             pnlBottom.Name = "pnlBottom";
-            pnlBottom.Size = new System.Drawing.Size(860, 56);
+            pnlBottom.Size = new System.Drawing.Size(1040, 56);
             pnlBottom.TabIndex = 1;
             // 
             // btnDong
@@ -91,7 +91,7 @@ namespace DoAnLapTrinhTrucQuan.Forms
             btnDong.ForeColor = System.Drawing.Color.White;
             btnDong.HoverBackColor = System.Drawing.Color.FromArgb(85, 55, 34);
             btnDong.IsOutlined = false;
-            btnDong.Location = new System.Drawing.Point(740, 10);
+            btnDong.Location = new System.Drawing.Point(920, 10);
             btnDong.Name = "btnDong";
             btnDong.NormalBackColor = System.Drawing.Color.FromArgb(106, 80, 63);
             btnDong.Size = new System.Drawing.Size(100, 36);
@@ -125,8 +125,9 @@ namespace DoAnLapTrinhTrucQuan.Forms
             dgvPreview.Name = "dgvPreview";
             dgvPreview.ReadOnly = true;
             dgvPreview.RowHeadersVisible = false;
+            dgvPreview.ScrollBars = System.Windows.Forms.ScrollBars.Vertical;
             dgvPreview.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            dgvPreview.Size = new System.Drawing.Size(860, 396);
+            dgvPreview.Size = new System.Drawing.Size(1040, 420);
             dgvPreview.TabIndex = 2;
             // 
             // FormPreviewExcel
@@ -134,7 +135,7 @@ namespace DoAnLapTrinhTrucQuan.Forms
             AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
             AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             BackColor = System.Drawing.Color.FromArgb(248, 245, 242);
-            ClientSize = new System.Drawing.Size(860, 516);
+            ClientSize = new System.Drawing.Size(1040, 540);
             Controls.Add(dgvPreview);
             Controls.Add(pnlBottom);
             Controls.Add(pnlHeader);

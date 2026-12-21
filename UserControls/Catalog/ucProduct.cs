@@ -729,7 +729,20 @@ namespace DoAnLapTrinhTrucQuan.UserControls
                                 sw.WriteLine($"\"{m.ProductId}\",\"{m.ProductName}\",\"{m.CategoryName}\",{m.Price},{m.CostPrice},{m.ProfitMargin},\"{m.Status}\"");
                             }
                         }
-                        MessageHelper.ShowInfo($"Đã xuất thành công danh sách {_displayedProducts.Count} món ra file:\n{sfd.FileName}", "Xuất Excel thành công");
+                        var res = MessageBox.Show(
+                            $"Đã xuất thành công danh sách {_displayedProducts.Count} món ra file:\n{sfd.FileName}\n\nBạn có muốn mở tệp ngay không?",
+                            "Xuất Excel thành công",
+                            MessageBoxButtons.YesNo,
+                            MessageBoxIcon.Information);
+
+                        if (res == DialogResult.Yes)
+                        {
+                            try
+                            {
+                                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(sfd.FileName) { UseShellExecute = true });
+                            }
+                            catch { }
+                        }
                     }
                     catch (Exception ex)
                     {

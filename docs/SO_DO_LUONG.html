@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sơ đồ luồng hệ thống - Mộc Café POS</title>
+  <style>
+    :root {
+      --coffee-dark: #4a2f1d;
+      --coffee: #6f4e37;
+      --coffee-soft: #f5ece3;
+      --bg: #faf6f0;
+      --card: #ffffff;
+      --border: #e5d8c8;
+      --text: #2b1d14;
+      --muted: #6e5a4c;
+      --green-bg: #e7f6ec;
+      --green-bd: #86c99b;
+      --green-tx: #176233;
+      --amber-bg: #fff5e0;
+      --amber-bd: #e5b869;
+      --amber-tx: #8a5600;
+      --red-bg: #fdecec;
+      --red-bd: #e69d9d;
+      --red-tx: #8f1d1d;
+      --blue-bg: #ebf3fc;
+      --blue-bd: #94b8e6;
+      --blue-tx: #1e4b82;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--coffee-dark), var(--coffee));
+      color: #fff;
+      padding: 24px 32px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 4px 16px rgba(43, 29, 20, 0.16);
+    }
+    .header-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 700;
+    }
+    header p {
+      margin: 4px 0 0;
+      font-size: 13px;
+      opacity: 0.9;
+    }
+    .btn-print {
+      background: #fff;
+      color: var(--coffee-dark);
+      border: none;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .btn-print:hover { background: var(--coffee-soft); }
+
+    nav {
+      max-width: 1180px;
+      margin: 18px auto 0;
+      padding: 0 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    nav a {
+      text-decoration: none;
+      background: #fff;
+      color: var(--coffee-dark);
+      border: 1px solid var(--border);
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    nav a:hover {
+      background: var(--coffee);
+      color: #fff;
+      border-color: var(--coffee);
+    }
+
+    main {
+      max-width: 1180px;
+      margin: 18px auto 48px;
+      padding: 0 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    section.card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px 24px 26px;
+      box-shadow: 0 2px 10px rgba(74, 47, 29, 0.05);
+      break-inside: avoid;
+    }
+    section.card h2 {
+      margin: 0 0 6px;
+      font-size: 18px;
+      color: var(--coffee-dark);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .badge-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--coffee);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .subtitle {
+      margin: 0 0 18px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* Flowchart building blocks */
+    .flow-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .flow-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: stretch;
+      justify-content: center;
+      gap: 12px;
+      width: 100%;
+    }
+    .flow-row.center {
+      align-items: center;
+    }
+
+    .node {
+      background: var(--coffee-soft);
+      border: 1.5px solid #d5bfa6;
+      border-radius: 10px;
+      padding: 10px 14px;
+      min-width: 155px;
+      max-width: 260px;
+      text-align: center;
+      font-size: 13px;
+    }
+    .node strong {
+      display: block;
+      font-size: 13.5px;
+      margin-bottom: 2px;
+    }
+    .node small {
+      display: block;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .node.wide {
+      max-width: 390px;
+      min-width: 240px;
+    }
+    .node.start {
+      background: var(--coffee-dark);
+      color: #fff;
+      border-color: var(--coffee-dark);
+      border-radius: 999px;
+      padding: 9px 22px;
+      font-weight: 700;
+    }
+    .node.start small { color: #f0dfd1; }
+    .node.decision {
+      background: var(--amber-bg);
+      border-color: var(--amber-bd);
+      color: var(--amber-tx);
+      border-radius: 10px;
+      font-weight: 600;
+    }
+    .node.decision small { color: #7a5417; font-weight: 400; }
+    .node.db {
+      background: var(--green-bg);
+      border-color: var(--green-bd);
+      color: var(--green-tx);
+    }
+    .node.db small { color: #245f39; }
+    .node.error {
+      background: var(--red-bg);
+      border-color: var(--red-bd);
+      color: var(--red-tx);
+    }
+    .node.error small { color: #7d2525; }
+    .node.role {
+      background: var(--blue-bg);
+      border-color: var(--blue-bd);
+      color: var(--blue-tx);
+    }
+    .node.role small { color: #244a75; }
+
+    .arrow-down {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      color: var(--coffee);
+      font-weight: 700;
+      font-size: 18px;
+      line-height: 1;
+    }
+    .arrow-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--muted);
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px 9px;
+      margin-bottom: 2px;
+    }
+    .arrow-right {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--coffee);
+      font-weight: 700;
+      font-size: 20px;
+      padding: 0 2px;
+    }
+    .arrow-right span.arrow-label {
+      font-size: 10.5px;
+      white-space: nowrap;
+      margin-bottom: 2px;
+    }
+
+    .split {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+      width: 100%;
+    }
+    .branch-box {
+      border: 1.5px dashed var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      background: #fdfbf8;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .branch-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--coffee-dark);
+      background: var(--coffee-soft);
+      padding: 4px 12px;
+      border-radius: 999px;
+    }
+    .branch-title.green { background: var(--green-bg); color: var(--green-tx); }
+    .branch-title.blue { background: var(--blue-bg); color: var(--blue-tx); }
+    .branch-title.amber { background: var(--amber-bg); color: var(--amber-tx); }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin-top: 8px;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: var(--coffee-soft);
+      color: var(--coffee-dark);
+      font-weight: 700;
+    }
+    tr:nth-child(even) td { background: #fcfaf7; }
+
+    code {
+      background: #f1e8dd;
+      color: var(--coffee-dark);
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-size: 12px;
+      font-family: Consolas, monospace;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .tag.admin { background: var(--coffee-dark); color: #fff; }
+    .tag.staff { background: var(--blue-bg); color: var(--blue-tx); }
+    .tag.lock { background: var(--red-bg); color: var(--red-tx); }
+
+    .checklist {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .check-item {
+      border: 1px solid var(--border);
+      background: #fdfbf8;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+    .check-item input { margin-top: 3px; accent-color: var(--coffee); }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .legend-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #fdfbf8;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 10px;
+    }
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    @media print {
+      header { position: static; }
+      nav, .btn-print { display: none; }
+      body { background: #fff; }
+      section.card { box-shadow: none; margin-bottom: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div>
+        <h1>Sơ đồ luồng hệ thống — Mộc Café POS</h1>
+        <p>WinForms (.NET 10) + SQL Server (MocCafeDB · 20 bảng) · Mở trực tiếp bằng trình duyệt để xem &amp; chụp bỏ vào slide</p>
+      </div>
+      <button class="btn-print" onclick="window.print()">In / Lưu PDF</button>
+    </div>
+  </header>
+
+  <nav>
+    <a href="#s1">1. Tổng quan &amp; Phân quyền</a>
+    <a href="#s2">2. Đăng nhập &amp; OTP</a>
+    <a href="#s3">3. Bán hàng POS &amp; Thanh toán</a>
+    <a href="#s4">4. M01 Món &amp; BOM</a>
+    <a href="#s5">5. M02 Kho &amp; Excel</a>
+    <a href="#s6">6. M04 Voucher</a>
+    <a href="#s7">7. Nhân sự, Ca &amp; Báo cáo</a>
+    <a href="#s8">8. Tài khoản test &amp; Checklist</a>
+  </nav>
+
+  <main>
+    <!-- 1 -->
+    <section class="card" id="s1">
+      <h2><span class="badge-num">1</span> Sơ đồ tổng quan hệ thống &amp; Phân quyền</h2>
+      <p class="subtitle">Luồng khởi động từ <code>dlgLogin</code> vào <code>frmMain</code> và tách giao diện theo quyền <code>Session.IsAdmin</code>.</p>
+
+      <div class="flow-col">
+        <div class="node start">Mở ứng dụng Mộc Café</div>
+        <div class="arrow-down">↓</div>
+        <div class="node wide">
+          <strong>dlgLogin — Đăng nhập hệ thống</strong>
+          <small>Xác thực tài khoản &amp; mật khẩu mã hóa PBKDF2</small>
+        </div>
+        <div class="arrow-down"><span class="arrow-label">Đăng nhập thành công</span>↓</div>
+        <div class="node wide role">
+          <strong>Khởi tạo Session &amp; mở frmMain</strong>
+          <small>Lưu EmployeeId, FullName, Role, IsAdmin → gọi <code>ApplyRolePermissions()</code></small>
+        </div>
+        <div class="arrow-down">↓</div>
+
+        <div class="split">
+          <div class="branch-box">
+            <div class="branch-title amber">Quản lý (IsAdmin = true)</div>
+            <div class="node">
+              <strong>Màn hình mặc định</strong>
+              <small>M02 — Nguyên liệu &amp; Kho</small>
+            </div>
+            <div class="arrow-down">↓</div>
+            <div class="node wide">
+              <strong>Thấy toàn bộ menu</strong>
+              <small>Vận hành: Sơ đồ bàn, Bán hàng, Đơn hàng, Hóa đơn, Lịch làm của tôi, Hồ sơ cá nhân<br>
+              Quản trị: M01 Món, Danh mục, M02 Kho, M04 Voucher, M05 Nhân viên, M06 Xếp ca, M07 Quản lý bàn, M08 Báo cáo</small>
+            </div>
+          </div>
+
+          <div class="branch-box">
+            <div class="branch-title blue">Nhân viên (IsAdmin = false)</div>
+            <div class="node">
+              <strong>Màn hình mặc định</strong>
+              <small>Sơ đồ bàn (<code>ucTableMap</code>)</small>
+            </div>
+            <div class="arrow-down">↓</div>
+            <div class="node wide">
+              <strong>Chỉ thấy menu vận hành</strong>
+              <small>Sơ đồ bàn, Bán hàng POS, Đơn hàng, Hóa đơn, Lịch làm của tôi, Hồ sơ cá nhân<br>
+              (Ẩn &amp; chặn truy cập 8 menu quản trị)</small>
+            </div>
+          </div>
+        </div>
+
+        <div class="arrow-down"><span class="arrow-label">Bấm Đăng xuất</span>↓</div>
+        <div class="node start">Session.Logout() → Quay về dlgLogin</div>
+      </div>
+
+      <div class="legend">
+        <span class="legend-dot"><span class="dot" style="background:var(--coffee-dark)"></span> Bắt đầu / Kết thúc</span>
+        <span class="legend-dot"><span class="dot" style="background:#d5bfa6"></span> Màn hình / Xử lý</span>
+        <span class="legend-dot"><span class="dot" style="background:var(--amber-bd)"></span> Kiểm tra / Điều kiện</span>
+        <span class="legend-dot"><span class="dot" style="background:var(--green-bd)"></span> Lưu / Đọc SQL Server</span>
+        <span class="legend-dot"><span class="dot" style="background:var(--red-bd)"></span> Báo lỗi / Chặn</span>
+      </div>
+    </section>
+
+    <!-- 2 -->
+    <section class="card" id="s2">
+      <h2><span class="badge-num">2</span> Luồng Đăng nhập &amp; Quên mật khẩu (OTP)</h2>
+      <p class="subtitle">Xử lý qua <code>AccountBLL</code>, <code>AccountDAL</code>, <code>PasswordHelper</code> (PBKDF2) và bảng <code>PasswordResetOtp</code>.</p>
+
+      <div class="split">
+        <div class="branch-box">
+          <div class="branch-title">Nhánh Đăng nhập</div>
+          <div class="node"><strong>dlgLogin</strong><small>Nhập Username &amp; Password</small></div>
+          <div class="arrow-down">↓</div>
+          <div class="node decision"><strong>Kiểm tra bảng Employee</strong><small>Tồn tại, <code>IsActive = 1</code> &amp; khớp PBKDF2?</small></div>
+          <div class="flow-row center">
+            <div class="node error" style="min-width:130px"><strong>Không hợp lệ</strong><small>Hiện thông báo lỗi</small></div>
+            <div class="node db" style="min-width:130px"><strong>Hợp lệ</strong><small>Lưu Session → <code>frmMain</code></small></div>
+          </div>
+        </div>
+
+        <div class="branch-box">
+          <div class="branch-title amber">Nhánh Quên mật khẩu (OTP 6 số)</div>
+          <div class="node"><strong>dlgForgotPassword</strong><small>Nhập Username + Email / SĐT</small></div>
+          <div class="arrow-down">↓</div>
+          <div class="node db"><strong>Sinh mã OTP 6 số</strong><small>Lưu <code>PasswordResetOtp</code> (hạn 5 phút)</small></div>
+          <div class="arrow-down">↓</div>
+          <div class="node decision"><strong>dlgOTP — Nhập mã</strong><small>Mã đúng, chưa dùng &amp; còn hạn?</small></div>
+          <div class="arrow-down"><span class="arrow-label">Đúng → IsUsed = 1</span>↓</div>
+          <div class="node db"><strong>dlgChangePassword</strong><small>Hash PBKDF2 &amp; cập nhật <code>Employee</code> → về đăng nhập</small></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3 -->
+    <section class="card" id="s3">
+      <h2><span class="badge-num">3</span> Luồng Bán hàng POS, Áp Voucher &amp; Thanh toán (S01 – S05)</h2>
+      <p class="subtitle">Từ chọn bàn đến gọi món, áp mã giảm giá, thanh toán và in hóa đơn.</p>
+
+      <div class="flow-row center">
+        <div class="node"><strong>ucTableMap</strong><small>Chọn bàn trống / đang phục vụ</small></div>
+        <div class="arrow-right">→</div>
+        <div class="node"><strong>ucPos</strong><small>Gọi món, sửa SL, ghi chú</small></div>
+        <div class="arrow-right">→</div>
+        <div class="node db"><strong>Lưu đơn (Open)</strong><small><code>SaleOrder</code> &amp; <code>SaleOrderDetail</code></small></div>
+        <div class="arrow-right">→</div>
+        <div class="node"><strong>dlgPayment</strong><small>Cash / Transfer / Card + Voucher</small></div>
+      </div>
+
+      <div class="arrow-down" style="margin: 12px 0;">↓</div>
+
+      <div class="flow-row center">
+        <div class="node decision"><strong>Kiểm tra Voucher</strong><small>Còn hạn, đủ đơn tối thiểu &amp; còn lượt?</small></div>
+        <div class="arrow-right">→</div>
+        <div class="node db"><strong>Xác nhận thanh toán</strong><small>Lưu <code>Payment</code> + <code>Invoice</code><br>Đơn → <code>Paid</code>, <code>UsedCount + 1</code></small></div>
+        <div class="arrow-right">→</div>
+        <div class="node"><strong>dlgReceipt &amp; ucInvoices</strong><small>In hóa đơn &amp; tra cứu lịch sử</small></div>
+      </div>
+
+      <div class="flow-row center" style="margin-top: 12px;">
+        <div class="node"><strong>ucOrders</strong><small>Xem danh sách đơn hàng → Mở lại sửa món ở <code>ucPos</code></small></div>
+        <div class="arrow-right">→</div>
+        <div class="node error"><strong>Hủy đơn</strong><small><code>SaleOrder.Status = Cancelled</code> · Trả bàn về trống</small></div>
+      </div>
+    </section>
+
+    <!-- 4 -->
+    <section class="card" id="s4">
+      <h2><span class="badge-num">4</span> Luồng Quản lý Thực đơn &amp; Định lượng BOM (M01)</h2>
+      <p class="subtitle">Quản lý trực tiếp trên bảng <code>Category</code>, <code>MenuItem</code> và <code>Recipe</code> qua <code>ProductDAL</code>.</p>
+
+      <div class="flow-col">
+        <div class="node wide"><strong>ucProduct — Quản lý món</strong><small>Tìm kiếm, lọc theo Danh mục / Trạng thái (Đang bán · Tạm ngưng)</small></div>
+        <div class="arrow-down">↓</div>
+        <div class="split">
+          <div class="branch-box">
+            <div class="branch-title">Thêm / Sửa món</div>
+            <div class="node"><strong>dlgAddProduct</strong><small>Tự sinh mã món theo danh mục (<code>CF..</code>, <code>PM..</code>, <code>TE..</code>)</small></div>
+            <div class="arrow-down">↓</div>
+            <div class="node db"><strong>Bảng MenuItem</strong><small>Thêm mới / cập nhật / bật tắt bán</small></div>
+          </div>
+          <div class="branch-box">
+            <div class="branch-title green">Cấu hình công thức BOM</div>
+            <div class="node"><strong>dlgSelectIngredient</strong><small>Chọn nguyên liệu từ kho &amp; nhập định lượng/ly</small></div>
+            <div class="arrow-down">↓</div>
+            <div class="node db"><strong>Bảng Recipe</strong><small>Tự tính giá vốn BOM &amp; % lợi nhuận</small></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 -->
+    <section class="card" id="s5">
+      <h2><span class="badge-num">5</span> Luồng Quản lý Kho, Nhập/Xuất &amp; Excel (M02 – M03)</h2>
+      <p class="subtitle">Đồng bộ trực tiếp với <code>Ingredient</code>, <code>StockTransaction</code> và <code>StockTransactionDetail</code>.</p>
+
+      <div class="flow-col">
+        <div class="node wide">
+          <strong>ucInventory — Quản lý kho</strong>
+          <small>Cảnh báo tự động: <b>= 0</b> Hết hàng (đỏ) · <b>≤ MinStock</b> Sắp hết (cam) · <b>&gt; MinStock</b> An toàn (xanh)</small>
+        </div>
+        <div class="arrow-down">↓</div>
+        <div class="split">
+          <div class="branch-box">
+            <div class="branch-title amber">Phiếu Nhập / Xuất (dlgStockVoucher)</div>
+            <div class="node db"><strong>Nhập kho (PN...)</strong><small>Cộng <code>StockQuantity</code>, ghi phiếu <code>Import</code></small></div>
+            <div class="node decision"><strong>Xuất kho (PX...)</strong><small>Kiểm tra tồn đủ trước khi trừ, ghi phiếu <code>Export</code></small></div>
+          </div>
+          <div class="branch-box">
+            <div class="branch-title green">Thêm mới &amp; Excel (dlgAddIngredient)</div>
+            <div class="node"><strong>Tab 1: Thêm thủ công</strong><small>Tự sinh mã <code>NL...</code> tiếp theo</small></div>
+            <div class="node"><strong>Tab 2: Nhập / Xuất .XLSX</strong><small>Xem trước qua <code>dlgPreviewExcel</code> → đồng bộ phiếu <code>Adjust</code></small></div>
+          </div>
+        </div>
+        <div class="arrow-down">↓</div>
+        <div class="node wide db"><strong>Bảng Thẻ kho (Lịch sử nhập / xuất)</strong><small>Tự động tải lại tồn sau &amp; người thực hiện</small></div>
+      </div>
+    </section>
+
+    <!-- 6 -->
+    <section class="card" id="s6">
+      <h2><span class="badge-num">6</span> Luồng Quản lý Voucher &amp; Khuyến mãi (M04)</h2>
+      <p class="subtitle">Dữ liệu lưu trực tiếp bảng <code>Voucher</code> qua <code>VoucherDAL</code>.</p>
+
+      <div class="flow-row center">
+        <div class="node"><strong>ucVoucher</strong><small>Danh sách, tìm kiếm &amp; lọc trạng thái</small></div>
+        <div class="arrow-right">→</div>
+        <div class="node"><strong>Tạo / Sửa / Bật tắt</strong><small>Tự sinh mã <code>KM..</code> · giảm % hoặc tiền mặt</small></div>
+        <div class="arrow-right">→</div>
+        <div class="node decision"><strong>Kiểm tra hợp lệ</strong><small>Mức giảm &gt; 0 &amp; <code>EndDate ≥ StartDate</code></small></div>
+        <div class="arrow-right">→</div>
+        <div class="node db"><strong>Bảng Voucher</strong><small>Tự cập nhật: Đang hiệu lực / Sắp diễn ra / Hết lượt / Hết hạn / Tạm dừng</small></div>
+      </div>
+    </section>
+
+    <!-- 7 -->
+    <section class="card" id="s7">
+      <h2><span class="badge-num">7</span> Luồng Nhân sự, Ca làm việc, Giao ca &amp; Báo cáo (M05, M06, S06, M08)</h2>
+      <p class="subtitle">Tổng hợp các phân hệ nhân sự, lịch làm việc và thống kê doanh thu.</p>
+
+      <div class="split">
+        <div class="branch-box">
+          <div class="branch-title">Nhân sự &amp; Ca làm</div>
+          <div class="node"><strong>ucEmployee (M05)</strong><small>Danh sách, lọc, khóa/mở tài khoản · <code>dlgAddEmployee</code></small></div>
+          <div class="node"><strong>ucShiftSchedule (M06)</strong><small>Xếp ca &amp; duyệt đổi ca (<code>dlgShiftDay</code>, <code>dlgShiftRequests</code>)</small></div>
+          <div class="node"><strong>ucMySchedule (S06)</strong><small>Nhân viên xem lịch cá nhân &amp; gửi yêu cầu đổi ca</small></div>
+          <div class="node db"><strong>dlgCashHandover</strong><small>Bàn giao tiền mặt cuối ca → bảng <code>CashHandover</code></small></div>
+        </div>
+
+        <div class="branch-box">
+          <div class="branch-title green">Báo cáo thống kê (M08)</div>
+          <div class="node"><strong>ucStatisticReport</strong><small>Chọn khoảng thời gian lọc báo cáo</small></div>
+          <div class="arrow-down">↓</div>
+          <div class="node db"><strong>Đọc SQL Server (chỉ đọc)</strong><small><code>SaleOrder</code>, <code>SaleOrderDetail</code>, <code>Payment</code>, <code>MenuItem</code></small></div>
+          <div class="arrow-down">↓</div>
+          <div class="node"><strong>Biểu đồ &amp; Thống kê</strong><small>Doanh thu theo ngày · Top món bán chạy · Cơ cấu thanh toán</small></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8 -->
+    <section class="card" id="s8">
+      <h2><span class="badge-num">8</span> Tài khoản test phân quyền &amp; Checklist chụp màn hình</h2>
+      <p class="subtitle">Dùng bảng này khi test trên app và chụp minh chứng phân quyền cho slide báo cáo.</p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Nhóm quyền</th>
+            <th>Tài khoản mẫu</th>
+            <th>Trạng thái</th>
+            <th>Màn hình nhìn thấy</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="tag admin">Quản lý (IsAdmin = true)</span></td>
+            <td><code>an.tran</code>, <code>hung.nguyen</code></td>
+            <td>Đang hoạt động</td>
+            <td>Full menu: Vận hành + 8 chức năng quản trị (M01, Danh mục, M02 Kho, M04 Voucher, M05 Nhân viên, M06 Xếp ca, M07 Bàn, M08 Báo cáo)</td>
+          </tr>
+          <tr>
+            <td><span class="tag staff">Thu ngân (IsAdmin = false)</span></td>
+            <td><code>hanh.le</code>, <code>nga.do</code></td>
+            <td>Đang hoạt động</td>
+            <td>Chỉ menu vận hành: Sơ đồ bàn, Bán hàng, Đơn hàng, Hóa đơn, Lịch làm của tôi, Hồ sơ cá nhân</td>
+          </tr>
+          <tr>
+            <td><span class="tag staff">Phục vụ (IsAdmin = false)</span></td>
+            <td><code>nam.tran</code>, <code>bach.hoang</code></td>
+            <td>Đang hoạt động</td>
+            <td>Chỉ menu vận hành (ẩn &amp; chặn 8 menu quản trị)</td>
+          </tr>
+          <tr>
+            <td><span class="tag staff">Quản kho (IsAdmin = false)</span></td>
+            <td><code>linh.ngo</code></td>
+            <td>Đang hoạt động</td>
+            <td>Chỉ menu vận hành</td>
+          </tr>
+          <tr>
+            <td><span class="tag lock">Pha chế (bị khóa)</span></td>
+            <td><code>tri.vo</code></td>
+            <td><code>IsActive = 0</code></td>
+            <td>Dùng test thông báo chặn đăng nhập tài khoản bị khóa</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="checklist">
+        <label class="check-item"><input type="checkbox" /> Đăng nhập (<code>dlgLogin</code>) + Quên mật khẩu / OTP / Đổi MK</label>
+        <label class="check-item"><input type="checkbox" /> Giao diện <b>Quản lý</b> (full menu sidebar)</label>
+        <label class="check-item"><input type="checkbox" /> Giao diện <b>Nhân viên</b> (chỉ menu vận hành)</label>
+        <label class="check-item"><input type="checkbox" /> Sơ đồ bàn → Bán hàng POS → Thanh toán → Hóa đơn</label>
+        <label class="check-item"><input type="checkbox" /> M01 Quản lý món &amp; Công thức BOM + <code>dlgAddProduct</code></label>
+        <label class="check-item"><input type="checkbox" /> M02 Quản lý kho + Phiếu nhập/xuất + Tab Excel</label>
+        <label class="check-item"><input type="checkbox" /> M04 Voucher &amp; Khuyến mãi</label>
+        <label class="check-item"><input type="checkbox" /> M05 Nhân viên, M06 Xếp ca, S06 Lịch cá nhân</label>
+        <label class="check-item"><input type="checkbox" /> M08 Báo cáo thống kê &amp; Hồ sơ cá nhân</label>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
