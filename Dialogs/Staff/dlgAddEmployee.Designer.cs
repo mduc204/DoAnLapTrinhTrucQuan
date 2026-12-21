@@ -1,4 +1,6 @@
-﻿namespace DoAnLapTrinhTrucQuan.Forms
+﻿using DoAnLapTrinhTrucQuan.Helpers;
+
+namespace DoAnLapTrinhTrucQuan.Forms
 {
     partial class dlgAddEmployee
     {
@@ -28,6 +30,11 @@
         /// </summary>
         private void InitializeComponent()
         {
+            pnlCard = new RoundedPanel();
+            pnlCard.SuspendLayout();
+            lbTieudeIcon = new Label();
+            divider1 = new Panel();
+            divider2 = new Panel();
             pnlFooter = new Panel();
             btnSave = new Helpers.RoundedButton();
             btnHuy = new Helpers.RoundedButton();
@@ -73,10 +80,10 @@
             pnlFooter.Controls.Add(btnSave);
             pnlFooter.Controls.Add(btnHuy);
             pnlFooter.Dock = DockStyle.Bottom;
-            pnlFooter.Location = new Point(0, 716);
+            pnlFooter.Location = new Point(12, 486);
             pnlFooter.Name = "pnlFooter";
-            pnlFooter.Size = new Size(632, 84);
-            pnlFooter.TabIndex = 0;
+            pnlFooter.Size = new Size(580, 70);
+            pnlFooter.TabIndex = 2;
             // 
             // btnSave
             // 
@@ -94,16 +101,18 @@
             // 
             // btnHuy
             // 
-            btnHuy.BackColor = Color.FromArgb(255, 224, 216);
-            btnHuy.FlatAppearance.BorderSize = 0;
-            btnHuy.FlatStyle = FlatStyle.Flat;
-            btnHuy.Font = new Font("Segoe UI", 10.8F, FontStyle.Bold, GraphicsUnit.Point, 0);
-            btnHuy.ForeColor = Color.FromArgb(62, 39, 35);
-            btnHuy.Location = new Point(494, 19);
+            btnHuy.BackColor = Color.FromArgb(240, 236, 232);
+            btnHuy.BorderColor = Color.FromArgb(200, 190, 180);
+            btnHuy.BorderWidth = 1;
+            btnHuy.Cursor = Cursors.Hand;
+            btnHuy.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+            btnHuy.ForeColor = Color.FromArgb(111, 78, 55);
+            btnHuy.HoverColor = Color.FromArgb(225, 218, 210);
+            btnHuy.Location = new Point(302, 18);
             btnHuy.Name = "btnHuy";
-            btnHuy.Size = new Size(116, 46);
+            btnHuy.Size = new Size(110, 38);
             btnHuy.TabIndex = 3;
-            btnHuy.Text = "Hủy";
+            btnHuy.Text = "Hủy bỏ";
             btnHuy.UseVisualStyleBackColor = false;
             // 
             // pnlHeader
@@ -112,17 +121,17 @@
             pnlHeader.Controls.Add(lbPhu);
             pnlHeader.Controls.Add(lbTieude);
             pnlHeader.Dock = DockStyle.Top;
-            pnlHeader.Location = new Point(0, 0);
+            pnlHeader.Location = new Point(12, 12);
             pnlHeader.Name = "pnlHeader";
-            pnlHeader.Size = new Size(632, 103);
+            pnlHeader.Size = new Size(580, 58);
             pnlHeader.TabIndex = 1;
             // 
             // lbPhu
             // 
             lbPhu.AutoSize = true;
             lbPhu.Font = new Font("Segoe UI", 9F, FontStyle.Regular, GraphicsUnit.Point, 0);
-            lbPhu.ForeColor = Color.FromArgb(62, 39, 35);
-            lbPhu.Location = new Point(110, 64);
+            lbPhu.ForeColor = Color.FromArgb(126, 110, 101);
+            lbPhu.Location = new Point(9, 31);
             lbPhu.Name = "lbPhu";
             lbPhu.Size = new Size(287, 20);
             lbPhu.TabIndex = 1;
@@ -131,9 +140,9 @@
             // lbTieude
             // 
             lbTieude.AutoSize = true;
-            lbTieude.Font = new Font("Segoe UI Semibold", 14F, FontStyle.Bold);
-            lbTieude.ForeColor = Color.FromArgb(62, 39, 35);
-            lbTieude.Location = new Point(110, 23);
+            lbTieude.Font = new Font("Segoe UI", 13.5F, FontStyle.Bold);
+            lbTieude.ForeColor = Color.FromArgb(44, 30, 20);
+            lbTieude.Location = new Point(36, 4);
             lbTieude.Name = "lbTieude";
             lbTieude.Size = new Size(238, 32);
             lbTieude.TabIndex = 0;
@@ -141,13 +150,14 @@
             // 
             // pnlBody
             // 
+            pnlBody.BackColor = Color.White;
             pnlBody.Controls.Add(tlpForm);
             pnlBody.Dock = DockStyle.Fill;
-            pnlBody.Location = new Point(0, 103);
+            pnlBody.Location = new Point(12, 70);
             pnlBody.Name = "pnlBody";
-            pnlBody.Padding = new Padding(28, 8, 28, 8);
-            pnlBody.Size = new Size(632, 613);
-            pnlBody.TabIndex = 2;
+            pnlBody.Padding = new Padding(5, 6, 5, 6);
+            pnlBody.Size = new Size(580, 416);
+            pnlBody.TabIndex = 0;
             // 
             // tlpForm
             // 
@@ -173,8 +183,8 @@
             tlpForm.Controls.Add(pnlUsername, 0, 12);
             tlpForm.Controls.Add(pnlPassword, 1, 12);
             tlpForm.Dock = DockStyle.Fill;
-            tlpForm.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
-            tlpForm.Location = new Point(28, 8);
+            tlpForm.Font = new Font("Segoe UI", 10F);
+            tlpForm.Location = new Point(5, 6);
             tlpForm.Name = "tlpForm";
             tlpForm.RowCount = 13;
             tlpForm.RowStyles.Add(new RowStyle(SizeType.Absolute, 36F));
@@ -197,8 +207,8 @@
             // 
             lbNgaynhanviec.AutoSize = true;
             lbNgaynhanviec.Dock = DockStyle.Fill;
-            lbNgaynhanviec.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold);
-            lbNgaynhanviec.ForeColor = Color.FromArgb(62, 39, 35);
+            lbNgaynhanviec.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+            lbNgaynhanviec.ForeColor = Color.FromArgb(44, 30, 20);
             lbNgaynhanviec.Location = new Point(291, 0);
             lbNgaynhanviec.Name = "lbNgaynhanviec";
             lbNgaynhanviec.Size = new Size(282, 42);
@@ -210,8 +220,8 @@
             // 
             lbManv.AutoSize = true;
             lbManv.Dock = DockStyle.Fill;
-            lbManv.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold);
-            lbManv.ForeColor = Color.FromArgb(62, 39, 35);
+            lbManv.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+            lbManv.ForeColor = Color.FromArgb(44, 30, 20);
             lbManv.Location = new Point(3, 0);
             lbManv.Name = "lbManv";
             lbManv.Size = new Size(282, 42);
@@ -221,15 +231,16 @@
             // 
             // tbManv
             // 
-            tbManv.BackColor = Color.FromArgb(255, 241, 237);
+            tbManv.BackColor = Color.FromArgb(250, 246, 240);
             tbManv.Dock = DockStyle.Fill;
-            tbManv.Font = new Font("Segoe UI Semibold", 11F, FontStyle.Bold);
+            tbManv.Font = new Font("Segoe UI", 10F);
             tbManv.ForeColor = Color.FromArgb(44, 22, 14);
             tbManv.Location = new Point(3, 45);
             tbManv.Name = "tbManv";
             tbManv.ReadOnly = true;
             tbManv.Size = new Size(282, 32);
             tbManv.TabIndex = 7;
+            tbManv.TabStop = false;
             // 
             // dateTimePicker1
             // 
@@ -246,8 +257,8 @@
             // 
             label1.AutoSize = true;
             label1.Dock = DockStyle.Fill;
-            label1.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold);
-            label1.ForeColor = Color.FromArgb(62, 39, 35);
+            label1.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+            label1.ForeColor = Color.FromArgb(44, 30, 20);
             label1.Location = new Point(3, 94);
             label1.Name = "label1";
             label1.Size = new Size(282, 42);
@@ -271,7 +282,7 @@
             // 
             tbHoten.BackColor = SystemColors.Window;
             tbHoten.Dock = DockStyle.Fill;
-            tbHoten.Font = new Font("Segoe UI Semibold", 13F, FontStyle.Bold);
+            tbHoten.Font = new Font("Segoe UI", 10F);
             tbHoten.Location = new Point(0, 0);
             tbHoten.Margin = new Padding(0);
             tbHoten.Name = "tbHoten";
@@ -283,13 +294,13 @@
             // 
             label2.AutoSize = true;
             label2.Dock = DockStyle.Fill;
-            label2.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold);
-            label2.ForeColor = Color.FromArgb(62, 39, 35);
+            label2.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+            label2.ForeColor = Color.FromArgb(44, 30, 20);
             label2.Location = new Point(3, 176);
             label2.Name = "label2";
             label2.Size = new Size(282, 42);
             label2.TabIndex = 5;
-            label2.Text = "Số điện thoại";
+            label2.Text = "Số điện thoại (*)";
             label2.TextAlign = ContentAlignment.BottomLeft;
             // 
             // tbSDT
@@ -297,7 +308,7 @@
             tbSDT.BackColor = SystemColors.Window;
             tlpForm.SetColumnSpan(tbSDT, 2);
             tbSDT.Dock = DockStyle.Fill;
-            tbSDT.Font = new Font("Segoe UI Semibold", 11F, FontStyle.Bold);
+            tbSDT.Font = new Font("Segoe UI", 10F);
             tbSDT.Location = new Point(3, 222);
             tbSDT.Margin = new Padding(3, 4, 3, 4);
             tbSDT.Name = "tbSDT";
@@ -309,8 +320,8 @@
             // 
             label3.AutoSize = true;
             label3.Dock = DockStyle.Fill;
-            label3.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold);
-            label3.ForeColor = Color.FromArgb(62, 39, 35);
+            label3.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+            label3.ForeColor = Color.FromArgb(44, 30, 20);
             label3.Location = new Point(3, 258);
             label3.Name = "label3";
             label3.Size = new Size(282, 42);
@@ -323,7 +334,7 @@
             textBox1.BackColor = SystemColors.Window;
             tlpForm.SetColumnSpan(textBox1, 2);
             textBox1.Dock = DockStyle.Fill;
-            textBox1.Font = new Font("Segoe UI Semibold", 11F, FontStyle.Bold);
+            textBox1.Font = new Font("Segoe UI", 10F);
             textBox1.Location = new Point(3, 304);
             textBox1.Margin = new Padding(3, 4, 3, 4);
             textBox1.Name = "textBox1";
@@ -335,8 +346,8 @@
             // 
             lbVaitro.AutoSize = true;
             lbVaitro.Dock = DockStyle.Fill;
-            lbVaitro.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold);
-            lbVaitro.ForeColor = Color.FromArgb(62, 39, 35);
+            lbVaitro.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+            lbVaitro.ForeColor = Color.FromArgb(44, 30, 20);
             lbVaitro.Location = new Point(3, 340);
             lbVaitro.Name = "lbVaitro";
             lbVaitro.Size = new Size(282, 42);
@@ -360,8 +371,8 @@
             // 
             lbTaikhoanbaomat.AutoSize = true;
             lbTaikhoanbaomat.Dock = DockStyle.Fill;
-            lbTaikhoanbaomat.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold);
-            lbTaikhoanbaomat.ForeColor = Color.FromArgb(62, 39, 35);
+            lbTaikhoanbaomat.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+            lbTaikhoanbaomat.ForeColor = Color.FromArgb(44, 30, 20);
             lbTaikhoanbaomat.Location = new Point(3, 434);
             lbTaikhoanbaomat.Name = "lbTaikhoanbaomat";
             lbTaikhoanbaomat.Size = new Size(282, 45);
@@ -373,8 +384,8 @@
             // 
             label4.AutoSize = true;
             label4.Dock = DockStyle.Fill;
-            label4.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold);
-            label4.ForeColor = Color.FromArgb(62, 39, 35);
+            label4.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+            label4.ForeColor = Color.FromArgb(44, 30, 20);
             label4.Location = new Point(3, 479);
             label4.Name = "label4";
             label4.Size = new Size(282, 45);
@@ -386,8 +397,8 @@
             // 
             label5.AutoSize = true;
             label5.Dock = DockStyle.Fill;
-            label5.Font = new Font("Segoe UI Semibold", 12F, FontStyle.Bold);
-            label5.ForeColor = Color.FromArgb(62, 39, 35);
+            label5.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+            label5.ForeColor = Color.FromArgb(44, 30, 20);
             label5.Location = new Point(291, 479);
             label5.Name = "label5";
             label5.Size = new Size(282, 45);
@@ -410,7 +421,7 @@
             // 
             tbTendangnhap.BackColor = SystemColors.Window;
             tbTendangnhap.Dock = DockStyle.Fill;
-            tbTendangnhap.Font = new Font("Segoe UI Semibold", 11F, FontStyle.Bold);
+            tbTendangnhap.Font = new Font("Segoe UI", 10F);
             tbTendangnhap.Location = new Point(0, 0);
             tbTendangnhap.Margin = new Padding(0);
             tbTendangnhap.Name = "tbTendangnhap";
@@ -433,7 +444,7 @@
             // 
             tbMatkhau.BackColor = SystemColors.Window;
             tbMatkhau.Dock = DockStyle.Fill;
-            tbMatkhau.Font = new Font("Segoe UI Semibold", 11F, FontStyle.Bold);
+            tbMatkhau.Font = new Font("Segoe UI", 10F);
             tbMatkhau.Location = new Point(0, 0);
             tbMatkhau.Margin = new Padding(0);
             tbMatkhau.Name = "tbMatkhau";
@@ -477,6 +488,8 @@
             MaximizeBox = false;
             MinimizeBox = false;
             Name = "FrmThemNhanVien";
+            ShowIcon = false;
+            ShowInTaskbar = false;
             StartPosition = FormStartPosition.CenterParent;
             Text = "Thêm nhân viên mới";
             pnlFooter.ResumeLayout(false);
@@ -491,6 +504,8 @@
             pnlUsername.PerformLayout();
             pnlPassword.ResumeLayout(false);
             pnlPassword.PerformLayout();
+            pnlCard.ResumeLayout(false);
+            pnlCard.PerformLayout();
             ResumeLayout(false);
         }
 

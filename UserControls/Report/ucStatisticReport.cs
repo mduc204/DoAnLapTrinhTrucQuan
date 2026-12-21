@@ -214,6 +214,8 @@ namespace DoAnLapTrinhTrucQuan
             }
         }
 
+        internal void RefreshData() => LoadReport(activeTab);
+
         private void LoadReport(string key)
         {
             ReportSnapshot data;

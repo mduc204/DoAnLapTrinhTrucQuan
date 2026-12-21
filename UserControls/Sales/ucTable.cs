@@ -205,6 +205,8 @@ namespace DoAnLapTrinhTrucQuan
             RefreshArea(name);
         }
 
+        internal void RefreshData() => RefreshArea(activeFilter);
+
         private void RefreshArea(string name, string? code = null)
         {
             if (!SalesDAL.Run(LoadStoredTables)) return;

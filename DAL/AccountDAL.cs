@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Data;
 using Microsoft.Data.SqlClient;
 using DoAnLapTrinhTrucQuan.Helpers;
@@ -144,26 +144,6 @@ namespace DoAnLapTrinhTrucQuan.DAL
             return dt.Rows.Count > 0 ? MapEmployee(dt.Rows[0]) : null;
         }
 
-        public EmployeeAccount? GetByUsernameAndContact(string username, string contact)
-        {
-            const string sql = @"
-                SELECT e.EmployeeId, e.Code, e.FullName, e.Username, e.PasswordHash,
-                       e.Phone, e.Email, e.BirthDate, e.Address, e.HireDate,
-                       e.RoleId, r.Name AS RoleName, e.IsActive
-                FROM Employee e
-                INNER JOIN Role r ON e.RoleId = r.RoleId
-                WHERE e.Username = @Username
-                  AND (e.Email = @Contact OR e.Phone = @Contact)";
-
-            DataTable dt = DbHelper.ExecuteQuery(sql, new[]
-            {
-                new SqlParameter("@Username", username.Trim()),
-                new SqlParameter("@Contact", contact.Trim())
-            });
-
-            return dt.Rows.Count > 0 ? MapEmployee(dt.Rows[0]) : null;
-        }
-
         public bool ExistsPhoneOrEmailForOther(int employeeId, string phone, string email, out string conflictField)
         {
             conflictField = string.Empty;
@@ -239,6 +219,14 @@ namespace DoAnLapTrinhTrucQuan.DAL
             return rows > 0;
         }
 
+        public int CountShifts(int employeeId, DateTime start, DateTime end) =>
+            Convert.ToInt32(DbHelper.ExecuteScalar("""
+                SELECT COUNT(*) FROM dbo.ShiftAssignment
+                WHERE EmployeeId = @id AND WorkDate >= @start AND WorkDate < @end
+                    AND Status <> 'Absent'
+                """, [new SqlParameter("@id", employeeId), new SqlParameter("@start", start),
+                      new SqlParameter("@end", end)]));
+
         public string GetShiftSummary(int employeeId)
         {
             const string sql = @"
@@ -261,87 +249,6 @@ namespace DoAnLapTrinhTrucQuan.DAL
             TimeSpan start = (TimeSpan)r["StartTime"];
             TimeSpan end = (TimeSpan)r["EndTime"];
             return $"Ca {shiftName.ToLower()} ({start:hh\\:mm} - {end:hh\\:mm})";
-        }
-
-        public void InvalidateUnusedOtps(int employeeId)
-        {
-            const string sql = @"
-                UPDATE PasswordResetOtp
-                SET IsUsed = 1
-                WHERE EmployeeId = @EmployeeId AND IsUsed = 0";
-
-            DbHelper.ExecuteNonQuery(sql, new[]
-            {
-                new SqlParameter("@EmployeeId", employeeId)
-            });
-        }
-
-        public void CreateOtp(int employeeId, string otpHash, DateTime expiresAt)
-        {
-            const string sql = @"
-                INSERT INTO PasswordResetOtp (EmployeeId, OtpCode, ExpiresAt, AttemptCount, IsUsed)
-                VALUES (@EmployeeId, @OtpCode, @ExpiresAt, 0, 0)";
-
-            DbHelper.ExecuteNonQuery(sql, new[]
-            {
-                new SqlParameter("@EmployeeId", employeeId),
-                new SqlParameter("@OtpCode", otpHash),
-                new SqlParameter("@ExpiresAt", expiresAt)
-            });
-        }
-
-        public PasswordResetOtp? GetLatestActiveOtp(int employeeId)
-        {
-            const string sql = @"
-                SELECT TOP 1 OtpId, EmployeeId, OtpCode, ExpiresAt, AttemptCount, IsUsed, CreatedAt
-                FROM PasswordResetOtp
-                WHERE EmployeeId = @EmployeeId AND IsUsed = 0
-                ORDER BY CreatedAt DESC, OtpId DESC";
-
-            DataTable dt = DbHelper.ExecuteQuery(sql, new[]
-            {
-                new SqlParameter("@EmployeeId", employeeId)
-            });
-
-            if (dt.Rows.Count == 0) return null;
-
-            DataRow r = dt.Rows[0];
-            return new PasswordResetOtp
-            {
-                OtpId = Convert.ToInt32(r["OtpId"]),
-                EmployeeId = Convert.ToInt32(r["EmployeeId"]),
-                OtpCode = r["OtpCode"]?.ToString() ?? string.Empty,
-                ExpiresAt = Convert.ToDateTime(r["ExpiresAt"]),
-                AttemptCount = Convert.ToInt32(r["AttemptCount"]),
-                IsUsed = Convert.ToBoolean(r["IsUsed"]),
-                CreatedAt = Convert.ToDateTime(r["CreatedAt"])
-            };
-        }
-
-        public void IncrementOtpAttempt(int otpId)
-        {
-            const string sql = @"
-                UPDATE PasswordResetOtp
-                SET AttemptCount = AttemptCount + 1
-                WHERE OtpId = @OtpId";
-
-            DbHelper.ExecuteNonQuery(sql, new[]
-            {
-                new SqlParameter("@OtpId", otpId)
-            });
-        }
-
-        public void MarkOtpUsed(int otpId)
-        {
-            const string sql = @"
-                UPDATE PasswordResetOtp
-                SET IsUsed = 1
-                WHERE OtpId = @OtpId";
-
-            DbHelper.ExecuteNonQuery(sql, new[]
-            {
-                new SqlParameter("@OtpId", otpId)
-            });
         }
     }
 }

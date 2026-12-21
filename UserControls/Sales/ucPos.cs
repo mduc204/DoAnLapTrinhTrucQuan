@@ -15,9 +15,12 @@ public partial class ucPos : UserControl
     private readonly DoAnLapTrinhTrucQuan.BLL.PaymentBLL _paymentBLL = new();
     private readonly InvoiceBLL _invoiceBLL = new();
     internal string Cashier { get; set; } = Environment.UserName;
-    internal void Reload(IReadOnlyList<DiningTable> tables)
+    internal void Reload(IReadOnlyList<DiningTable> tables, SalesDAL.OrderData data)
     {
-        SalesDAL.LoadOrders(tables, _takeaway, _payments, _cancelled);
+        foreach (var table in tables)
+            table.Order = data.Open.GetValueOrDefault(table.Id);
+        _takeaway.Order = data.Open.GetValueOrDefault(string.Empty);
+        _history = data.History;
         foreach (var table in _drafts.Keys.ToArray())
             if ((!tables.Contains(table) && table != _takeaway) ||
                 _drafts[table].Revision != (table.Order?.Revision ?? 0) ||
@@ -27,18 +30,14 @@ public partial class ucPos : UserControl
 
     private readonly DiningTable _takeaway = new("Mang về", 0, Area.Indoor, TableState.Empty);
     private readonly Dictionary<DiningTable, Order> _drafts = [];
-    private readonly List<Invoice> _payments = [];
-    private readonly List<SalesRecord> _cancelled = [];
-    internal IReadOnlyList<Invoice> Invoices => _payments;
+    private List<SalesRecord> _history = [];
 
     internal IEnumerable<SalesRecord> GetOrders(IEnumerable<DiningTable> tables)
     {
         foreach (var table in tables.Append(_takeaway))
             if (table.Order is { } order)
                 yield return new SalesRecord(order, TableName(table), table, "Chưa thu");
-        foreach (var invoice in _payments)
-            yield return new SalesRecord(invoice.Order, invoice.Table, null, "Đã thanh toán");
-        foreach (var record in _cancelled)
+        foreach (var record in _history)
             yield return record;
     }
 
@@ -47,7 +46,7 @@ public partial class ucPos : UserControl
         var table = record.ActiveTable;
         if (table is null || table.Order?.Code != record.Order.Code) return;
         if (!SalesDAL.Run(() => SalesDAL.Save(record.Order, table == _takeaway ? null : table.Id, 1))) return;
-        _cancelled.Add(record with { ActiveTable = null, PaymentStatus = "Đã hủy", Cancelled = true });
+        _history.Add(record with { ActiveTable = null, PaymentStatus = "Đã hủy", Cancelled = true });
         _drafts.Remove(table);
         table.Order = null;
         table.State = table == _takeaway ? TableState.Empty : TableState.Cleaning;
@@ -114,7 +113,7 @@ public partial class ucPos : UserControl
         dgvCart.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
         dgvCart.ColumnHeadersDefaultCellStyle.Padding = new Padding(0, 4, 0, 4);
         dgvCart.RowTemplate.MinimumHeight = 50;
-        dgvCart.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.AllCellsExceptHeaders;
+        dgvCart.AutoSizeRowsMode = DataGridViewAutoSizeRowsMode.DisplayedCellsExceptHeaders;
         dgvCart.DefaultCellStyle.WrapMode = DataGridViewTriState.True;
         cboService.Format += (_, args) => { if (args.ListItem is DiningTable t) args.Value = TableName(t); };
         cboService.FormattingEnabled = true;
@@ -149,18 +148,21 @@ public partial class ucPos : UserControl
 
     private string TableName(DiningTable table) => table == _takeaway ? "Mang về" : $"Tại quán · Bàn {table.Id}";
 
-    internal void OpenSale(IReadOnlyList<DiningTable> tables, DiningTable? requested)
+    internal void OpenSale(IReadOnlyList<DiningTable> tables, DiningTable? requested, DataTable productRows, string nextCode)
     {
-        var productRows = SalesDAL.Products();
-        Products = productRows.AsEnumerable()
+        var products = productRows.AsEnumerable()
             .Select(row => new Product(row["ProductId"].ToString() ?? string.Empty,
                 row["ProductName"].ToString() ?? string.Empty, row["CategoryName"].ToString() ?? string.Empty,
                 Convert.ToDecimal(row["Price"]), "☕"))
             .ToArray();
-        cboCategory.Items.Clear();
-        cboCategory.Items.Add("Tất cả món");
-        cboCategory.Items.AddRange(Products.Select(p => p.Category).Distinct().ToArray());
-        cboCategory.SelectedIndex = 0;
+        if (!Products.SequenceEqual(products) || cboCategory.Items.Count == 0)
+        {
+            Products = products;
+            cboCategory.Items.Clear();
+            cboCategory.Items.Add("Tất cả món");
+            cboCategory.Items.AddRange(Products.Select(p => p.Category).Distinct().ToArray());
+            cboCategory.SelectedIndex = 0;
+        }
         var choices = tables.Where(t => t.State is TableState.Serving or TableState.Empty).Append(_takeaway).ToArray();
         _loading = true;
         cboService.Items.Clear();
@@ -169,15 +171,14 @@ public partial class ucPos : UserControl
         if (selected is null || !choices.Contains(selected)) selected = choices[0];
         cboService.SelectedItem = selected;
         _loading = false;
-        if (!SalesDAL.Run(() => LoadOrder(selected)))
-            return;
+        LoadOrder(selected, nextCode);
     }
 
-    private void LoadOrder(DiningTable table)
+    private void LoadOrder(DiningTable table, string? nextCode = null)
     {
         _table = table;
         if (!_drafts.ContainsKey(table))
-            _drafts[table] = table.Order ?? new Order(SalesDAL.NextCode(), DateTime.Now.ToString("HH:mm"), table == _takeaway ? 0 : 1, []);
+            _drafts[table] = table.Order ?? new Order(nextCode ?? SalesDAL.NextCode(), DateTime.Now.ToString("HH:mm"), table == _takeaway ? 0 : 1, []);
         RenderCart();
     }
 
@@ -244,8 +245,16 @@ public partial class ucPos : UserControl
     {
         int width = flpProducts.ClientSize.Width - SystemInformation.VerticalScrollBarWidth;
         int columns = Math.Max(1, width / 192);
-        foreach (Panel card in flpProducts.Controls.OfType<Panel>())
-            card.Width = Math.Max(144, width / columns - card.Margin.Horizontal);
+        flpProducts.SuspendLayout();
+        try
+        {
+            foreach (Panel card in flpProducts.Controls.OfType<Panel>())
+                card.Width = Math.Max(144, width / columns - card.Margin.Horizontal);
+        }
+        finally
+        {
+            flpProducts.ResumeLayout(true);
+        }
     }
 
     private void AddProduct(Product product)

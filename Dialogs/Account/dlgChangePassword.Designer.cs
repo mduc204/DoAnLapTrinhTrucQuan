@@ -1,3 +1,5 @@
+using DoAnLapTrinhTrucQuan.Helpers;
+
 namespace DoAnLapTrinhTrucQuan
 {
     partial class dlgChangePassword
@@ -5,32 +7,29 @@ namespace DoAnLapTrinhTrucQuan
         private System.ComponentModel.IContainer components = null;
 
         // ── Controls ─────────────────────────────────────────────────────
-        private System.Windows.Forms.Panel pnlHeader;
         private System.Windows.Forms.Label lblTitle;
-        private System.Windows.Forms.Button btnClose;
 
-        private System.Windows.Forms.Panel pnlInfo;
         private System.Windows.Forms.Label lblInfoText;
 
         // Current password row
         private System.Windows.Forms.Panel pnlRowCurrent;
         private System.Windows.Forms.Label lblCurrentPwd;
         private System.Windows.Forms.LinkLabel lnkForgot;
-        private System.Windows.Forms.Panel pnlCurrentInput;
+        private RoundedPanel pnlCurrentInput;
         private System.Windows.Forms.TextBox txtCurrentPassword;
         private System.Windows.Forms.Button btnEye1;
         private System.Windows.Forms.Label lblErrorCurrent;
 
         // New password row
         private System.Windows.Forms.Label lblNewPwd;
-        private System.Windows.Forms.Panel pnlNewInput;
+        private RoundedPanel pnlNewInput;
         private System.Windows.Forms.TextBox txtNewPassword;
         private System.Windows.Forms.Button btnEye2;
         private System.Windows.Forms.Label lblErrorNew;
 
         // Confirm row
         private System.Windows.Forms.Label lblConfirmPwd;
-        private System.Windows.Forms.Panel pnlConfirmInput;
+        private RoundedPanel pnlConfirmInput;
         private System.Windows.Forms.TextBox txtConfirmPassword;
         private System.Windows.Forms.Button btnEye3;
         private System.Windows.Forms.Label lblErrorConfirm;
@@ -49,392 +48,408 @@ namespace DoAnLapTrinhTrucQuan
 
         private void InitializeComponent()
         {
-            pnlHeader = new Panel();
-            lblTitle = new Label();
-            btnClose = new Button();
-            pnlInfo = new Panel();
-            lblInfoText = new Label();
-            pnlRowCurrent = new Panel();
-            lnkForgot = new LinkLabel();
-            lblCurrentPwd = new Label();
-            pnlCurrentInput = new Panel();
-            txtCurrentPassword = new TextBox();
-            btnEye1 = new Button();
-            lblErrorCurrent = new Label();
-            lblNewPwd = new Label();
-            pnlNewInput = new Panel();
-            txtNewPassword = new TextBox();
-            btnEye2 = new Button();
-            lblErrorNew = new Label();
-            lblConfirmPwd = new Label();
-            pnlConfirmInput = new Panel();
-            txtConfirmPassword = new TextBox();
-            btnEye3 = new Button();
-            lblErrorConfirm = new Label();
-            lblMatchMessage = new Label();
-            btnCancelChange = new DoAnLapTrinhTrucQuan.Helpers.RoundedButton();
-            btnConfirmChange = new DoAnLapTrinhTrucQuan.Helpers.RoundedButton();
-            pnlHeader.SuspendLayout();
-            pnlInfo.SuspendLayout();
-            pnlRowCurrent.SuspendLayout();
-            pnlCurrentInput.SuspendLayout();
-            pnlNewInput.SuspendLayout();
-            pnlConfirmInput.SuspendLayout();
-            SuspendLayout();
-            // 
-            // pnlHeader
-            // 
-            pnlHeader.BackColor = Color.White;
-            pnlHeader.Controls.Add(lblTitle);
-            pnlHeader.Controls.Add(btnClose);
-            pnlHeader.Dock = DockStyle.Top;
-            pnlHeader.Location = new Point(0, 0);
-            pnlHeader.Name = "pnlHeader";
-            pnlHeader.Padding = new Padding(20, 0, 8, 0);
-            pnlHeader.Size = new Size(520, 56);
-            pnlHeader.TabIndex = 0;
+            pnlCard = new RoundedPanel();
+            pnlCard.SuspendLayout();
+            titleIcon = new Label();
+            divider1 = new Panel();
+            divider2 = new Panel();
+            this.lblTitle = new System.Windows.Forms.Label();
+            this.lblInfoText = new System.Windows.Forms.Label();
+            this.pnlRowCurrent = new System.Windows.Forms.Panel();
+            this.lblCurrentPwd = new System.Windows.Forms.Label();
+            this.lnkForgot = new System.Windows.Forms.LinkLabel();
+            this.pnlCurrentInput = new RoundedPanel();
+            this.txtCurrentPassword = new System.Windows.Forms.TextBox();
+            this.btnEye1 = new System.Windows.Forms.Button();
+            this.lblErrorCurrent = new System.Windows.Forms.Label();
+            this.lblNewPwd = new System.Windows.Forms.Label();
+            this.pnlNewInput = new RoundedPanel();
+            this.txtNewPassword = new System.Windows.Forms.TextBox();
+            this.btnEye2 = new System.Windows.Forms.Button();
+            this.lblErrorNew = new System.Windows.Forms.Label();
+            this.lblConfirmPwd = new System.Windows.Forms.Label();
+            this.pnlConfirmInput = new RoundedPanel();
+            this.txtConfirmPassword = new System.Windows.Forms.TextBox();
+            this.btnEye3 = new System.Windows.Forms.Button();
+            this.lblErrorConfirm = new System.Windows.Forms.Label();
+            this.lblMatchMessage = new System.Windows.Forms.Label();
+            this.btnCancelChange = new DoAnLapTrinhTrucQuan.Helpers.RoundedButton();
+            this.btnConfirmChange = new DoAnLapTrinhTrucQuan.Helpers.RoundedButton();
+
+            this.pnlRowCurrent.SuspendLayout();
+            this.pnlCurrentInput.SuspendLayout();
+            this.pnlNewInput.SuspendLayout();
+            this.pnlConfirmInput.SuspendLayout();
+            this.SuspendLayout();
+
+            //
+
             // 
             // lblTitle
             // 
-            lblTitle.Dock = DockStyle.Fill;
-            lblTitle.Font = new Font("Segoe UI", 13F, FontStyle.Bold);
-            lblTitle.ForeColor = Color.FromArgb(60, 40, 20);
-            lblTitle.Location = new Point(20, 0);
-            lblTitle.Name = "lblTitle";
-            lblTitle.Size = new Size(452, 56);
-            lblTitle.TabIndex = 0;
-            lblTitle.Text = "Đổi mật khẩu tài khoản";
-            lblTitle.TextAlign = ContentAlignment.MiddleLeft;
-            // 
-            // btnClose
-            // 
-            btnClose.BackColor = Color.White;
-            btnClose.Cursor = Cursors.Hand;
-            btnClose.Dock = DockStyle.Right;
-            btnClose.FlatAppearance.BorderSize = 0;
-            btnClose.FlatStyle = FlatStyle.Flat;
-            btnClose.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
-            btnClose.ForeColor = Color.FromArgb(100, 80, 60);
-            btnClose.Location = new Point(472, 0);
-            btnClose.Name = "btnClose";
-            btnClose.Size = new Size(40, 56);
-            btnClose.TabIndex = 1;
-            btnClose.Text = "×";
-            btnClose.UseVisualStyleBackColor = false;
-            btnClose.Click += btnClose_Click;
-            // 
-            // pnlInfo
-            // 
-            pnlInfo.BackColor = Color.FromArgb(240, 249, 255);
-            pnlInfo.Controls.Add(lblInfoText);
-            pnlInfo.Location = new Point(20, 64);
-            pnlInfo.Name = "pnlInfo";
-            pnlInfo.Size = new Size(476, 52);
-            pnlInfo.TabIndex = 1;
+            pnlCard.Controls.Add(lblTitle);
+            pnlCard.Controls.Add(lblInfoText);
+            titleIcon.Font = new Font("Segoe MDL2 Assets", 13F);
+            titleIcon.Location = new Point(20, 16);
+            titleIcon.Size = new Size(25, 25);
+            titleIcon.Text = "\uE72E";
+            titleIcon.TextAlign = ContentAlignment.MiddleCenter;
+            pnlCard.Controls.Add(titleIcon);
+            this.lblTitle.Font = new System.Drawing.Font("Segoe UI", 13.5F, System.Drawing.FontStyle.Bold);
+            this.lblTitle.ForeColor = System.Drawing.Color.FromArgb(44, 30, 20);
+            this.lblTitle.Location = new System.Drawing.Point(48, 16);
+            this.lblTitle.Name = "lblTitle";
+            this.lblTitle.Size = new System.Drawing.Size(448, 25);
+            this.lblTitle.TabIndex = 0;
+            this.lblTitle.Text = "Đổi mật khẩu tài khoản";
+            this.lblTitle.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+
+            //
+
+            //
+
             // 
             // lblInfoText
             // 
-            lblInfoText.Dock = DockStyle.Fill;
-            lblInfoText.Font = new Font("Segoe UI", 9F);
-            lblInfoText.ForeColor = Color.FromArgb(30, 100, 160);
-            lblInfoText.Location = new Point(0, 0);
-            lblInfoText.Name = "lblInfoText";
-            lblInfoText.Padding = new Padding(8, 0, 8, 0);
-            lblInfoText.Size = new Size(476, 52);
-            lblInfoText.TabIndex = 0;
-            lblInfoText.Text = "⚹  Mật khẩu mới phải có tối thiểu 8 ký tự, bao gồm chữ hoa, chữ thường và chữ số.";
-            lblInfoText.TextAlign = ContentAlignment.MiddleLeft;
+            this.lblInfoText.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.lblInfoText.ForeColor = System.Drawing.Color.FromArgb(126, 110, 101);
+            this.lblInfoText.Location = new System.Drawing.Point(21, 43);
+            this.lblInfoText.Name = "lblInfoText";
+            this.lblInfoText.Size = new System.Drawing.Size(476, 18);
+            this.lblInfoText.TabIndex = 0;
+            this.lblInfoText.Text = "Mật khẩu mới cần ít nhất 8 ký tự, gồm chữ hoa và số.";
+            this.lblInfoText.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+
             // 
             // pnlRowCurrent
             // 
-            pnlRowCurrent.Controls.Add(lnkForgot);
-            pnlRowCurrent.Controls.Add(lblCurrentPwd);
-            pnlRowCurrent.Location = new Point(20, 128);
-            pnlRowCurrent.Name = "pnlRowCurrent";
-            pnlRowCurrent.Size = new Size(476, 22);
-            pnlRowCurrent.TabIndex = 2;
-            // 
-            // lnkForgot
-            // 
-            lnkForgot.Dock = DockStyle.Fill;
-            lnkForgot.Font = new Font("Segoe UI", 9F);
-            lnkForgot.LinkColor = Color.FromArgb(100, 70, 40);
-            lnkForgot.Location = new Point(240, 0);
-            lnkForgot.Name = "lnkForgot";
-            lnkForgot.Size = new Size(236, 22);
-            lnkForgot.TabIndex = 1;
-            lnkForgot.TabStop = true;
-            lnkForgot.Text = "Quên mật khẩu?";
-            lnkForgot.TextAlign = ContentAlignment.MiddleRight;
+            this.pnlRowCurrent.Controls.Add(this.lnkForgot);
+            this.pnlRowCurrent.Controls.Add(this.lblCurrentPwd);
+            this.pnlRowCurrent.Location = new System.Drawing.Point(20, 84);
+            this.pnlRowCurrent.Name = "pnlRowCurrent";
+            this.pnlRowCurrent.Size = new System.Drawing.Size(476, 22);
+            this.pnlRowCurrent.TabIndex = 2;
+
             // 
             // lblCurrentPwd
             // 
-            lblCurrentPwd.Dock = DockStyle.Left;
-            lblCurrentPwd.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-            lblCurrentPwd.ForeColor = Color.FromArgb(60, 40, 20);
-            lblCurrentPwd.Location = new Point(0, 0);
-            lblCurrentPwd.Name = "lblCurrentPwd";
-            lblCurrentPwd.Size = new Size(240, 22);
-            lblCurrentPwd.TabIndex = 0;
-            lblCurrentPwd.Text = "Mật khẩu hiện tại *";
-            lblCurrentPwd.TextAlign = ContentAlignment.MiddleLeft;
+            this.lblCurrentPwd.Dock = System.Windows.Forms.DockStyle.Left;
+            this.lblCurrentPwd.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
+            this.lblCurrentPwd.ForeColor = System.Drawing.Color.FromArgb(60, 40, 20);
+            this.lblCurrentPwd.Location = new System.Drawing.Point(0, 0);
+            this.lblCurrentPwd.Name = "lblCurrentPwd";
+            this.lblCurrentPwd.Size = new System.Drawing.Size(240, 22);
+            this.lblCurrentPwd.TabIndex = 0;
+            this.lblCurrentPwd.Text = "Mật khẩu hiện tại *";
+            this.lblCurrentPwd.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+
+            // 
+            // lnkForgot
+            // 
+            this.lnkForgot.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.lnkForgot.Font = new System.Drawing.Font("Segoe UI", 9F);
+            this.lnkForgot.LinkColor = System.Drawing.Color.FromArgb(100, 70, 40);
+            this.lnkForgot.Location = new System.Drawing.Point(240, 0);
+            this.lnkForgot.Name = "lnkForgot";
+            this.lnkForgot.Size = new System.Drawing.Size(236, 22);
+            this.lnkForgot.TabIndex = 1;
+            this.lnkForgot.TabStop = true;
+            this.lnkForgot.LinkClicked += lnkForgot_LinkClicked;
+            this.lnkForgot.Text = "Quên mật khẩu?";
+            this.lnkForgot.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+
             // 
             // pnlCurrentInput
             // 
-            pnlCurrentInput.BorderStyle = BorderStyle.FixedSingle;
-            pnlCurrentInput.Controls.Add(txtCurrentPassword);
-            pnlCurrentInput.Controls.Add(btnEye1);
-            pnlCurrentInput.Location = new Point(20, 156);
-            pnlCurrentInput.Name = "pnlCurrentInput";
-            pnlCurrentInput.Size = new Size(476, 36);
-            pnlCurrentInput.TabIndex = 3;
+            pnlCurrentInput.BorderColor = Color.FromArgb(200, 190, 180);
+            pnlCurrentInput.BorderRadius = 4;
+            pnlCurrentInput.Padding = new Padding(8, 6, 4, 6);
+            this.pnlCurrentInput.Controls.Add(this.txtCurrentPassword);
+            this.pnlCurrentInput.Controls.Add(this.btnEye1);
+            this.pnlCurrentInput.Location = new System.Drawing.Point(20, 112);
+            this.pnlCurrentInput.Name = "txtCurrentPasswordPanel";
+            this.pnlCurrentInput.Size = new System.Drawing.Size(476, 36);
+            this.pnlCurrentInput.TabIndex = 3;
+
             // 
             // txtCurrentPassword
             // 
-            txtCurrentPassword.BorderStyle = BorderStyle.None;
-            txtCurrentPassword.Dock = DockStyle.Fill;
-            txtCurrentPassword.Font = new Font("Segoe UI", 10.5F);
-            txtCurrentPassword.Location = new Point(0, 0);
-            txtCurrentPassword.Name = "txtCurrentPassword";
-            txtCurrentPassword.Size = new Size(438, 19);
-            txtCurrentPassword.TabIndex = 0;
-            txtCurrentPassword.UseSystemPasswordChar = true;
+            this.txtCurrentPassword.BorderStyle = System.Windows.Forms.BorderStyle.None;
+            this.txtCurrentPassword.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.txtCurrentPassword.Font = new System.Drawing.Font("Segoe UI", 10.5F);
+            this.txtCurrentPassword.Location = new System.Drawing.Point(0, 0);
+            this.txtCurrentPassword.Name = "txtCurrentPassword";
+            this.txtCurrentPassword.Padding = new System.Windows.Forms.Padding(4, 0, 0, 0);
+            this.txtCurrentPassword.Size = new System.Drawing.Size(438, 19);
+            this.txtCurrentPassword.TabIndex = 0;
+            this.txtCurrentPassword.UseSystemPasswordChar = true;
+
             // 
             // btnEye1
             // 
-            btnEye1.BackColor = Color.White;
-            btnEye1.Cursor = Cursors.Hand;
-            btnEye1.Dock = DockStyle.Right;
-            btnEye1.FlatAppearance.BorderSize = 0;
-            btnEye1.FlatStyle = FlatStyle.Flat;
-            btnEye1.Location = new Point(438, 0);
-            btnEye1.Name = "btnEye1";
-            btnEye1.Size = new Size(36, 34);
-            btnEye1.TabIndex = 1;
-            btnEye1.Text = "👁";
-            btnEye1.UseVisualStyleBackColor = false;
-            btnEye1.Click += btnEye1_Click;
+            this.btnEye1.BackColor = System.Drawing.Color.White;
+            this.btnEye1.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnEye1.Dock = System.Windows.Forms.DockStyle.Right;
+            this.btnEye1.FlatAppearance.BorderSize = 0;
+            this.btnEye1.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnEye1.Location = new System.Drawing.Point(438, 0);
+            this.btnEye1.Name = "btnEye1";
+            this.btnEye1.Size = new System.Drawing.Size(36, 34);
+            this.btnEye1.TabIndex = 1;
+            btnEye1.Font = new Font("Segoe MDL2 Assets", 12F);
+            btnEye1.AccessibleName = "Hiện mật khẩu";
+            btnEye1.Text = "\uE7B3";
+            this.btnEye1.UseVisualStyleBackColor = false;
+            this.btnEye1.Click += new System.EventHandler(this.btnEye1_Click);
+
             // 
             // lblErrorCurrent
             // 
-            lblErrorCurrent.Font = new Font("Segoe UI", 8.5F);
-            lblErrorCurrent.ForeColor = Color.Firebrick;
-            lblErrorCurrent.Location = new Point(20, 200);
-            lblErrorCurrent.Name = "lblErrorCurrent";
-            lblErrorCurrent.Size = new Size(476, 18);
-            lblErrorCurrent.TabIndex = 4;
-            lblErrorCurrent.Visible = false;
+            this.lblErrorCurrent.Font = new System.Drawing.Font("Segoe UI", 8.5F);
+            this.lblErrorCurrent.ForeColor = System.Drawing.Color.Firebrick;
+            this.lblErrorCurrent.Location = new System.Drawing.Point(20, 156);
+            this.lblErrorCurrent.Name = "lblErrorCurrent";
+            this.lblErrorCurrent.Size = new System.Drawing.Size(476, 18);
+            this.lblErrorCurrent.TabIndex = 4;
+            this.lblErrorCurrent.Visible = false;
+
             // 
             // lblNewPwd
             // 
-            lblNewPwd.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-            lblNewPwd.ForeColor = Color.FromArgb(60, 40, 20);
-            lblNewPwd.Location = new Point(20, 228);
-            lblNewPwd.Name = "lblNewPwd";
-            lblNewPwd.Size = new Size(476, 22);
-            lblNewPwd.TabIndex = 5;
-            lblNewPwd.Text = "Mật khẩu mới *";
+            this.lblNewPwd.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
+            this.lblNewPwd.ForeColor = System.Drawing.Color.FromArgb(60, 40, 20);
+            this.lblNewPwd.Location = new System.Drawing.Point(20, 184);
+            this.lblNewPwd.Name = "lblNewPwd";
+            this.lblNewPwd.Size = new System.Drawing.Size(476, 22);
+            this.lblNewPwd.TabIndex = 5;
+            this.lblNewPwd.Text = "Mật khẩu mới *";
+
             // 
             // pnlNewInput
             // 
-            pnlNewInput.BorderStyle = BorderStyle.FixedSingle;
-            pnlNewInput.Controls.Add(txtNewPassword);
-            pnlNewInput.Controls.Add(btnEye2);
-            pnlNewInput.Location = new Point(20, 256);
-            pnlNewInput.Name = "pnlNewInput";
-            pnlNewInput.Size = new Size(476, 36);
-            pnlNewInput.TabIndex = 6;
+            pnlNewInput.BorderColor = Color.FromArgb(200, 190, 180);
+            pnlNewInput.BorderRadius = 4;
+            pnlNewInput.Padding = new Padding(8, 6, 4, 6);
+            this.pnlNewInput.Controls.Add(this.txtNewPassword);
+            this.pnlNewInput.Controls.Add(this.btnEye2);
+            this.pnlNewInput.Location = new System.Drawing.Point(20, 212);
+            this.pnlNewInput.Name = "txtNewPasswordPanel";
+            this.pnlNewInput.Size = new System.Drawing.Size(476, 36);
+            this.pnlNewInput.TabIndex = 6;
+
             // 
             // txtNewPassword
             // 
-            txtNewPassword.BorderStyle = BorderStyle.None;
-            txtNewPassword.Dock = DockStyle.Fill;
-            txtNewPassword.Font = new Font("Segoe UI", 10.5F);
-            txtNewPassword.Location = new Point(0, 0);
-            txtNewPassword.Name = "txtNewPassword";
-            txtNewPassword.Size = new Size(438, 19);
-            txtNewPassword.TabIndex = 0;
-            txtNewPassword.UseSystemPasswordChar = true;
+            this.txtNewPassword.BorderStyle = System.Windows.Forms.BorderStyle.None;
+            this.txtNewPassword.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.txtNewPassword.Font = new System.Drawing.Font("Segoe UI", 10.5F);
+            this.txtNewPassword.Location = new System.Drawing.Point(0, 0);
+            this.txtNewPassword.Name = "txtNewPassword";
+            this.txtNewPassword.Padding = new System.Windows.Forms.Padding(4, 0, 0, 0);
+            this.txtNewPassword.Size = new System.Drawing.Size(438, 19);
+            this.txtNewPassword.TabIndex = 0;
+            this.txtNewPassword.UseSystemPasswordChar = true;
+
             // 
             // btnEye2
             // 
-            btnEye2.BackColor = Color.White;
-            btnEye2.Cursor = Cursors.Hand;
-            btnEye2.Dock = DockStyle.Right;
-            btnEye2.FlatAppearance.BorderSize = 0;
-            btnEye2.FlatStyle = FlatStyle.Flat;
-            btnEye2.Location = new Point(438, 0);
-            btnEye2.Name = "btnEye2";
-            btnEye2.Size = new Size(36, 34);
-            btnEye2.TabIndex = 1;
-            btnEye2.Text = "👁";
-            btnEye2.UseVisualStyleBackColor = false;
-            btnEye2.Click += btnEye2_Click;
+            this.btnEye2.BackColor = System.Drawing.Color.White;
+            this.btnEye2.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnEye2.Dock = System.Windows.Forms.DockStyle.Right;
+            this.btnEye2.FlatAppearance.BorderSize = 0;
+            this.btnEye2.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnEye2.Location = new System.Drawing.Point(438, 0);
+            this.btnEye2.Name = "btnEye2";
+            this.btnEye2.Size = new System.Drawing.Size(36, 34);
+            this.btnEye2.TabIndex = 1;
+            btnEye2.Font = new Font("Segoe MDL2 Assets", 12F);
+            btnEye2.AccessibleName = "Hiện mật khẩu";
+            btnEye2.Text = "\uE7B3";
+            this.btnEye2.UseVisualStyleBackColor = false;
+            this.btnEye2.Click += new System.EventHandler(this.btnEye2_Click);
+
             // 
             // lblErrorNew
             // 
-            lblErrorNew.Font = new Font("Segoe UI", 8.5F);
-            lblErrorNew.ForeColor = Color.Firebrick;
-            lblErrorNew.Location = new Point(20, 300);
-            lblErrorNew.Name = "lblErrorNew";
-            lblErrorNew.Size = new Size(476, 18);
-            lblErrorNew.TabIndex = 7;
-            lblErrorNew.Visible = false;
+            this.lblErrorNew.Font = new System.Drawing.Font("Segoe UI", 8.5F);
+            this.lblErrorNew.ForeColor = System.Drawing.Color.Firebrick;
+            this.lblErrorNew.Location = new System.Drawing.Point(20, 256);
+            this.lblErrorNew.Name = "lblErrorNew";
+            this.lblErrorNew.Size = new System.Drawing.Size(476, 18);
+            this.lblErrorNew.TabIndex = 7;
+            this.lblErrorNew.Visible = false;
+
             // 
             // lblConfirmPwd
             // 
-            lblConfirmPwd.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-            lblConfirmPwd.ForeColor = Color.FromArgb(60, 40, 20);
-            lblConfirmPwd.Location = new Point(20, 328);
-            lblConfirmPwd.Name = "lblConfirmPwd";
-            lblConfirmPwd.Size = new Size(476, 22);
-            lblConfirmPwd.TabIndex = 8;
-            lblConfirmPwd.Text = "Nhập lại mật khẩu mới *";
+            this.lblConfirmPwd.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
+            this.lblConfirmPwd.ForeColor = System.Drawing.Color.FromArgb(60, 40, 20);
+            this.lblConfirmPwd.Location = new System.Drawing.Point(20, 284);
+            this.lblConfirmPwd.Name = "lblConfirmPwd";
+            this.lblConfirmPwd.Size = new System.Drawing.Size(476, 22);
+            this.lblConfirmPwd.TabIndex = 8;
+            this.lblConfirmPwd.Text = "Nhập lại mật khẩu mới *";
+
             // 
             // pnlConfirmInput
             // 
-            pnlConfirmInput.BorderStyle = BorderStyle.FixedSingle;
-            pnlConfirmInput.Controls.Add(txtConfirmPassword);
-            pnlConfirmInput.Controls.Add(btnEye3);
-            pnlConfirmInput.Location = new Point(20, 356);
-            pnlConfirmInput.Name = "pnlConfirmInput";
-            pnlConfirmInput.Size = new Size(476, 36);
-            pnlConfirmInput.TabIndex = 9;
+            pnlConfirmInput.BorderColor = Color.FromArgb(200, 190, 180);
+            pnlConfirmInput.BorderRadius = 4;
+            pnlConfirmInput.Padding = new Padding(8, 6, 4, 6);
+            this.pnlConfirmInput.Controls.Add(this.txtConfirmPassword);
+            this.pnlConfirmInput.Controls.Add(this.btnEye3);
+            this.pnlConfirmInput.Location = new System.Drawing.Point(20, 312);
+            this.pnlConfirmInput.Name = "txtConfirmPasswordPanel";
+            this.pnlConfirmInput.Size = new System.Drawing.Size(476, 36);
+            this.pnlConfirmInput.TabIndex = 9;
+
             // 
             // txtConfirmPassword
             // 
-            txtConfirmPassword.BorderStyle = BorderStyle.None;
-            txtConfirmPassword.Dock = DockStyle.Fill;
-            txtConfirmPassword.Font = new Font("Segoe UI", 10.5F);
-            txtConfirmPassword.Location = new Point(0, 0);
-            txtConfirmPassword.Name = "txtConfirmPassword";
-            txtConfirmPassword.Size = new Size(438, 19);
-            txtConfirmPassword.TabIndex = 0;
-            txtConfirmPassword.UseSystemPasswordChar = true;
-            txtConfirmPassword.TextChanged += txtConfirmPassword_TextChanged;
+            this.txtConfirmPassword.BorderStyle = System.Windows.Forms.BorderStyle.None;
+            this.txtConfirmPassword.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.txtConfirmPassword.Font = new System.Drawing.Font("Segoe UI", 10.5F);
+            this.txtConfirmPassword.Location = new System.Drawing.Point(0, 0);
+            this.txtConfirmPassword.Name = "txtConfirmPassword";
+            this.txtConfirmPassword.Padding = new System.Windows.Forms.Padding(4, 0, 0, 0);
+            this.txtConfirmPassword.Size = new System.Drawing.Size(438, 19);
+            this.txtConfirmPassword.TabIndex = 0;
+            this.txtConfirmPassword.UseSystemPasswordChar = true;
+            this.txtConfirmPassword.TextChanged += new System.EventHandler(this.txtConfirmPassword_TextChanged);
+
             // 
             // btnEye3
             // 
-            btnEye3.BackColor = Color.White;
-            btnEye3.Cursor = Cursors.Hand;
-            btnEye3.Dock = DockStyle.Right;
-            btnEye3.FlatAppearance.BorderSize = 0;
-            btnEye3.FlatStyle = FlatStyle.Flat;
-            btnEye3.Location = new Point(438, 0);
-            btnEye3.Name = "btnEye3";
-            btnEye3.Size = new Size(36, 34);
-            btnEye3.TabIndex = 1;
-            btnEye3.Text = "👁";
-            btnEye3.UseVisualStyleBackColor = false;
-            btnEye3.Click += btnEye3_Click;
+            this.btnEye3.BackColor = System.Drawing.Color.White;
+            this.btnEye3.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnEye3.Dock = System.Windows.Forms.DockStyle.Right;
+            this.btnEye3.FlatAppearance.BorderSize = 0;
+            this.btnEye3.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnEye3.Location = new System.Drawing.Point(438, 0);
+            this.btnEye3.Name = "btnEye3";
+            this.btnEye3.Size = new System.Drawing.Size(36, 34);
+            this.btnEye3.TabIndex = 1;
+            btnEye3.Font = new Font("Segoe MDL2 Assets", 12F);
+            btnEye3.AccessibleName = "Hiện mật khẩu";
+            btnEye3.Text = "\uE7B3";
+            this.btnEye3.UseVisualStyleBackColor = false;
+            this.btnEye3.Click += new System.EventHandler(this.btnEye3_Click);
+
             // 
             // lblErrorConfirm
             // 
-            lblErrorConfirm.Font = new Font("Segoe UI", 8.5F);
-            lblErrorConfirm.ForeColor = Color.Firebrick;
-            lblErrorConfirm.Location = new Point(20, 400);
-            lblErrorConfirm.Name = "lblErrorConfirm";
-            lblErrorConfirm.Size = new Size(476, 18);
-            lblErrorConfirm.TabIndex = 10;
-            lblErrorConfirm.Visible = false;
+            this.lblErrorConfirm.Font = new System.Drawing.Font("Segoe UI", 8.5F);
+            this.lblErrorConfirm.ForeColor = System.Drawing.Color.Firebrick;
+            this.lblErrorConfirm.Location = new System.Drawing.Point(20, 356);
+            this.lblErrorConfirm.Name = "lblErrorConfirm";
+            this.lblErrorConfirm.Size = new System.Drawing.Size(476, 18);
+            this.lblErrorConfirm.TabIndex = 10;
+            this.lblErrorConfirm.Visible = false;
+
             // 
             // lblMatchMessage
             // 
-            lblMatchMessage.Font = new Font("Segoe UI", 8.5F);
-            lblMatchMessage.ForeColor = Color.FromArgb(27, 134, 100);
-            lblMatchMessage.Location = new Point(20, 400);
-            lblMatchMessage.Name = "lblMatchMessage";
-            lblMatchMessage.Size = new Size(476, 18);
-            lblMatchMessage.TabIndex = 11;
-            lblMatchMessage.Text = "✓ Mật khẩu xác nhận khớp";
-            lblMatchMessage.Visible = false;
+            this.lblMatchMessage.Font = new System.Drawing.Font("Segoe UI", 8.5F);
+            this.lblMatchMessage.ForeColor = System.Drawing.Color.FromArgb(27, 134, 100);
+            this.lblMatchMessage.Location = new System.Drawing.Point(20, 356);
+            this.lblMatchMessage.Name = "lblMatchMessage";
+            this.lblMatchMessage.Size = new System.Drawing.Size(476, 18);
+            this.lblMatchMessage.TabIndex = 11;
+            this.lblMatchMessage.Text = "✓ Mật khẩu xác nhận khớp";
+            this.lblMatchMessage.Visible = false;
+
             // 
             // btnCancelChange
             // 
-            btnCancelChange.BackColor = Color.White;
-            btnCancelChange.BorderColor = Color.Transparent;
-            btnCancelChange.BorderRadius = 8;
-            btnCancelChange.BorderWidth = 0;
+            btnCancelChange.BackColor = Color.FromArgb(240, 236, 232);
+            btnCancelChange.BorderColor = Color.FromArgb(200, 190, 180);
+            btnCancelChange.BorderWidth = 1;
             btnCancelChange.Cursor = Cursors.Hand;
-            btnCancelChange.CustomIcon = null;
-            btnCancelChange.DownBackColor = Color.FromArgb(225, 215, 203);
-            btnCancelChange.FlatAppearance.BorderColor = Color.FromArgb(180, 155, 130);
-            btnCancelChange.FlatStyle = FlatStyle.Flat;
-            btnCancelChange.Font = new Font("Segoe UI", 9.5F);
-            btnCancelChange.ForeColor = Color.FromArgb(85, 55, 34);
-            btnCancelChange.HoverBackColor = Color.FromArgb(238, 230, 220);
-            btnCancelChange.HoverColor = Color.FromArgb(238, 230, 220);
-            btnCancelChange.IsOutlined = false;
-            btnCancelChange.Location = new Point(20, 430);
+            btnCancelChange.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+            btnCancelChange.ForeColor = Color.FromArgb(111, 78, 55);
+            btnCancelChange.HoverColor = Color.FromArgb(225, 218, 210);
+            btnCancelChange.Location = new Point(216, 412);
             btnCancelChange.Name = "btnCancelChange";
-            btnCancelChange.NormalBackColor = Color.White;
-            btnCancelChange.Size = new Size(140, 36);
+            btnCancelChange.Size = new Size(110, 38);
             btnCancelChange.TabIndex = 12;
-            btnCancelChange.Text = "× Hủy bỏ";
+            btnCancelChange.Text = "Hủy bỏ";
             btnCancelChange.UseVisualStyleBackColor = false;
-            btnCancelChange.Click += btnCancelChange_Click;
+            this.btnCancelChange.Click += new System.EventHandler(this.btnCancelChange_Click);
+
             // 
             // btnConfirmChange
             // 
-            btnConfirmChange.BackColor = Color.FromArgb(85, 55, 34);
-            btnConfirmChange.BorderColor = Color.Transparent;
-            btnConfirmChange.BorderRadius = 8;
-            btnConfirmChange.BorderWidth = 0;
+            btnConfirmChange.BackColor = Color.FromArgb(111, 78, 55);
+            btnConfirmChange.BorderColor = Color.FromArgb(111, 78, 55);
+            btnConfirmChange.BorderWidth = 1;
             btnConfirmChange.Cursor = Cursors.Hand;
-            btnConfirmChange.CustomIcon = null;
-            btnConfirmChange.DownBackColor = Color.FromArgb(74, 50, 34);
-            btnConfirmChange.FlatAppearance.BorderSize = 0;
-            btnConfirmChange.FlatStyle = FlatStyle.Flat;
             btnConfirmChange.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
             btnConfirmChange.ForeColor = Color.White;
-            btnConfirmChange.HoverBackColor = Color.FromArgb(91, 63, 43);
             btnConfirmChange.HoverColor = Color.FromArgb(91, 63, 43);
-            btnConfirmChange.IsOutlined = false;
-            btnConfirmChange.Location = new Point(296, 430);
+            btnConfirmChange.Location = new Point(336, 412);
             btnConfirmChange.Name = "btnConfirmChange";
-            btnConfirmChange.NormalBackColor = Color.FromArgb(85, 55, 34);
-            btnConfirmChange.Size = new Size(220, 36);
+            btnConfirmChange.Size = new Size(160, 38);
             btnConfirmChange.TabIndex = 13;
-            btnConfirmChange.Text = "✓ Xác nhận đổi mật khẩu";
+            btnConfirmChange.Text = "✓ Đổi mật khẩu";
             btnConfirmChange.UseVisualStyleBackColor = false;
-            btnConfirmChange.Click += btnConfirmChange_Click;
+            this.btnConfirmChange.Click += new System.EventHandler(this.btnConfirmChange_Click);
+
             // 
-            // dlgChangePassword
+            // A04ChangePassword
             // 
-            AutoScaleDimensions = new SizeF(7F, 15F);
-            AutoScaleMode = AutoScaleMode.Font;
-            BackColor = Color.White;
-            ClientSize = new Size(520, 480);
-            Controls.Add(pnlHeader);
-            Controls.Add(pnlInfo);
-            Controls.Add(pnlRowCurrent);
-            Controls.Add(pnlCurrentInput);
-            Controls.Add(lblErrorCurrent);
-            Controls.Add(lblNewPwd);
-            Controls.Add(pnlNewInput);
-            Controls.Add(lblErrorNew);
-            Controls.Add(lblConfirmPwd);
-            Controls.Add(pnlConfirmInput);
-            Controls.Add(lblErrorConfirm);
-            Controls.Add(lblMatchMessage);
-            Controls.Add(btnCancelChange);
-            Controls.Add(btnConfirmChange);
-            FormBorderStyle = FormBorderStyle.FixedSingle;
-            MaximizeBox = false;
-            MinimizeBox = false;
-            Name = "dlgChangePassword";
-            StartPosition = FormStartPosition.CenterParent;
-            Text = "Đổi mật khẩu";
-            pnlHeader.ResumeLayout(false);
-            pnlInfo.ResumeLayout(false);
-            pnlRowCurrent.ResumeLayout(false);
-            pnlCurrentInput.ResumeLayout(false);
-            pnlCurrentInput.PerformLayout();
-            pnlNewInput.ResumeLayout(false);
-            pnlNewInput.PerformLayout();
-            pnlConfirmInput.ResumeLayout(false);
-            pnlConfirmInput.PerformLayout();
+            Padding = new Padding(16);
+            pnlCard.Dock = DockStyle.Fill;
+            pnlCard.Name = "pnlCard";
+            pnlCard.Padding = new Padding(12);
+            Controls.Add(pnlCard);
+            divider1.BackColor = Color.FromArgb(232, 223, 213);
+            divider1.Location = new Point(20, 68);
+            divider1.Size = new Size(476, 1);
+            pnlCard.Controls.Add(divider1);
+            divider2.BackColor = Color.FromArgb(232, 223, 213);
+            divider2.Location = new Point(20, 394);
+            divider2.Size = new Size(476, 1);
+            pnlCard.Controls.Add(divider2);
+            AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
+            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
+            this.BackColor = UIHelper.BgMain;
+            this.ForeColor = UIHelper.TextMain;
+            this.ShowIcon = false;
+            this.ShowInTaskbar = false;
+            this.ClientSize = new System.Drawing.Size(548, 508);
+            pnlCard.Controls.Add(this.pnlRowCurrent);
+            pnlCard.Controls.Add(this.pnlCurrentInput);
+            pnlCard.Controls.Add(this.lblErrorCurrent);
+            pnlCard.Controls.Add(this.lblNewPwd);
+            pnlCard.Controls.Add(this.pnlNewInput);
+            pnlCard.Controls.Add(this.lblErrorNew);
+            pnlCard.Controls.Add(this.lblConfirmPwd);
+            pnlCard.Controls.Add(this.pnlConfirmInput);
+            pnlCard.Controls.Add(this.lblErrorConfirm);
+            pnlCard.Controls.Add(this.lblMatchMessage);
+            pnlCard.Controls.Add(this.btnCancelChange);
+            pnlCard.Controls.Add(this.btnConfirmChange);
+            this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedDialog;
+            this.MaximizeBox = false;
+            this.MinimizeBox = false;
+            this.Name = "A04ChangePassword";
+            this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
+            this.Text = "Đổi mật khẩu";
+
+            this.pnlRowCurrent.ResumeLayout(false);
+            this.pnlCurrentInput.ResumeLayout(false);
+            this.pnlCurrentInput.PerformLayout();
+            this.pnlNewInput.ResumeLayout(false);
+            this.pnlNewInput.PerformLayout();
+            this.pnlConfirmInput.ResumeLayout(false);
+            this.pnlConfirmInput.PerformLayout();
+            pnlCard.ResumeLayout(false);
+            pnlCard.PerformLayout();
             ResumeLayout(false);
         }
+        private RoundedPanel pnlCard;
+        private Label titleIcon;
+        private Panel divider1;
+        private Panel divider2;
     }
 }

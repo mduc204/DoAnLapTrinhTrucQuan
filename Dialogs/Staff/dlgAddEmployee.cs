@@ -39,20 +39,20 @@ namespace DoAnLapTrinhTrucQuan.Forms
                 || string.IsNullOrWhiteSpace(role) || string.IsNullOrWhiteSpace(username)
                 || string.IsNullOrWhiteSpace(password))
             {
-                MessageBox.Show("Vui lòng nhập đầy đủ các trường bắt buộc.", "Thêm nhân viên", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(this, "Vui lòng nhập đầy đủ các trường bắt buộc.", "Thêm nhân viên", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
             if (password.Length < 6)
             {
-                MessageBox.Show("Mật khẩu phải có ít nhất 6 ký tự.", "Thêm nhân viên", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(this, "Mật khẩu phải có ít nhất 6 ký tự.", "Thêm nhân viên", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 tbMatkhau.Focus();
                 return;
             }
 
             if (!string.IsNullOrWhiteSpace(email) && !MailAddress.TryCreate(email, out _))
             {
-                MessageBox.Show("Email công việc chưa đúng định dạng.", "Thêm nhân viên", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(this, "Email công việc chưa đúng định dạng.", "Thêm nhân viên", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 textBox1.Focus();
                 return;
             }

@@ -86,32 +86,69 @@ namespace DoAnLapTrinhTrucQuan
         private readonly ucOrders orders = new();
         private readonly ucInvoices invoices = new();
 
-        private bool ReloadSales() => SalesDAL.Run(() =>
-        {
-            tableMap.LoadTables();
-            pos.Reload(tableMap.Tables);
-        });
+        private int navigationVersion;
 
-        private void ShowTables()
+        private void ShowTables() => NavigateSales(tableMap);
+        private void ShowOrders() => NavigateSales(orders);
+        private void OpenSale(DiningTable? table, bool pay) => NavigateSales(pos, table, pay);
+
+        private async void NavigateSales(UserControl target, DiningTable? table = null, bool pay = false)
         {
-            if (!ReloadSales()) return;
-            tableMap.RefreshOrders();
-            LoadControl(tableMap, btnSodoban);
+            int version = ++navigationVersion;
+            bool history = target == orders;
+            bool sale = target == pos;
+            currentScreen?.Hide();
+            Cursor = Cursors.WaitCursor;
+            try
+            {
+                // Only detached data crosses threads. Apply it after checking navigation.
+                var data = await Task.Run(() => (
+                    Tables: SalesDAL.Tables(),
+                    Orders: SalesDAL.LoadOrders(history),
+                    Products: sale ? SalesDAL.Products() : null,
+                    Code: sale ? SalesDAL.NextCode() : null));
+                if (IsDisposed || Disposing || version != navigationVersion) return;
+
+                tableMap.LoadTables(data.Tables);
+                pos.Reload(tableMap.Tables, data.Orders);
+                if (sale)
+                {
+                    pos.OpenSale(tableMap.Tables, table, data.Products!, data.Code!);
+                    LoadControl(pos, btnBanhang);
+                    if (pay) pos.PayOrder();
+                }
+                else if (history)
+                {
+                    orders.LoadOrders(pos.GetOrders(tableMap.Tables));
+                    LoadControl(orders, btnDonhang);
+                }
+                else
+                {
+                    tableMap.RefreshOrders();
+                    LoadControl(tableMap, btnSodoban);
+                }
+            }
+            catch (Exception ex) when (ex is SqlException or InvalidOperationException)
+            {
+                if (!IsDisposed && version == navigationVersion)
+                    MessageBox.Show(this, ex.Message, target.Name);
+            }
+            finally
+            {
+                if (!IsDisposed && version == navigationVersion)
+                {
+                    EndNavigation();
+                    currentScreen?.Show();
+                }
+            }
         }
 
-        private void OpenSale(DiningTable? table, bool pay)
+        private void EndNavigation()
         {
-            if (!ReloadSales() || !SalesDAL.Run(() => pos.OpenSale(tableMap.Tables, table))) return;
-            LoadControl(pos, btnBanhang);
-            if (pay) pos.PayOrder();
+            navigationVersion++;
+            Cursor = Cursors.Default;
         }
 
-        private void ShowOrders()
-        {
-            if (!ReloadSales()) return;
-            orders.LoadOrders(pos.GetOrders(tableMap.Tables));
-            LoadControl(orders, btnDonhang);
-        }
         private void KhoiTaoSuKien()
         {
             // Hồ sơ cá nhân & Đăng xuất
@@ -139,6 +176,7 @@ namespace DoAnLapTrinhTrucQuan
             tableMap.ConfigureRequested += () => btnQuanlyban.PerformClick();
             tableMap.SaleRequested += OpenSale;
             pos.ReturnRequested += ShowTables;
+            orders.RefreshRequested += ShowOrders;
             orders.SaleRequested += table => OpenSale(table, false);
             orders.CancelRequested += record =>
             {
@@ -155,10 +193,10 @@ namespace DoAnLapTrinhTrucQuan
             };
 
             // Module M08: Báo cáo thống kê
-            btnBaocao.Click += (_, _) => LoadControl(new ucStatisticReport(), btnBaocao);
+            btnBaocao.Click += (_, _) => OpenModule(() => new ucStatisticReport(), btnBaocao);
 
             // Module M07: Quản lý bàn & khu vực
-            btnQuanlyban.Click += (_, _) => LoadControl(new ucTable(), btnQuanlyban);
+            btnQuanlyban.Click += (_, _) => OpenModule(() => new ucTable(), btnQuanlyban);
 
             Shown += (_, _) =>
             {
@@ -169,11 +207,34 @@ namespace DoAnLapTrinhTrucQuan
             };
         }
 
+        private readonly Dictionary<Button, UserControl> modules = new();
+        private UserControl? currentScreen;
+        private UserControl? errorScreen;
+
         private void OpenModule(Func<UserControl> create, Button button)
         {
             try
             {
-                LoadControl(create(), button);
+                if (!modules.TryGetValue(button, out var screen))
+                {
+                    screen = create();
+                    modules.Add(button, screen);
+                }
+                else if (screen != currentScreen)
+                {
+                    switch (screen)
+                    {
+                        case ucInventory inventory: inventory.LoadData(); break;
+                        case ucProduct product: product.RefreshData(); break;
+                        case ucVoucher voucher: voucher.LoadVouchers(); break;
+                        case ucTable tables: tables.RefreshData(); break;
+                        case ucEmployee employees: employees.LoadEmployee(); break;
+                        case ucShiftSchedule shifts: shifts.RefreshWeekDisplay(); break;
+                        case ucMySchedule schedule: schedule.RefreshWeekDisplay(); break;
+                        case ucStatisticReport report: report.RefreshData(); break;
+                    }
+                }
+                LoadControl(screen, button);
             }
             catch (SqlException ex)
             {
@@ -189,6 +250,7 @@ namespace DoAnLapTrinhTrucQuan
                     Text = $"Không tải được {button.Text.Trim()}.\n{hint}\nChọn lại mục này trong menu để thử lại.\n\nLỗi SQL {ex.Number}: {ex.Message}"
                 });
                 LoadControl(error, button);
+                errorScreen = error;
             }
         }
 
@@ -280,8 +342,12 @@ namespace DoAnLapTrinhTrucQuan
                 return;
             }
 
-            pnlContent.SuspendLayout();
-            pnlContent.Controls.Clear();
+            EndNavigation();
+            if (currentScreen == uc)
+            {
+                uc.Show();
+                return;
+            }
             // Giữ đủ chỗ cho biểu mẫu và bảng khi cửa sổ nhỏ hoặc DPI cao.
             Size minimum = uc switch
             {
@@ -296,11 +362,26 @@ namespace DoAnLapTrinhTrucQuan
                 ucOrders => new Size(860, 500),
                 _ => new Size(860, 480)
             };
-            pnlContent.AutoScroll = true;
-            pnlContent.AutoScrollMinSize = LogicalToDeviceUnits(minimum);
-            uc.Dock = DockStyle.Fill;
-            pnlContent.Controls.Add(uc);
-            pnlContent.ResumeLayout();
+            pnlContent.SuspendLayout();
+            try
+            {
+                currentScreen?.Hide();
+                errorScreen?.Dispose();
+                errorScreen = null;
+                pnlContent.AutoScroll = true;
+                pnlContent.AutoScrollMinSize = LogicalToDeviceUnits(minimum);
+                if (uc.Parent != pnlContent)
+                {
+                    uc.Dock = DockStyle.Fill;
+                    pnlContent.Controls.Add(uc);
+                }
+                uc.Show();
+                currentScreen = uc;
+            }
+            finally
+            {
+                pnlContent.ResumeLayout(true);
+            }
             pnlContent.AutoScrollPosition = Point.Empty;
 
             if (navBtn != null)
@@ -336,17 +417,17 @@ namespace DoAnLapTrinhTrucQuan
 
         private void btnQuanlynhanvien_Click(object? sender, EventArgs e)
         {
-            LoadControl(new ucEmployee(), btnQuanlynhanvien);
+            OpenModule(() => new ucEmployee(), btnQuanlynhanvien);
         }
 
         private void btnXepca_Click(object sender, EventArgs e)
         {
-            LoadControl(new ucShiftSchedule(), btnXepca);
+            OpenModule(() => new ucShiftSchedule(), btnXepca);
         }
 
         private void btnLichlam_Click(object sender, EventArgs e)
         {
-            LoadControl(new ucMySchedule(), btnLichlam);
+            OpenModule(() => new ucMySchedule(), btnLichlam);
         }
     }
 }

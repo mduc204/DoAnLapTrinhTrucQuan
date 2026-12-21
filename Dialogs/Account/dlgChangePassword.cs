@@ -22,7 +22,8 @@ namespace DoAnLapTrinhTrucQuan
         private void ToggleEye(TextBox txt, Button btn)
         {
             txt.UseSystemPasswordChar = !txt.UseSystemPasswordChar;
-            btn.Text = txt.UseSystemPasswordChar ? "👁" : "🙈";
+            btn.Text = txt.UseSystemPasswordChar ? "\uE7B3" : "\uED1A";
+            btn.AccessibleName = txt.UseSystemPasswordChar ? "Hiện mật khẩu" : "Ẩn mật khẩu";
         }
 
         private void btnEye1_Click(object sender, EventArgs e) => ToggleEye(txtCurrentPassword, btnEye1);
@@ -37,11 +38,11 @@ namespace DoAnLapTrinhTrucQuan
             lblMatchMessage.Visible   = match;
         }
 
-        // ── Close button ─────────────────────────────────────────────────
-        private void btnClose_Click(object sender, EventArgs e)
+        private void lnkForgot_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
         {
-            DialogResult = DialogResult.Cancel;
-            Close();
+            using var dialog = new dlgForgotPassword();
+            if (dialog.ShowDialog(this) == DialogResult.OK)
+                DialogResult = DialogResult.OK;
         }
 
         // ── Hủy bỏ ──────────────────────────────────────────────────────
