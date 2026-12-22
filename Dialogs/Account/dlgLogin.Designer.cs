@@ -109,7 +109,7 @@
             // 
             // picBrandLogo
             // 
-            picBrandLogo.Image = Properties.Resources.LLTQ_Café_Logo;
+            picBrandLogo.Image = Properties.Resources.MocCafeLogoLight;
             picBrandLogo.Location = new Point(74, 107);
             picBrandLogo.Margin = new Padding(6);
             picBrandLogo.Name = "picBrandLogo";

@@ -375,7 +375,8 @@
             //
             // picLogo
             //
-            picLogo.Image = Properties.Resources.Background;
+            picLogo.Image = Properties.Resources.MocCafeLogoLight;
+            picLogo.SizeMode = PictureBoxSizeMode.Zoom;
             picLogo.Location = new Point(14, 14);
             picLogo.Name = "picLogo";
             picLogo.Size = new Size(41, 44);
@@ -484,7 +485,7 @@
             //
             // picLogotopbar
             //
-            picLogotopbar.Image = Properties.Resources.LLTQ_Café_Logo;
+            picLogotopbar.Image = Properties.Resources.MocCafeLogo;
             picLogotopbar.Location = new Point(9, 14);
             picLogotopbar.Name = "picLogotopbar";
             picLogotopbar.Size = new Size(50, 46);

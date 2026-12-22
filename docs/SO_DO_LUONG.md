@@ -1,6 +1,6 @@
-# Sơ đồ luồng hệ thống - Mộc Café POS
+# Sơ đồ luồng hệ thống - Mộc Cafe POS
 
-Tài liệu tổng hợp sơ đồ luồng hoạt động của hệ thống **Mộc Café POS** (WinForms .NET 10 + SQL Server `MocCafeDB`), dùng để **đưa vào slide thuyết trình** và **kiểm thử / chụp màn hình**.
+Tài liệu tổng hợp sơ đồ luồng hoạt động của hệ thống **Mộc Cafe POS** (WinForms .NET 10 + SQL Server `MocCafeDB`), dùng để **đưa vào slide thuyết trình** và **kiểm thử / chụp màn hình**.
 
 > Cách đưa vào slide nhanh: Mở file này trên GitHub (hoặc VS Code / mermaid.live), Mermaid tự render thành ảnh sơ đồ rõ nét -> xuất PNG / chụp ảnh dán thẳng vào PowerPoint / Canva.
 

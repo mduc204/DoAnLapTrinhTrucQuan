@@ -161,7 +161,7 @@ namespace DoAnLapTrinhTrucQuan.Data
             };
             List<RecipeBOM> bomCF01 = new List<RecipeBOM>
             {
-                new RecipeBOM { MaMon = "CF01", MaNL = "NL001", TenNL = "Hạt Cà Phê LTTQ Blend Robusta/Arabica", ViTriKho = "Kho mát quầy Bar", DinhLuong = 25, DVT = "gram (g)", DonGiaQuyDoi = 260m },
+                new RecipeBOM { MaMon = "CF01", MaNL = "NL001", TenNL = "Hạt Cà Phê Mộc Blend Robusta/Arabica", ViTriKho = "Kho mát quầy Bar", DinhLuong = 25, DVT = "gram (g)", DonGiaQuyDoi = 260m },
                 new RecipeBOM { MaMon = "CF01", MaNL = "NL008", TenNL = "Đá viên tinh khiết lọc RO", ViTriKho = "Thùng đá Barista", DinhLuong = 150, DVT = "gram (g)", DonGiaQuyDoi = 3.333m },
                 new RecipeBOM { MaMon = "CF01", MaNL = "NL020", TenNL = "Ly giấy / Ly nhựa nắp cầu Mộc Cafe kèm ống hút", ViTriKho = "Kệ bao bì mang về", DinhLuong = 1, DVT = "cái (set)", DonGiaQuyDoi = 2000m }
             };
@@ -182,17 +182,17 @@ namespace DoAnLapTrinhTrucQuan.Data
             };
             List<RecipeBOM> bomCF02 = new List<RecipeBOM>
             {
-                new RecipeBOM { MaMon = "CF02", MaNL = "NL001", TenNL = "Hạt Cà Phê LTTQ Blend Robusta/Arabica", ViTriKho = "Kho mát quầy Bar", DinhLuong = 20, DVT = "gram (g)", DonGiaQuyDoi = 260m },
+                new RecipeBOM { MaMon = "CF02", MaNL = "NL001", TenNL = "Hạt Cà Phê Mộc Blend Robusta/Arabica", ViTriKho = "Kho mát quầy Bar", DinhLuong = 20, DVT = "gram (g)", DonGiaQuyDoi = 260m },
                 new RecipeBOM { MaMon = "CF02", MaNL = "NL014", TenNL = "Sữa đặc có đường Phương Nam (Hộp xanh)", ViTriKho = "Tủ trữ sữa quầy Bar", DinhLuong = 30, DVT = "mililit (ml)", DonGiaQuyDoi = 116.67m },
                 new RecipeBOM { MaMon = "CF02", MaNL = "NL008", TenNL = "Đá viên tinh khiết lọc RO", ViTriKho = "Thùng đá Barista", DinhLuong = 150, DVT = "gram (g)", DonGiaQuyDoi = 3.333m },
                 new RecipeBOM { MaMon = "CF02", MaNL = "NL020", TenNL = "Ly giấy / Ly nhựa nắp cầu Mộc Cafe kèm ống hút", ViTriKho = "Kệ bao bì mang về", DinhLuong = 1, DVT = "cái (set)", DonGiaQuyDoi = 2000m }
             };
 
-            // 3. CF03 - Bạc xỉu LTTQ cốt dừa thơm
+            // 3. CF03 - Bạc xỉu Mộc cốt dừa thơm
             Product monCF03 = new Product
             {
                 MaMon = "CF03",
-                TenMon = "Bạc xỉu LTTQ cốt dừa thơm",
+                TenMon = "Bạc xỉu Mộc cốt dừa thơm",
                 MaDanhMuc = "DM01",
                 TenDanhMuc = "Cà phê truyền thống",
                 GiaBan = 39000,
@@ -204,7 +204,7 @@ namespace DoAnLapTrinhTrucQuan.Data
             };
             List<RecipeBOM> bomCF03 = new List<RecipeBOM>
             {
-                new RecipeBOM { MaMon = "CF03", MaNL = "NL001", TenNL = "Hạt Cà Phê LTTQ Blend Robusta/Arabica", ViTriKho = "Kho mát quầy Bar", DinhLuong = 15, DVT = "gram (g)", DonGiaQuyDoi = 260m },
+                new RecipeBOM { MaMon = "CF03", MaNL = "NL001", TenNL = "Hạt Cà Phê Mộc Blend Robusta/Arabica", ViTriKho = "Kho mát quầy Bar", DinhLuong = 15, DVT = "gram (g)", DonGiaQuyDoi = 260m },
                 new RecipeBOM { MaMon = "CF03", MaNL = "NL014", TenNL = "Sữa đặc có đường Phương Nam (Hộp xanh)", ViTriKho = "Tủ trữ sữa quầy Bar", DinhLuong = 25, DVT = "mililit (ml)", DonGiaQuyDoi = 116.67m },
                 new RecipeBOM { MaMon = "CF03", MaNL = "NL015", TenNL = "Sữa tươi thanh trùng Dalat Milk không đường", ViTriKho = "Tủ trữ sữa quầy Bar", DinhLuong = 60, DVT = "mililit (ml)", DonGiaQuyDoi = 36.67m },
                 new RecipeBOM { MaMon = "CF03", MaNL = "NL016", TenNL = "Nước cốt dừa tươi nguyên chất Bến Tre", ViTriKho = "Tủ mát quầy Bar", DinhLuong = 20, DVT = "mililit (ml)", DonGiaQuyDoi = 75m },

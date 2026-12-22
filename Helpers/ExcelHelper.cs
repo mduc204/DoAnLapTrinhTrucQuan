@@ -21,7 +21,7 @@ namespace DoAnLapTrinhTrucQuan.Helpers
             var coffee = XLColor.FromArgb(111, 78, 55);
             var cream = XLColor.FromArgb(246, 239, 230);
             sheet.ShowGridLines = false;
-            sheet.Range(1, 1, 1, columns).Merge().Value = title + " - Mộc Cafe";
+            sheet.Range(1, 1, 1, columns).Merge().Value = title + " - MỘC CAFE";
             sheet.Range(2, 1, 2, columns).Merge().Value = $"Ngày xuất: {DateTime.Now:dd/MM/yyyy HH:mm}  |  Người xuất: {Session.FullName}";
             sheet.Range(3, 1, 3, columns).Merge().Value = period;
             var heading = sheet.Range(1, 1, 3, columns);
@@ -60,7 +60,7 @@ namespace DoAnLapTrinhTrucQuan.Helpers
                     ws.ShowGridLines = true;
 
                     // Tiêu đề lớn
-                    ws.Cell("A1").Value = "BẢNG THỐNG KÊ TỒN KHO NGUYÊN LIỆU - Mộc Cafe";
+                    ws.Cell("A1").Value = "BẢNG THỐNG KÊ TỒN KHO NGUYÊN LIỆU - MỘC CAFE";
                     ws.Range("A1:I1").Merge();
                     ws.Cell("A1").Style.Font.Bold = true;
                     ws.Cell("A1").Style.Font.FontSize = 14;
@@ -194,7 +194,7 @@ namespace DoAnLapTrinhTrucQuan.Helpers
                     ws.ShowGridLines = true;
 
                     // Tiêu đề mẫu
-                    ws.Cell("A1").Value = "MẪU NHẬP DANH SÁCH NGUYÊN LIỆU - Mộc Cafe";
+                    ws.Cell("A1").Value = "MẪU NHẬP DANH SÁCH NGUYÊN LIỆU - MỘC CAFE";
                     ws.Range("A1:G1").Merge();
                     ws.Cell("A1").Style.Font.Bold = true;
                     ws.Cell("A1").Style.Font.FontSize = 13;
@@ -485,7 +485,7 @@ namespace DoAnLapTrinhTrucQuan.Helpers
                 var ws = workbook.Worksheets.Add("Voucher_MocCafe");
                 ws.ShowGridLines = true;
 
-                ws.Cell("A1").Value = "DANH SÁCH VOUCHER & KHUYẾN MÃI - Mộc Cafe";
+                ws.Cell("A1").Value = "DANH SÁCH VOUCHER & KHUYẾN MÃI - MỘC CAFE";
                 ws.Range("A1:I1").Merge();
                 ws.Cell("A1").Style.Font.Bold = true;
                 ws.Cell("A1").Style.Font.FontSize = 14;
@@ -590,7 +590,7 @@ namespace DoAnLapTrinhTrucQuan.Helpers
                 var ws = workbook.Worksheets.Add("NhanVien_MocCafe");
                 ws.ShowGridLines = true;
 
-                ws.Cell("A1").Value = "DANH SÁCH NHÂN VIÊN - Mộc Cafe";
+                ws.Cell("A1").Value = "DANH SÁCH NHÂN VIÊN - MỘC CAFE";
                 ws.Range("A1:I1").Merge();
                 ws.Cell("A1").Style.Font.Bold = true;
                 ws.Cell("A1").Style.Font.FontSize = 14;
@@ -693,7 +693,7 @@ namespace DoAnLapTrinhTrucQuan.Helpers
                 var ws = workbook.Worksheets.Add("KhuVuc_Ban_MocCafe");
                 ws.ShowGridLines = true;
 
-                ws.Cell("A1").Value = "DANH SÁCH KHU VỰC & BÀN - Mộc Cafe";
+                ws.Cell("A1").Value = "DANH SÁCH KHU VỰC & BÀN - MỘC CAFE";
                 ws.Range("A1:F1").Merge();
                 ws.Cell("A1").Style.Font.Bold = true;
                 ws.Cell("A1").Style.Font.FontSize = 14;
