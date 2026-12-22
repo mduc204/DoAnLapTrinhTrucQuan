@@ -25,17 +25,41 @@ namespace DoAnLapTrinhTrucQuan.DAL
             };
         }
 
-        private static object ResolveEmployeeId(SqlConnection conn, SqlTransaction tx, string performedBy)
-        {
-            if (!string.IsNullOrWhiteSpace(performedBy))
-            {
-                using var cmd = new SqlCommand("SELECT TOP 1 EmployeeId FROM Employee WHERE FullName = @Name OR Username = @Name", conn, tx);
-                cmd.Parameters.AddWithValue("@Name", performedBy.Trim());
-                object? res = cmd.ExecuteScalar();
-                if (res != null && res != DBNull.Value) return Convert.ToInt32(res);
-            }
+        public DataTable Suppliers() => DbHelper.ExecuteQuery("""
+            SELECT SupplierId, Name, Phone FROM dbo.Supplier WHERE IsActive=1 ORDER BY Name,SupplierId
+            """);
 
-            return DBNull.Value;
+        private static int StockEmployee(SqlConnection conn, SqlTransaction tx)
+        {
+            using var check = new SqlCommand("""
+                SELECT e.EmployeeId FROM Employee e JOIN Role r ON e.RoleId=r.RoleId
+                WHERE e.EmployeeId=@id AND e.IsActive=1 AND r.Name IN (N'Quản lý',N'Quản kho')
+                """,conn,tx);
+            check.Parameters.AddWithValue("@id",Session.EmployeeId);
+            if (!Session.CanStock || check.ExecuteScalar() is not int id)
+                throw new InvalidOperationException("Tài khoản không có quyền quản lý kho.");
+            return id;
+        }
+
+        public int AddSupplier(string name, string phone, string address)
+        {
+            using var conn = DbHelper.GetConnection();
+            conn.Open();
+            using var tx = conn.BeginTransaction();
+            StockEmployee(conn,tx);
+            using var cmd = new SqlCommand("""
+                IF EXISTS (SELECT 1 FROM Supplier WITH (UPDLOCK,HOLDLOCK)
+                           WHERE LTRIM(RTRIM(Name))=@name OR (Phone=@phone AND @phone<>''))
+                    THROW 51000,N'Tên hoặc số điện thoại đã tồn tại. Hãy kiểm tra danh sách nhà cung cấp.',1;
+                INSERT Supplier(Name,Phone,Address,IsActive)
+                OUTPUT INSERTED.SupplierId VALUES(@name,NULLIF(@phone,''),NULLIF(@address,N''),1);
+                """,conn,tx);
+            cmd.Parameters.AddWithValue("@name",name);
+            cmd.Parameters.AddWithValue("@phone",phone);
+            cmd.Parameters.AddWithValue("@address",address);
+            int id = (int)cmd.ExecuteScalar()!;
+            tx.Commit();
+            return id;
         }
 
         private static string NextTxCode(SqlConnection conn, SqlTransaction tx, string prefix)
@@ -80,7 +104,7 @@ namespace DoAnLapTrinhTrucQuan.DAL
             return dt.Rows.Count > 0 ? MapIngredient(dt.Rows[0]) : null;
         }
 
-        public bool Insert(Ingredient ingredient, string performedBy = "Nguyễn Văn Hưng")
+        public bool Insert(Ingredient ingredient)
         {
             if (GetById(ingredient.IngredientId) != null) return false;
 
@@ -111,7 +135,7 @@ namespace DoAnLapTrinhTrucQuan.DAL
 
                 if (ingredient.StockQuantity > 0)
                 {
-                    var empId = ResolveEmployeeId(conn, tx, performedBy);
+                    var empId = StockEmployee(conn, tx);
                     string txCode = NextTxCode(conn, tx, "PN");
                     int txId;
                     using (var cmdTx = new SqlCommand(
@@ -171,7 +195,7 @@ namespace DoAnLapTrinhTrucQuan.DAL
             return rows > 0;
         }
 
-        public void SyncStockFromExcel(Ingredient item, string performedBy)
+        public void SyncStockFromExcel(Ingredient item)
         {
             using SqlConnection conn = DbHelper.GetConnection();
             conn.Open();
@@ -206,7 +230,7 @@ namespace DoAnLapTrinhTrucQuan.DAL
                     cmdUpd.ExecuteNonQuery();
                 }
 
-                var empId = ResolveEmployeeId(conn, tx, performedBy);
+                var empId = StockEmployee(conn, tx);
                 string txCode = NextTxCode(conn, tx, "DC");
                 int txId;
                 using (var cmdTx = new SqlCommand(
@@ -243,13 +267,14 @@ namespace DoAnLapTrinhTrucQuan.DAL
         {
             const string sql = @"
                 SELECT st.Code AS TransactionId, i.Code AS IngredientId, st.CreatedAt,
-                       st.Type, d.Quantity, st.Note,
-                       ISNULL(e.FullName, N'Quản lý ca') AS PerformedBy,
+                       st.Type, d.Quantity, st.Note, s.Name AS SupplierName,
+                       ISNULL(e.FullName, N'Không xác định') AS PerformedBy,
                        i.StockQuantity AS CurrentStock
                 FROM StockTransactionDetail d
                 JOIN StockTransaction st ON d.StockTransactionId = st.StockTransactionId
                 JOIN Ingredient i ON d.IngredientId = i.IngredientId
                 LEFT JOIN Employee e ON st.EmployeeId = e.EmployeeId
+                LEFT JOIN Supplier s ON s.SupplierId = st.SupplierId
                 WHERE i.Code = @Code
                 ORDER BY st.CreatedAt DESC, d.DetailId DESC";
 
@@ -282,9 +307,10 @@ namespace DoAnLapTrinhTrucQuan.DAL
                     TransactionTime = time,
                     DisplayTime = time.Date == DateTime.Today ? $"{time:HH:mm} hôm nay" : time.ToString("dd/MM HH:mm"),
                     TransactionType = displayType,
+                    SupplierName = row.Field<string>("SupplierName"),
                     Quantity = signedQty,
                     BalanceAfter = runningBalance,
-                    PerformedBy = row["PerformedBy"]?.ToString() ?? "Nguyễn Văn Hưng",
+                    PerformedBy = row["PerformedBy"]?.ToString() ?? "Không xác định",
                     Note = note
                 });
 
@@ -295,13 +321,19 @@ namespace DoAnLapTrinhTrucQuan.DAL
             return list;
         }
 
-        public void ImportStock(string id, decimal quantity, decimal price, string note, string performedBy)
+        public void ImportStock(string id, decimal quantity, decimal price, string note, int supplierId)
         {
             using SqlConnection conn = DbHelper.GetConnection();
             conn.Open();
             using SqlTransaction tx = conn.BeginTransaction();
             try
             {
+                using (var check = new SqlCommand("SELECT SupplierId FROM Supplier WITH (HOLDLOCK) WHERE SupplierId=@id AND IsActive=1",conn,tx))
+                {
+                    check.Parameters.AddWithValue("@id", supplierId);
+                    if (check.ExecuteScalar() is not int)
+                        throw new InvalidOperationException("Nhà cung cấp không còn hoạt động. Hãy chọn lại.");
+                }
                 int ingId;
                 using (var cmdUpd = new SqlCommand(@"
                     UPDATE Ingredient
@@ -318,13 +350,14 @@ namespace DoAnLapTrinhTrucQuan.DAL
                     ingId = Convert.ToInt32(res);
                 }
 
-                var empId = ResolveEmployeeId(conn, tx, performedBy);
+                var empId = StockEmployee(conn, tx);
                 string txCode = NextTxCode(conn, tx, "PN");
                 int txId;
                 using (var cmdTx = new SqlCommand(
-                    "INSERT INTO StockTransaction (Code, Type, SupplierId, EmployeeId, Note) VALUES (@Code, 'Import', NULL, @EmpId, @Note); SELECT CAST(SCOPE_IDENTITY() AS INT);",
+                    "INSERT INTO StockTransaction (Code, Type, SupplierId, EmployeeId, Note) VALUES (@Code, 'Import', @SupplierId, @EmpId, @Note); SELECT CAST(SCOPE_IDENTITY() AS INT);",
                     conn, tx))
                 {
+                    cmdTx.Parameters.AddWithValue("@SupplierId", supplierId);
                     cmdTx.Parameters.AddWithValue("@Code", txCode);
                     cmdTx.Parameters.AddWithValue("@EmpId", empId);
                     cmdTx.Parameters.AddWithValue("@Note", string.IsNullOrWhiteSpace(note) ? "Nhập kho" : note);
@@ -351,7 +384,7 @@ namespace DoAnLapTrinhTrucQuan.DAL
             }
         }
 
-        public void ExportStock(string id, decimal quantity, string reason, string performedBy, string note = "")
+        public void ExportStock(string id, decimal quantity, string reason, string note = "")
         {
             using SqlConnection conn = DbHelper.GetConnection();
             conn.Open();
@@ -361,18 +394,18 @@ namespace DoAnLapTrinhTrucQuan.DAL
                 int ingId;
                 using (var cmdUpd = new SqlCommand(@"
                     UPDATE Ingredient
-                    SET StockQuantity = CASE WHEN StockQuantity - @Qty < 0 THEN 0 ELSE StockQuantity - @Qty END
+                    SET StockQuantity = StockQuantity - @Qty
                     OUTPUT INSERTED.IngredientId
-                    WHERE Code = @Code", conn, tx))
+                    WHERE Code = @Code AND StockQuantity >= @Qty", conn, tx))
                 {
                     cmdUpd.Parameters.AddWithValue("@Code", id);
                     cmdUpd.Parameters.AddWithValue("@Qty", quantity);
                     object? res = cmdUpd.ExecuteScalar();
-                    if (res == null || res == DBNull.Value) throw new InvalidOperationException("Không tìm thấy nguyên liệu.");
+                    if (res == null || res == DBNull.Value) throw new InvalidOperationException("Không tìm thấy nguyên liệu hoặc tồn kho không đủ. Hãy tải lại.");
                     ingId = Convert.ToInt32(res);
                 }
 
-                var empId = ResolveEmployeeId(conn, tx, performedBy);
+                var empId = StockEmployee(conn, tx);
                 string txCode = NextTxCode(conn, tx, "PX");
                 string fullNote = string.IsNullOrWhiteSpace(reason) ? note : (string.IsNullOrWhiteSpace(note) ? reason : $"{reason} - {note}");
 

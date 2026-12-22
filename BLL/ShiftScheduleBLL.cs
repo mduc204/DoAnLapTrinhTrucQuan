@@ -7,7 +7,7 @@ namespace DoAnLapTrinhTrucQuan.BLL;
 internal class ShiftScheduleBLL
 {
     private readonly ShiftScheduleDAL dal = new();
-    public bool CanManage => Session.IsLoggedIn && Session.IsAdmin && Session.Role == "Quản lý";
+    public bool CanManage => Session.CanManage;
 
     private void RequireManager()
     {

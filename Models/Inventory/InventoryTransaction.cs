@@ -14,7 +14,8 @@ namespace DoAnLapTrinhTrucQuan.Models.Inventory
         public string TransactionType { get; set; } = "Nhập kho"; // Bán hàng, Xuất hủy (ẩm mốc), Nhập kho, Xuất quầy pha chế...
         public decimal Quantity { get; set; } // +1500 or -40
         public decimal BalanceAfter { get; set; } // 1200
-        public string PerformedBy { get; set; } = "Nguyễn Văn Hưng";
+        public string PerformedBy { get; set; } = string.Empty;
+        public string? SupplierName { get; set; }
         public string Note { get; set; } = string.Empty;
 
         // Tương thích ngược tiếng Việt

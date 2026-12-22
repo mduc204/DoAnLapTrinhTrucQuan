@@ -96,8 +96,6 @@ namespace DoAnLapTrinhTrucQuan
             boxLoaiBan = new Panel();
             txtDetailLoaiBan = new TextBox();
             boxSucChua = new Panel();
-            txtDetailSucChuaMax = new TextBox();
-            lblSucChuaSlash = new Label();
             txtDetailSucChua = new TextBox();
             row1 = new TableLayoutPanel();
             lblMaDinhDanh = new Label();
@@ -1166,8 +1164,8 @@ namespace DoAnLapTrinhTrucQuan
             // tlpLoaiSC
             // 
             tlpLoaiSC.ColumnCount = 2;
-            tlpLoaiSC.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 45F));
-            tlpLoaiSC.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 55F));
+            tlpLoaiSC.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 74F));
+            tlpLoaiSC.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 26F));
             tlpLoaiSC.Controls.Add(boxLoaiBan, 0, 0);
             tlpLoaiSC.Controls.Add(boxSucChua, 1, 0);
             tlpLoaiSC.Dock = DockStyle.Fill;
@@ -1207,8 +1205,6 @@ namespace DoAnLapTrinhTrucQuan
             // boxSucChua
             // 
             boxSucChua.BackColor = UIHelper.BgMain;
-            boxSucChua.Controls.Add(txtDetailSucChuaMax);
-            boxSucChua.Controls.Add(lblSucChuaSlash);
             boxSucChua.Controls.Add(txtDetailSucChua);
             boxSucChua.Dock = DockStyle.Fill;
             boxSucChua.Location = new Point(104, 0);
@@ -1217,37 +1213,12 @@ namespace DoAnLapTrinhTrucQuan
             boxSucChua.Padding = new Padding(9, 12, 4, 0);
             boxSucChua.Size = new Size(119, 48);
             boxSucChua.TabIndex = 1;
-            // 
-            // txtDetailSucChuaMax
-            // 
-            txtDetailSucChuaMax.BackColor = UIHelper.BgMain;
-            txtDetailSucChuaMax.BorderStyle = BorderStyle.None;
-            txtDetailSucChuaMax.Dock = DockStyle.Fill;
-            txtDetailSucChuaMax.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-            txtDetailSucChuaMax.ForeColor = UIHelper.TextMain;
-            txtDetailSucChuaMax.Location = new Point(108, 12);
-            txtDetailSucChuaMax.Margin = new Padding(4);
-            txtDetailSucChuaMax.Name = "txtDetailSucChuaMax";
-            txtDetailSucChuaMax.Size = new Size(7, 22);
-            txtDetailSucChuaMax.TabIndex = 2;
-            // 
-            // lblSucChuaSlash
-            // 
-            lblSucChuaSlash.AutoSize = true;
-            lblSucChuaSlash.Dock = DockStyle.Left;
-            lblSucChuaSlash.ForeColor = UIHelper.TextMuted;
-            lblSucChuaSlash.Location = new Point(32, 12);
-            lblSucChuaSlash.Margin = new Padding(4, 0, 4, 0);
-            lblSucChuaSlash.Name = "lblSucChuaSlash";
-            lblSucChuaSlash.Size = new Size(76, 20);
-            lblSucChuaSlash.TabIndex = 1;
-            lblSucChuaSlash.Text = "ghế / max";
-            // 
+            //
             // txtDetailSucChua
             // 
             txtDetailSucChua.BackColor = UIHelper.BgMain;
             txtDetailSucChua.BorderStyle = BorderStyle.None;
-            txtDetailSucChua.Dock = DockStyle.Left;
+            txtDetailSucChua.Dock = DockStyle.Fill;
             txtDetailSucChua.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
             txtDetailSucChua.ForeColor = UIHelper.TextMain;
             txtDetailSucChua.Location = new Point(9, 12);
@@ -1255,6 +1226,7 @@ namespace DoAnLapTrinhTrucQuan
             txtDetailSucChua.Name = "txtDetailSucChua";
             txtDetailSucChua.Size = new Size(23, 22);
             txtDetailSucChua.TabIndex = 0;
+            txtDetailSucChua.TextAlign = HorizontalAlignment.Center;
             // 
             // row1
             // 
@@ -1543,13 +1515,11 @@ namespace DoAnLapTrinhTrucQuan
         private Label lblTenHienThi;
         private Label lblKhuVuc;
         private Label lblLoaiBan;
-        private Label lblSucChuaSlash;
         private TextBox txtDetailMa;
         private TextBox txtDetailTen;
         private TextBox txtDetailKhuVuc;
         private TextBox txtDetailLoaiBan;
         private TextBox txtDetailSucChua;
-        private TextBox txtDetailSucChuaMax;
         private FlowLayoutPanel pnlDetailButtons;
         private Button btnTamNgung;
         private Button btnXoaBan;

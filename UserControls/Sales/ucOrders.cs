@@ -13,6 +13,7 @@ public partial class ucOrders : UserControl
     private SalesRecord[] _visible = [];
     internal event Action? RefreshRequested;
     private bool _loading;
+    private readonly RoundedButton btnAdvanceAll = new() { Name = "btnAdvanceAll", Dock = DockStyle.Fill };
     internal event Action<DiningTable?>? SaleRequested;
     internal event Action<SalesRecord>? CancelRequested;
 
@@ -37,7 +38,8 @@ public partial class ucOrders : UserControl
         SalesStyle.Card(dgvOrders);
         SalesStyle.Card(tlpDetail);
         SalesStyle.Grid(dgvOrders, -1, 3);
-        dgvOrders.Columns[0].DefaultCellStyle.Font = UIHelper.FontBold;
+        dgvOrders.Columns[0].MinimumWidth = LogicalToDeviceUnits(148);
+        dgvOrders.Columns[0].DefaultCellStyle.Font = UIHelper.FontRegular;
         dgvOrders.Columns[3].DefaultCellStyle.Font = UIHelper.FontBold;
         dgvOrders.Columns[3].DefaultCellStyle.Padding = new Padding(0, 0, 8, 0);
         SalesStyle.Grid(dgvItems, 1);
@@ -54,7 +56,16 @@ public partial class ucOrders : UserControl
         SalesStyle.Summary(lblSummary);
         SalesStyle.Summary(lblDetail);
         SalesStyle.ActionButton(btnCreateOrder, true);
-        SalesStyle.ActionButton(btnAdvance, true);
+        SalesStyle.ActionButton(btnAdvance);
+        SalesStyle.ActionButton(btnAdvanceAll, true);
+        tlpDetail.RowStyles[2].Height = LogicalToDeviceUnits(150);
+        tlpActions.RowCount = 3;
+        tlpActions.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
+        foreach (Control action in tlpActions.Controls.Cast<Control>().OrderByDescending(c => tlpActions.GetRow(c)).ToArray())
+            tlpActions.SetRow(action, tlpActions.GetRow(action) + 1);
+        tlpActions.Controls.Add(btnAdvanceAll, 0, 0);
+        tlpActions.SetColumnSpan(btnAdvanceAll, 2);
+        btnAdvanceAll.Click += (_, _) => AdvanceAll();
         SalesStyle.ActionButton(btnRefresh);
         SalesStyle.ActionButton(btnPrintKitchen);
         SalesStyle.ActionButton(btnAddItems);
@@ -161,7 +172,10 @@ public partial class ucOrders : UserControl
         var record = Selected;
         dgvItems.Rows.Clear();
         lblDetail.Text = record == null ? "Không có đơn phù hợp" : $"{record.Order.Code}   ·   {record.Table}";
-        btnAddItems.Enabled = btnCancel.Enabled = record?.ActiveTable != null;
+        btnAddItems.Visible = Session.CanSell;
+        btnCancel.Visible = Session.CanCollect;
+        btnAddItems.Enabled = Session.CanSell && record?.ActiveTable != null;
+        btnCancel.Enabled = Session.CanCollect && record?.ActiveTable != null;
         btnPrintKitchen.Enabled = record is { Cancelled: false };
         if (record != null)
             foreach (var batch in _batches[record.Order.Code])
@@ -172,8 +186,32 @@ public partial class ucOrders : UserControl
     private void UpdateAction()
     {
         int stage = (dgvItems.CurrentRow?.Tag as KitchenBatch)?.Stage ?? 3;
-        btnAdvance.Text = stage switch { 0 => "Bắt đầu chuẩn bị", 1 => "Sẵn sàng phục vụ", 2 => "Xác nhận đã phục vụ", _ => "Đã phục vụ" };
+        btnAdvance.Text = stage switch { 0 => "Làm món này", 1 => "Món đã xong", 2 => "Đã phục vụ món", _ => "Đã phục vụ" };
         btnAdvance.Enabled = Selected is { Cancelled: false } && stage < 3;
+        int next = Selected is { Cancelled: false } record ? NextStage(record) : Stages.Length;
+        btnAdvanceAll.Enabled = next < Stages.Length;
+        btnAdvanceAll.Text = next switch
+        {
+            1 => "Cả đơn · Bắt đầu chuẩn bị",
+            2 => "Cả đơn · Sẵn sàng phục vụ",
+            3 => "Cả đơn · Xác nhận đã phục vụ",
+            _ => Selected switch { null => "Chưa chọn đơn", { Cancelled: true } => "Đơn đã hủy", _ => "Đã phục vụ cả đơn" }
+        };
+    }
+
+    private int NextStage(SalesRecord record) =>
+        _batches[record.Order.Code].Select(b => b.Stage).DefaultIfEmpty(Stages.Length - 1).Min() + 1;
+
+    private void AdvanceAll()
+    {
+        if (Selected is not { Cancelled: false } record) return;
+        int next = NextStage(record);
+        if (next >= Stages.Length) return;
+        var batches = _batches[record.Order.Code];
+        for (int i = 0; i < batches.Count; i++)
+            if (batches[i].Stage < next)
+                batches[i] = batches[i] with { Stage = next };
+        RenderOrders();
     }
 
     private void AdvanceItem()

@@ -18,7 +18,7 @@ public partial class ucStatisticReport
     private static void RunAction(Action action)
     {
         try { action(); }
-        catch (Exception ex) { MessageBox.Show(ex.Message, "Không thể thực hiện", MessageBoxButtons.OK, MessageBoxIcon.Error); }
+        catch (Exception ex) { MessageBox.Show(DoAnLapTrinhTrucQuan.Helpers.DbHelper.Error(ex), "Không thể thực hiện", MessageBoxButtons.OK, MessageBoxIcon.Error); }
     }
 
     private readonly ComboBox cashShift = new() { DropDownStyle = ComboBoxStyle.DropDownList };

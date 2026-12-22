@@ -15,6 +15,7 @@ namespace DoAnLapTrinhTrucQuan.Models.Catalog
         public decimal Price { get; set; }
         public decimal CostPrice { get; set; }
         public string Description { get; set; } = string.Empty;
+        public string SaleStatus { get; set; } = "Đang bán";
         public string Status { get; set; } = "Đang bán";
         public bool HasRecipe { get; set; } = true;
         public Image? Image { get; set; }

@@ -82,52 +82,34 @@ namespace DoAnLapTrinhTrucQuan.DAL
                 CostPrice = r["CostPrice"] == DBNull.Value ? 0 : Convert.ToDecimal(r["CostPrice"]),
                 Description = r["Description"] == DBNull.Value ? string.Empty : r["Description"]?.ToString() ?? string.Empty,
                 ImagePath = imageUrl,
+                SaleStatus = (string)r["SaleStatus"],
                 Status = isActive ? "Đang bán" : "Tạm ngưng",
                 HasRecipe = Convert.ToBoolean(r["HasRecipe"]),
                 Image = LoadOrCreateImage(code, name, catCode, imageUrl)
             };
         }
 
-        public List<Product> GetAll()
-        {
-            const string sql = @"
-                SELECT m.MenuItemId, m.Code, m.Name, m.CategoryId, c.Name AS CategoryName,
-                       m.Price, m.ImageUrl, m.Description, m.IsActive,
-                       ISNULL((SELECT SUM(ROUND(r.Quantity * i.ImportPrice, 0))
-                               FROM Recipe r
-                               JOIN Ingredient i ON r.IngredientId = i.IngredientId
-                               WHERE r.MenuItemId = m.MenuItemId), 0) AS CostPrice,
-                       CASE WHEN EXISTS (SELECT 1 FROM Recipe r WHERE r.MenuItemId = m.MenuItemId) THEN 1 ELSE 0 END AS HasRecipe
-                FROM MenuItem m
-                JOIN Category c ON m.CategoryId = c.CategoryId
-                ORDER BY m.CategoryId, m.Code";
+        internal static DataTable MenuRows(string? code = null) => DbHelper.ExecuteQuery("""
+            SELECT m.MenuItemId,m.Code,m.Name,m.CategoryId,c.Name AS CategoryName,
+                   m.Price,m.ImageUrl,m.Description,m.IsActive,
+                   COALESCE(b.CostPrice,0) CostPrice, b.HasRecipe,
+                   CASE WHEN m.IsActive=0 OR c.IsActive=0 THEN N'Tạm ngưng'
+                        WHEN b.Shortage=1 THEN N'Hết món' ELSE N'Đang bán' END SaleStatus
+            FROM MenuItem m JOIN Category c ON c.CategoryId=m.CategoryId
+            OUTER APPLY (
+                SELECT SUM(ROUND(r.Quantity*i.ImportPrice,0)) CostPrice, COUNT(*) HasRecipe,
+                       MAX(CASE WHEN i.IsActive=0 OR i.StockQuantity<r.Quantity THEN 1 ELSE 0 END) Shortage
+                FROM Recipe r JOIN Ingredient i ON i.IngredientId=r.IngredientId
+                WHERE r.MenuItemId=m.MenuItemId
+            ) b
+            WHERE @code IS NULL OR m.Code=@code
+            ORDER BY m.CategoryId,m.Code
+            """, [new SqlParameter("@code",SqlDbType.VarChar, 30) { Value = (object?)code ?? DBNull.Value }]);
 
-            DataTable dt = DbHelper.ExecuteQuery(sql);
-            var list = new List<Product>(dt.Rows.Count);
-            foreach (DataRow row in dt.Rows)
-            {
-                list.Add(MapProduct(row));
-            }
-            return list;
-        }
+        public List<Product> GetAll() => MenuRows().AsEnumerable().Select(MapProduct).ToList();
 
-        public Product? GetById(string productId)
-        {
-            const string sql = @"
-                SELECT m.MenuItemId, m.Code, m.Name, m.CategoryId, c.Name AS CategoryName,
-                       m.Price, m.ImageUrl, m.Description, m.IsActive,
-                       ISNULL((SELECT SUM(ROUND(r.Quantity * i.ImportPrice, 0))
-                               FROM Recipe r
-                               JOIN Ingredient i ON r.IngredientId = i.IngredientId
-                               WHERE r.MenuItemId = m.MenuItemId), 0) AS CostPrice,
-                       CASE WHEN EXISTS (SELECT 1 FROM Recipe r WHERE r.MenuItemId = m.MenuItemId) THEN 1 ELSE 0 END AS HasRecipe
-                FROM MenuItem m
-                JOIN Category c ON m.CategoryId = c.CategoryId
-                WHERE m.Code = @Code";
-
-            DataTable dt = DbHelper.ExecuteQuery(sql, new[] { new SqlParameter("@Code", productId) });
-            return dt.Rows.Count > 0 ? MapProduct(dt.Rows[0]) : null;
-        }
+        public Product? GetById(string productId) =>
+            MenuRows(productId).AsEnumerable().Select(MapProduct).FirstOrDefault();
 
         public bool Insert(Product product)
         {

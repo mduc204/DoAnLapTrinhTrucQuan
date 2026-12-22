@@ -69,7 +69,7 @@ namespace DoAnLapTrinhTrucQuan.Helpers
                     ws.Cell("A1").Style.Alignment.Vertical = XLAlignmentVerticalValues.Center;
                     ws.Row(1).Height = 35;
 
-                    ws.Cell("A2").Value = $"Ngày xuất: {DateTime.Now:dd/MM/yyyy HH:mm} | Người lập: Nguyễn Văn Hưng (Quản lý ca)";
+                    ws.Cell("A2").Value = $"Ngày xuất: {DateTime.Now:dd/MM/yyyy HH:mm} | Người lập: {Session.FullName} ({Session.Role})";
                     ws.Range("A2:I2").Merge();
                     ws.Cell("A2").Style.Font.Italic = true;
                     ws.Cell("A2").Style.Font.FontSize = 9.5;
@@ -684,7 +684,7 @@ namespace DoAnLapTrinhTrucQuan.Helpers
             }
         }
 
-        public static bool ExportTablesToExcel(string filePath, IEnumerable<(string Code, string Name, string Area, string TableType, int Seats, int MaxSeats, string Status)> tables, out string errorMessage)
+        public static bool ExportTablesToExcel(string filePath, IEnumerable<(string Code, string Name, string Area, string TableType, int Seats, string Status)> tables, out string errorMessage)
         {
             errorMessage = string.Empty;
             try

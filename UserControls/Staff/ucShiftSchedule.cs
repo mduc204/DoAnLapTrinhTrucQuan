@@ -119,15 +119,21 @@ namespace DoAnLapTrinhTrucQuan
                 for (int slot = 0; slot < 3; slot++)
                 {
                     int index = slot;
+                    var panel = new Panel
+                    {
+                        Dock = DockStyle.Fill, Margin = new Padding(4),
+                        AutoScroll = true, Cursor = Cursors.Hand
+                    };
                     var cell = new Label
                     {
-                        Dock = DockStyle.Fill, Padding = new Padding(7), Margin = new Padding(4),
-                        AutoEllipsis = true, UseMnemonic = false, Cursor = Cursors.Hand,
-                        Font = UIHelper.FontRegular, TextAlign = ContentAlignment.TopLeft
+                        Dock = DockStyle.Top, AutoSize = true, Padding = new Padding(5),
+                        UseMnemonic = false, Font = UIHelper.FontRegular
                     };
+                    panel.Click += (_, _) => EditDay(offset, index);
                     cell.Click += (_, _) => EditDay(offset, index);
                     cells[day, slot] = cell;
-                    tlpLich.Controls.Add(cell, day + 1, slot + 1);
+                    panel.Controls.Add(cell);
+                    tlpLich.Controls.Add(panel, day + 1, slot + 1);
                 }
             }
             tlpLich.ResumeLayout();
@@ -161,17 +167,18 @@ namespace DoAnLapTrinhTrucQuan
                     {
                         var shift = shifts[slot];
                         var style = ScheduleStyle.Shift(slot);
-                        var names = week.Where(s => s.ShiftId == shift.ShiftId && s.Date == date)
-                            .Select(s => s.EmployeeName).ToList();
+                        var names = week.Where(s => s.ShiftId == shift.ShiftId && s.Date?.Date == date)
+                            .Select(s => $"{s.EmployeeName} – {s.RoleName ?? "Chưa rõ vai trò"}").ToList();
                         var cell = cells[day, slot];
                         cell.BackColor = names.Count == 0 ? Color.White : style.Background;
                         cell.ForeColor = names.Count == 0 ? UIHelper.TextMuted : style.Text;
+                        var panel = (Panel)cell.Parent!;
+                        panel.BackColor = cell.BackColor;
+                        panel.AutoScrollPosition = Point.Empty;
                         string team = names.Count == 0 ? "+ Thêm nhân viên" :
-                            $"{names.Count} nhân sự\n{string.Join(Environment.NewLine, names)}";
-                        cell.Text = $@"Ca {shift.Name.ToLowerInvariant()}
-{shift.Start:hh\:mm} - {shift.End:hh\:mm}
-
-{team}";
+                            string.Join(Environment.NewLine, names);
+                        cell.Text = $"Ca {shift.Name.ToLowerInvariant()} · {names.Count} NV\n" +
+                            $@"{shift.Start:hh\:mm} - {shift.End:hh\:mm}" + Environment.NewLine + team;
                     }
                 }
                 label47.Text = "Bấm ngày hoặc ca để xếp lịch";
@@ -180,7 +187,7 @@ namespace DoAnLapTrinhTrucQuan
             catch (SqlException ex)
             {
                 label47.Text = "Không tải được lịch";
-                MessageBox.Show(this, ex.Message, "Xếp lịch");
+                MessageBox.Show(this, DoAnLapTrinhTrucQuan.Helpers.DbHelper.Error(ex), "Xếp lịch");
             }
         }
 
@@ -200,13 +207,13 @@ namespace DoAnLapTrinhTrucQuan
                 {
                     2601 or 2627 => "Ca đã được xếp cho nhân viên. Hãy kiểm tra lại lịch.",
                     547 => "Có ca đang liên kết với dữ liệu khác, chẳng hạn yêu cầu đổi ca. Không thể gỡ ca này.",
-                    _ => ex.Message
+                    _ => DoAnLapTrinhTrucQuan.Helpers.DbHelper.Error(ex)
                 };
                 MessageBox.Show(this, message, "Không thể cập nhật lịch");
             }
             catch (Exception ex) when (ex is InvalidOperationException or UnauthorizedAccessException)
             {
-                MessageBox.Show(this, ex.Message, "Không thể cập nhật lịch");
+                MessageBox.Show(this, DoAnLapTrinhTrucQuan.Helpers.DbHelper.Error(ex), "Không thể cập nhật lịch");
             }
             RefreshWeekDisplay();
         }

@@ -35,6 +35,7 @@ internal static class ScheduleStyle
         week.BackColor = UIHelper.HeaderBg;
         today.BackColor = UIHelper.RowSelected;
         week.ForeColor = today.ForeColor = UIHelper.PrimaryCoffee;
+        status.Font = UIHelper.FontStatusBadge;
         status.AutoSize = false;
         status.Anchor = AnchorStyles.Top | AnchorStyles.Right;
         status.SetBounds(row.ClientSize.Width - status.Width - Px(16), Px(4), status.Width, Px(36));
