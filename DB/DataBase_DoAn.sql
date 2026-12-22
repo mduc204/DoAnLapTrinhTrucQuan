@@ -274,6 +274,29 @@ CREATE TABLE ShiftAssignment (
 );
 GO
 
+-- Yêu cầu đổi ca và lịch sử xét duyệt
+SET QUOTED_IDENTIFIER ON;
+SET ANSI_NULLS ON;
+CREATE TABLE dbo.ShiftChangeRequest (
+    RequestId       INT IDENTITY(1,1) PRIMARY KEY,
+    AssignmentId    INT NULL REFERENCES dbo.ShiftAssignment(AssignmentId),
+    EmployeeId      INT NULL REFERENCES dbo.Employee(EmployeeId),
+    OriginalDate    DATE NULL,
+    OriginalShiftId INT NULL REFERENCES dbo.Shift(ShiftId),
+    TargetDate      DATE NULL,
+    TargetShiftId   INT NULL REFERENCES dbo.Shift(ShiftId),
+    Reason          NVARCHAR(500) NOT NULL,
+    CreatedAt       DATETIME2 NOT NULL DEFAULT SYSDATETIME(),
+    Status          VARCHAR(15) NOT NULL DEFAULT 'Pending'
+                    CHECK (Status IN ('Pending','Approved','Rejected')),
+    ReviewerId      INT NULL REFERENCES dbo.Employee(EmployeeId),
+    ReviewedAt      DATETIME2 NULL
+);
+-- Mỗi phân công chỉ có một yêu cầu đang chờ duyệt.
+CREATE UNIQUE INDEX UX_ShiftChangePending ON dbo.ShiftChangeRequest(AssignmentId)
+    WHERE Status='Pending';
+GO
+
 -- ================= DỮ LIỆU MẪU (khớp với dữ liệu trên giao diện WinForms) =================
 
 -- RoleId: 1 = Phục vụ, 2 = Thu ngân, 3 = Quản kho, 4 = Pha chế, 5 = Quản lý

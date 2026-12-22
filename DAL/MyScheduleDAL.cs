@@ -9,13 +9,11 @@ internal class MyScheduleDAL
 {
     public List<PersonalShift> Load(int employeeId, DateTime monday)
     {
-        bool hasRequests = DbHelper.ExecuteScalar("SELECT OBJECT_ID('dbo.ShiftChangeRequest','U')", null) is int;
-        string pending = hasRequests
-            ? "CASE WHEN EXISTS (SELECT 1 FROM dbo.ShiftChangeRequest r WHERE r.AssignmentId=a.AssignmentId AND r.Status='Pending') THEN 1 ELSE 0 END"
-            : "0";
-        string sql = $"""
+        const string sql = """
             SELECT a.AssignmentId, a.WorkDate, s.Name, s.StartTime, s.EndTime, a.Status,
-                   {pending} AS Pending,
+                   CASE WHEN EXISTS (SELECT 1 FROM dbo.ShiftChangeRequest r
+                        WHERE r.AssignmentId=a.AssignmentId AND r.Status='Pending')
+                        THEN 1 ELSE 0 END AS Pending,
                    (SELECT COUNT(*) FROM Shift x WHERE x.StartTime<s.StartTime) Slot,
                    (SELECT STRING_AGG(CONCAT(e.FullName,N' – ',r.Name), CHAR(10)) WITHIN GROUP (ORDER BY e.Code) FROM dbo.ShiftAssignment t
                     JOIN dbo.Employee e ON e.EmployeeId=t.EmployeeId JOIN dbo.Role r ON r.RoleId=e.RoleId
