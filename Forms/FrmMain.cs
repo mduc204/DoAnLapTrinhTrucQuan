@@ -184,6 +184,10 @@ namespace DoAnLapTrinhTrucQuan
             pos.ReturnRequested += ShowTables;
             orders.RefreshRequested += ShowOrders;
             orders.SaleRequested += table => OpenSale(table, false);
+            orders.CollectRequested += record =>
+            {
+                if (pos.CollectSavedOrder(orders, record)) ShowOrders();
+            };
             orders.CancelRequested += record =>
             {
                 pos.CancelOrder(record);

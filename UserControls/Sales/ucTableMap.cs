@@ -287,28 +287,46 @@ namespace DoAnLapTrinhTrucQuan.UserControls.Sales
 
             if (table.Order is { } order)
             {
-                AddDetailControl(CreateDetailRow("Mã phiếu order", $"#{order.Code}", Cream, true), 26);
-                AddDetailControl(CreateDetailRow("Số lượng khách", $"{order.Guests:00} người", Cream), 24);
-                AddDetailControl(CreateDetailRow("Giờ vào", order.OpenedAt, Cream), 24);
-                AddDetailControl(CreateDetailRow("Nhân viên phụ trách", "Nguyễn Văn Hùng", Cream), 24);
-                AddDetailControl(CreateLabel($"DANH SÁCH MÓN ({order.Lines.Sum(line => line.Quantity)} PHẦN)", bold: true), 32);
+                AddDetailControl(CreateDetailRow("Mã phiếu order", $"#{order.Code}", Cream, true), 32);
+                AddDetailControl(CreateDetailRow("Số lượng khách", $"{order.Guests:00} người", Cream), 30);
+                AddDetailControl(CreateDetailRow("Giờ vào", order.OpenedAt, Cream), 30);
+                AddDetailControl(CreateDetailRow("Nhân viên phụ trách", "Nguyễn Văn Hùng", Cream), 30);
+                AddDetailControl(CreateLabel($"DANH SÁCH MÓN ({order.Lines.Sum(line => line.Quantity)} PHẦN)", bold: true), 40);
 
                 foreach (var line in order.Lines)
-                    AddDetailControl(CreateDetailRow($"{line.Quantity}x  {line.Name}", Invoice.Money(line.Amount), Cream, true), 31);
+                    AddDetailControl(CreateDetailRow($"{line.Quantity}x  {line.Name}", Invoice.Money(line.Amount), Cream, true), 36);
 
-                AddDetailControl(CreateDetailRow("Tiền hàng", Invoice.Money(order.Subtotal), Color.White), 28);
-                AddDetailControl(CreateDetailRow("Thuế & phí dịch vụ", "0 đ", Color.White), 24);
+                AddDetailControl(CreateDetailRow("Tiền hàng", Invoice.Money(order.Subtotal), Color.White), 32);
+                AddDetailControl(CreateDetailRow("Thuế & phí dịch vụ", "0 đ", Color.White), 30);
                 if (order.Discount > 0)
-                    AddDetailControl(CreateDetailRow(order.Voucher, "−" + Invoice.Money(order.Discount), Cream), 24);
+                    AddDetailControl(CreateDetailRow(order.Voucher, "−" + Invoice.Money(order.Discount), Cream), 30);
                 var totals = CreateDetailRow("Tổng thanh toán", Invoice.Money(order.Total), Color.White, true);
                 totals.GetControlFromPosition(1, 0)!.ForeColor = Color.FromArgb(146, 72, 0);
                 AddDetailControl(totals, 37);
-                var actions = CreateDetailRow("", "", Color.White);
-                ClearControls(actions);
-                actions.Controls.Add(CreateButton("btnMergeTables", "Đổi / Gộp bàn", () => MoveTable(table), Peach, Ink), 0, 0);
-                actions.Controls.Add(CreateButton("btnAddOrderItems", "Thêm món (POS)", () => SaleRequested?.Invoke(table, false), Peach, Ink), 1, 0);
-                AddDetailControl(actions, 32);
-                if (Session.CanCollect) AddDetailControl(CreateButton("btnPayOrder", $"Thanh toán · {Invoice.Money(order.Total)}", () => SaleRequested?.Invoke(table, true), Coffee, Color.White), 40);
+                int gap = LogicalToDeviceUnits(8);
+                int buttonHeight = LogicalToDeviceUnits(40);
+                var actions = new TableLayoutPanel
+                {
+                    Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1,
+                    Margin = new Padding(0, gap, 0, gap)
+                };
+                actions.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+                actions.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+                actions.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+                var move = CreateButton("btnMergeTables", "Đổi / Gộp bàn", () => MoveTable(table), Peach, Ink);
+                var add = CreateButton("btnAddOrderItems", "Thêm món (POS)", () => SaleRequested?.Invoke(table, false), Peach, Ink);
+                move.Margin = new Padding(0, 0, gap / 2, 0);
+                add.Margin = new Padding(gap - gap / 2, 0, 0, 0);
+                actions.Controls.Add(move, 0, 0);
+                actions.Controls.Add(add, 1, 0);
+                AddDetailControl(actions, buttonHeight + 2 * gap);
+                if (Session.CanCollect)
+                {
+                    var pay = CreateButton("btnPayOrder", $"Thanh toán · {Invoice.Money(order.Total)}",
+                        () => SaleRequested?.Invoke(table, true), Coffee, Color.White);
+                    pay.Margin = Padding.Empty;
+                    AddDetailControl(pay, LogicalToDeviceUnits(44));
+                }
             }
             else
             {

@@ -1,9 +1,11 @@
--- 2. Chỉ chạy trên database thử nghiệm mới tạo bằng DataBase_DoAn.sql.
+﻿-- 2. Chỉ chạy trên database thử nghiệm mới tạo bằng DataBase_DoAn.sql.
 USE MocCafeDB;
 SET NOCOUNT ON;
 SET QUOTED_IDENTIFIER ON;
 SET XACT_ABORT ON;
-DECLARE @ThemDoanhThuMau bit = 0; -- Đổi thành 1 trước lần chạy đầu để thêm đơn mô phỏng.
+SET ARITHABORT ON;
+IF DB_NAME() <> 'MocCafeDB' OR OBJECT_ID('dbo.ShiftChangeRequest','U') IS NULL
+    THROW 51000,N'Hãy chạy DataBase_DoAn.sql trước trên database thử nghiệm.',1;
 
 -- Dữ liệu mẫu liên kết theo ID từ 1 nên không trộn với dữ liệu đã có.
 IF EXISTS (SELECT 1 FROM sys.identity_columns
@@ -14,6 +16,9 @@ BEGIN
 END;
 
 BEGIN TRANSACTION;
+DECLARE @now datetime=GETDATE(), @today date, @mon date, @mgr int;
+SET @today=CONVERT(date,@now);
+SET @mon=DATEADD(day,-DATEDIFF(day,'19000101',@today)%7,@today);
 
 -- RoleId: 1 = Phục vụ, 2 = Thu ngân, 3 = Quản kho, 4 = Pha chế, 5 = Quản lý
 INSERT INTO dbo.Role (Name) VALUES
@@ -113,12 +118,12 @@ INSERT INTO dbo.StockTransactionDetail (StockTransactionId, IngredientId, Quanti
 
 -- Voucher (khớp MockDataService M04)
 INSERT INTO dbo.Voucher (Code, Name, DiscountType, DiscountValue, MaxDiscount, MinOrderAmount, StartDate, EndDate, UsageLimit, UsedCount, IsActive) VALUES
-('MOC10',      N'Ưu đãi giá vàng Mộc Cafe - Giảm 10%', 'Percent', 10,    30000, 100000, '2026-01-01', '2026-12-31 23:59:59', 200,  68,  1),
-('CHAOBANMOI', N'Tặng khách hàng mới',                   'Amount',  20000, NULL,   50000, '2026-01-01', '2026-12-31 23:59:59', 500,  42,  1),
-('HAPPYHOUR',  N'Giảm 15% khung 14h-17h',                'Percent', 15,    NULL,   80000, '2026-01-01', '2026-12-31 23:59:59', NULL, 312, 1),
-('TRIANKHACH', N'Tri ân khách hàng thân thiết VIP',      'Percent', 25,    50000, 150000, '2026-01-01', '2026-12-31 23:59:59', 100,  0,   1),
-('KHUVUC20K',  N'Khai trương khu vườn tầng 2',           'Amount',  20000, NULL,   90000, '2026-01-01', '2026-12-31 23:59:59', 150,  24,  0),
-('CUOITUAN20', N'Bùng nổ tiệc cà phê cuối tuần',         'Percent', 20,    50000, 120000, '2026-01-01', '2026-12-31 23:59:59', 300,  110, 1);
+('MOC10',      N'Ưu đãi giá vàng Mộc Cafe - Giảm 10%', 'Percent', 10,    30000, 100000, DATEADD(day,-30,@today), DATEADD(day,30,@today), 200, 0, 1),
+('CHAOBANMOI', N'Tặng khách hàng mới',                   'Amount',  20000, NULL,   50000, DATEADD(day,-30,@today), DATEADD(day,30,@today), 500, 0, 1),
+('HAPPYHOUR',  N'Giảm 15% khung 14h-17h',                'Percent', 15,    NULL,   80000, DATEADD(day,-30,@today), DATEADD(day,30,@today), NULL, 0, 1),
+('TRIANKHACH', N'Tri ân khách hàng thân thiết VIP',      'Percent', 25,    50000, 150000, DATEADD(day,-30,@today), DATEADD(day,30,@today), 100,  0,   1),
+('KHUVUC20K',  N'Khai trương khu vườn tầng 2',           'Amount',  20000, NULL,   90000, DATEADD(day,-30,@today), DATEADD(day,30,@today), 150, 0, 0),
+('CUOITUAN20', N'Bùng nổ tiệc cà phê cuối tuần',         'Percent', 20,    50000, 120000, DATEADD(day,-30,@today), DATEADD(day,30,@today), 300, 0, 1);
 
 -- Ca làm việc: 1 = Sáng, 2 = Chiều, 3 = Tối
 INSERT INTO dbo.Shift (Name, StartTime, EndTime) VALUES
@@ -126,101 +131,143 @@ INSERT INTO dbo.Shift (Name, StartTime, EndTime) VALUES
 (N'Chiều', '12:00', '17:00'),
 (N'Tối',   '17:00', '22:00');
 
-INSERT INTO dbo.ShiftAssignment (EmployeeId, ShiftId, WorkDate, Status) VALUES
-(2, 1, '2026-11-30', 'Scheduled'), -- NV002 Lê Mỹ Hạnh - Ca Sáng
-(3, 2, '2026-11-30', 'Scheduled'); -- NV003 Trần Đình Nam - Ca Chiều
-
 -- Đơn hàng mẫu (TableId 3 = A03, EmployeeId 2 = NV002 Lê Mỹ Hạnh, VoucherId 1 = MOC10)
-INSERT INTO dbo.SaleOrder (Code, TableId, EmployeeId, VoucherId, Status, Subtotal, DiscountAmount, TotalAmount, PaidAt) VALUES
-('DH0001', 3, 2, 1, 'Paid', 112000, 11200, 100800, GETDATE());
+INSERT INTO dbo.SaleOrder (Code, TableId, EmployeeId, VoucherId, Status, Subtotal, DiscountAmount, TotalAmount, CreatedAt, PaidAt) VALUES
+('DH0001', 3, 2, 1, 'Paid', 112000, 11200, 100800, DATEADD(minute,-5,@now), @now);
 
 -- Chi tiết đơn: 2x CF02 (MenuItemId=2) + 1x TE01 (MenuItemId=8)
 INSERT INTO dbo.SaleOrderDetail (OrderId, MenuItemId, Quantity, UnitPrice, Note) VALUES
 (1, 2, 2, 35000, N'Ít đá'),
 (1, 8, 1, 42000, N'Ít đường');
 
-INSERT INTO dbo.Payment (OrderId, Method, Amount, AmountReceived, EmployeeId) VALUES
-(1, 'Cash', 100800, 110000, 2);
+UPDATE dbo.SaleOrderDetail SET KitchenStage=3 WHERE OrderId=1;
 
-INSERT INTO dbo.Invoice (Code, OrderId) VALUES
-('HD0001', 1);
+INSERT INTO dbo.Payment (OrderId, Method, Amount, AmountReceived, EmployeeId, PaidAt) VALUES
+(1, 'Cash', 100800, 110000, 2, @now);
 
--- Đơn mô phỏng có thể có giờ thanh toán đến 21:59 hôm nay.
-IF @ThemDoanhThuMau = 1
-BEGIN
-    DECLARE @today date=CONVERT(date,GETDATE()), @tag nvarchar(50)=N'MOC-REVIEW-REVENUE-V1';
-    DECLARE @voucher int;
-    DECLARE @recipes TABLE(MenuItemId int, IngredientId int, Quantity decimal(18,3));
-    INSERT @recipes
-    SELECT m.MenuItemId,i.IngredientId,v.qty
-    FROM (VALUES ('PM01','NL001',9.000),('PM02','NL001',18.000),
-                 ('PM03','NL001',18.000),('PM03','NL005',0.150)) v(item,ingredient,qty)
-    JOIN MenuItem m ON m.Code=v.item JOIN Ingredient i ON i.Code=v.ingredient;
+INSERT INTO dbo.Invoice (Code, OrderId, IssuedAt) VALUES
+('HD0001', 1, @now);
 
-    IF (SELECT COUNT(*) FROM @recipes)<>4 OR EXISTS
-       (SELECT 1 FROM Recipe WHERE MenuItemId IN (SELECT MenuItemId FROM @recipes))
-        THROW 50001,'Unexpected recipe data. No changes made.',1;
-    INSERT Recipe(MenuItemId,IngredientId,Quantity) SELECT MenuItemId,IngredientId,Quantity FROM @recipes;
-    DECLARE @a int=(SELECT EmployeeId FROM Employee WHERE Code='NV002'),
-            @b int=(SELECT EmployeeId FROM Employee WHERE Code='NV007'),
-            @days int=DAY(@today)*2;
-    IF @days<14 SET @days=14;
-    DECLARE @first date=DATEADD(day,1-@days,@today);
-    INSERT Voucher(Code,Name,DiscountType,DiscountValue,MinOrderAmount,StartDate,EndDate,IsActive,Note)
-    VALUES('RVDEMO10',N'Review 10%','Percent',10,0,@first,DATEADD(second,86399,CAST(@today AS datetime)),0,@tag);
-    SET @voucher=SCOPE_IDENTITY();
+INSERT DiningTable(Code,AreaId,Capacity,Status) VALUES('A04',1,6,'Available'),('B04',2,2,'Available'),('S03',3,4,'Available'),('S04',3,8,'Reserved');
+INSERT Ingredient(Code,Name,GroupName,Unit,ImportPrice,StockQuantity,MinStock) VALUES
+('NL003',N'Nước cốt dừa',N'Sữa',N'ml',60,1500,400),
+('NL004',N'Kem béo',N'Sữa',N'ml',95,850,250),
+('NL006',N'Muối biển',N'Gia vị',N'gram (g)',18,450,100),
+('NL007',N'Trà ô long',N'Trà',N'gram (g)',385,920,300),
+('NL009',N'Chanh dây',N'Trái cây',N'kg',46000,3,1),
+('NL010',N'Xoài cát',N'Trái cây',N'kg',58000,2,3),
+('NL011',N'Sữa chua',N'Sữa',N'hộp',6500,18,6),
+('NL012',N'Trân châu đen',N'Topping',N'kg',47000,3,1),
+('NL013',N'Croissant bơ tỏi',N'Bánh',N'cái',15000,9,4),
+('NL015',N'Cheesecake việt quất',N'Bánh',N'miếng',21500,0,3),
+('NL017',N'Bột matcha',N'Trà',N'gram (g)',1200,150,200);
+INSERT MenuItem(Code,Name,CategoryId,Price,Description) VALUES
+('TS01',N'Trà sữa ô long trân châu',4,45000,N'Ô long rang, sữa đặc và trân châu đen.'),
+('TS02',N'Matcha sữa tươi',4,49000,N'Matcha đánh mịn với sữa tươi.'),
+('DX01',N'Sinh tố xoài sữa chua',5,48000,N'Xoài cát xay với sữa chua và đá.'),
+('DX02',N'Chanh dây đá xay',5,43000,N'Chanh dây tươi, đường mía và đá xay.'),
+('TE03',N'Ô long đào',3,41000,N'Trà ô long ủ lạnh và đào ngâm.');
+INSERT Recipe(MenuItemId,IngredientId,Quantity)
+SELECT m.MenuItemId,i.IngredientId,x.q FROM (VALUES
+('PM01','NL001',9),('PM02','NL001',18),('PM03','NL001',18),('PM03','NL005',0.15),
+('CF03','NL002',10),('CF03','NL014',0.08),('CF03','NL003',30),('CF03','NL005',0.08),
+('CF04','NL002',20),('CF04','NL004',35),('CF04','NL006',1),('CF04','NL014',0.06),
+('TE02','NL007',6),('TE02','NL009',0.065),('TE02','NL008',0.02),
+('BK01','NL013',1),('BK02','NL015',1),
+('TS01','NL007',7),('TS01','NL014',0.09),('TS01','NL012',0.04),
+('TS02','NL017',4),('TS02','NL005',0.18),
+('DX01','NL010',0.15),('DX01','NL011',1),('DX01','NL016',0.1),
+('DX02','NL009',0.09),('DX02','NL008',0.025),('DX02','NL016',0.18),
+('TE03','NL007',6),('TE03','NL018',0.12),('TE03','NL016',0.15)
+)x(m,i,q) JOIN MenuItem m ON m.Code=x.m JOIN Ingredient i ON i.Code=x.i;
+INSERT Voucher(Code,Name,DiscountType,DiscountValue,MinOrderAmount,StartDate,EndDate,UsageLimit)
+VALUES('MOCQUAY10',N'Ưu đãi tại quầy','Percent',10,50000,DATEADD(day,-16,@today),DATEADD(day,10,@today),100),
+('VUIVE15K',N'Chào tuần mới','Amount',15000,75000,DATEADD(day,2,@today),DATEADD(day,9,@today),60),
+('HETHU',N'Tri ân mùa thu','Percent',12,60000,DATEADD(day,-50,@today),DATEADD(day,-20,@today),80);
+DECLARE @vid int=(SELECT VoucherId FROM Voucher WHERE Code='MOCQUAY10');
+-- Lịch tuần hiện tại và tuần kế tiếp, không phụ thuộc SET DATEFIRST.
+SET @mgr=(SELECT EmployeeId FROM Employee WHERE Code='NV000');
+DECLARE @days TABLE(n int);
+INSERT @days VALUES(0),(1),(2),(3),(4),(5),(6),(7),(8),(9),(10),(11),(12),(13);
+INSERT ShiftAssignment(EmployeeId,ShiftId,WorkDate,Status)
+SELECT e.EmployeeId,s.ShiftId,dt.d,IIF(dt.d<@today,'Completed','Scheduled')
+FROM @days n CROSS JOIN Employee e CROSS APPLY(SELECT DATEADD(day,n.n,@mon) d)dt
+JOIN Shift s ON s.ShiftId=CASE e.Code WHEN 'NV002' THEN 1 WHEN 'NV007' THEN 2 WHEN 'NV000' THEN 3 WHEN 'NV001' THEN 1 WHEN 'NV003' THEN 2 WHEN 'NV006' THEN 3 ELSE 1 END
+WHERE e.IsActive=1 AND NOT (e.Code='NV004' AND n.n%7 IN(5,6))
+AND NOT EXISTS(SELECT 1 FROM ShiftAssignment a WHERE a.EmployeeId=e.EmployeeId AND a.WorkDate=dt.d);
+INSERT ShiftChangeRequest(AssignmentId,EmployeeId,OriginalDate,OriginalShiftId,TargetDate,TargetShiftId,Reason,Status,ReviewerId,ReviewedAt)
+SELECT a.AssignmentId,e.EmployeeId,a.WorkDate,a.ShiftId,a.WorkDate,x.s,x.r,x.st,IIF(x.st='Pending',NULL,@mgr),IIF(x.st='Pending',NULL,@now)
+FROM (VALUES('NV003',1,1,N'Có lịch học vào buổi chiều','Pending'),('NV006',2,2,N'Bận việc gia đình buổi tối','Pending'),('NV002',3,3,N'Xin chuyển sang ca tối','Rejected')) x(c,n,s,r,st)
+JOIN Employee e ON e.Code=x.c JOIN ShiftAssignment a ON a.EmployeeId=e.EmployeeId AND a.WorkDate=DATEADD(day,x.n,@today);
+-- Mỗi ngày trong 14 ngày trước có 8–12 đơn, đủ ba hình thức thanh toán.
+CREATE TABLE #orders(n int PRIMARY KEY,code varchar(15),ts datetime,staff int,tab int,st varchar(15),method varchar(15));
+INSERT #orders
+SELECT v.n,CONCAT('DH',FORMAT(v.n,'0000')),DATEADD(minute,tm.m,CAST(DATEADD(day,-1-d.n,@today) AS datetime)),e.EmployeeId,t.TableId,'Paid',
+CHOOSE(1+(d.n+j.n)%5,'Cash','Transfer','Cash','Card','Transfer')
+FROM @days d CROSS JOIN @days j CROSS APPLY(SELECT 101+d.n*14+j.n n)v
+CROSS APPLY(SELECT 430+70*j.n+(d.n*7+j.n*5)%38 m)tm
+JOIN Employee e ON e.Code=CASE WHEN tm.m<720 THEN 'NV002' WHEN tm.m<1020 THEN 'NV007' ELSE 'NV000' END
+LEFT JOIN DiningTable t ON t.Code=CHOOSE(1+(d.n+j.n)%6,'A01','A02',NULL,'B03','S01',NULL)
+WHERE j.n<8+(d.n*3)%5;
+-- Giao dịch trong ngày tính lùi từ thời điểm chạy, không tạo giờ thanh toán tương lai.
+INSERT #orders
+SELECT 301+n,CONCAT('DH',301+n),DATEADD(minute,-15-20*n,@now),@mgr,
+       CASE WHEN n%2=0 THEN (SELECT TableId FROM DiningTable WHERE Code='A02') END,
+       'Paid',CHOOSE(1+n%3,'Transfer','Card','Cash')
+FROM @days WHERE n<9 AND DATEDIFF(minute,@today,@now)>20+20*n;
 
-    CREATE TABLE #sales(Code varchar(15) PRIMARY KEY, PaidAt datetime, EmployeeId int, Method varchar(15), Promo bit, Seed int);
-    DECLARE @d int=0, @n int, @hour int;
-    WHILE @d<@days
-    BEGIN
-        SET @n=0;
-        WHILE @n<18+@d%7
-        BEGIN
-            SET @hour=CASE WHEN @n<15 THEN 7+@n WHEN @n%3=0 THEN 8 WHEN @n%3=1 THEN 13 ELSE 19 END;
-            INSERT #sales VALUES(CONCAT('RV1',@d,'X',@n),
-                DATEADD(minute,@hour*60+(@n*13+@d*7)%58,DATEADD(day,-@d,CAST(@today AS datetime))),
-                IIF((@n+@d)%2=0,@a,@b),
-                CASE (@n+@d)%5 WHEN 1 THEN 'Transfer' WHEN 3 THEN 'Card' WHEN 4 THEN 'Transfer' ELSE 'Cash' END,
-                IIF((@n+@d)%4=0,1,0),@n+@d*7);
-            SET @n+=1;
-        END;
-        SET @d+=1;
-    END;
-    SELECT s.Code,m.MenuItemId,m.Price,1+(s.Seed+x.offsetNo)%3 AS Qty INTO #lines
-    FROM #sales s CROSS JOIN (VALUES(0),(1)) x(offsetNo)
-    JOIN MenuItem m ON m.Code=CHOOSE(1+(s.Seed+3*x.offsetNo)%7,'CF02','PM01','TE01','CF01','PM02','PM03','CF02')
-    WHERE x.offsetNo=0 OR s.Seed%3<>0;
-    IF (SELECT COUNT(DISTINCT MenuItemId) FROM #lines)<>6 THROW 50002,'Missing menu items',1;
-    INSERT SaleOrder(Code,EmployeeId,VoucherId,Status,Subtotal,DiscountAmount,TotalAmount,Note,CreatedAt,PaidAt)
-    SELECT s.Code,s.EmployeeId,IIF(s.Promo=1,@voucher,NULL),'Paid',t.gross,t.gross*s.Promo/10,
-           t.gross-t.gross*s.Promo/10,@tag,DATEADD(minute,-4,s.PaidAt),s.PaidAt
-    FROM #sales s JOIN (SELECT Code,SUM(Price*Qty) gross FROM #lines GROUP BY Code) t ON s.Code=t.Code;
-    INSERT SaleOrderDetail(OrderId,MenuItemId,Quantity,UnitPrice)
-    SELECT o.OrderId,l.MenuItemId,l.Qty,l.Price FROM #lines l JOIN SaleOrder o ON o.Code=l.Code;
-    INSERT Payment(OrderId,Method,Amount,AmountReceived,PaidAt,EmployeeId)
-    SELECT o.OrderId,s.Method,o.TotalAmount,o.TotalAmount,s.PaidAt,s.EmployeeId
-    FROM #sales s JOIN SaleOrder o ON o.Code=s.Code;
-    INSERT Invoice(Code,OrderId,IssuedAt)
-    SELECT CONCAT('HD',o.Code),o.OrderId,o.PaidAt FROM SaleOrder o WHERE o.Note=@tag;
-    UPDATE Voucher SET UsedCount=(SELECT COUNT(*) FROM SaleOrder WHERE VoucherId=@voucher) WHERE VoucherId=@voucher;
-
-    DECLARE @yesterday date=DATEADD(day,-1,@today);
-    IF NOT EXISTS(SELECT 1 FROM CashHandover WHERE BusinessDate=@yesterday AND ShiftId=1)
-        INSERT CashHandover(BusinessDate,ShiftId,ConfirmedBy,Opening,Sales,Expenses,Counted,ConfirmedAt)
-        SELECT @yesterday,1,@a,500000,SUM(p.Amount),50000,SUM(p.Amount)+450000,
-               DATEADD(second,43217,CAST(@yesterday AS datetime2))
-        FROM Payment p JOIN SaleOrder o ON p.OrderId=o.OrderId
-        WHERE o.Status='Paid' AND p.Method='Cash' AND CAST(p.PaidAt AS date)=@yesterday
-          AND DATEPART(hour,p.PaidAt) BETWEEN 7 AND 11;
-
-    IF EXISTS (SELECT 1 FROM SaleOrder o LEFT JOIN Payment p ON p.OrderId=o.OrderId
-               LEFT JOIN Invoice i ON i.OrderId=o.OrderId
-               WHERE o.Note=@tag AND (i.InvoiceId IS NULL OR p.PaymentId IS NULL OR o.TotalAmount<>p.Amount
-               OR o.Subtotal<>(SELECT SUM(Quantity*UnitPrice) FROM SaleOrderDetail WHERE OrderId=o.OrderId)))
-        THROW 50003,'Invalid demo order',1;
-    DROP TABLE #lines, #sales;
-END;
-
+-- Ba bàn đang phục vụ, một đơn mang đi và một đơn đã hủy.
+INSERT #orders
+SELECT x.n,CONCAT('DH',x.n),DATEADD(minute,-x.ago,@now),@mgr,t.TableId,x.st,NULL
+FROM (VALUES(401,'A03',18,'Open'),(402,'B01',12,'Open'),(403,'S02',8,'Open'),(404,NULL,4,'Open'),(405,NULL,25,'Cancelled')) x(n,c,ago,st)
+LEFT JOIN DiningTable t ON t.Code=x.c;
+SELECT o.n,m.MenuItemId,m.Price,1+IIF((o.n+u.k)%4=0,1,0) qty,
+CASE WHEN m.Code='BK01' THEN N'Làm nóng' WHEN m.Code LIKE 'PM%' THEN NULL WHEN o.n%3=0 THEN N'Ít đá' WHEN o.n%5=0 THEN N'Không đường' END note
+INTO #detail FROM #orders o CROSS JOIN (VALUES(0),(1),(2)) u(k)
+JOIN MenuItem m ON m.Code=CHOOSE(1+(o.n+u.k*3)%10,'CF01','CF02','TE01','PM01','PM02','TS01','TE03','TE02','DX02','CF04')
+WHERE u.k=0 OR (u.k=1 AND o.n%3<>0) OR (u.k=2 AND o.n%7=0);
+INSERT SaleOrder(Code,TableId,EmployeeId,VoucherId,Status,Subtotal,DiscountAmount,TotalAmount,Note,CreatedAt,PaidAt)
+SELECT o.code,o.tab,o.staff,IIF(x.discount>0,@vid,NULL),o.st,g.amount,x.discount,g.amount-x.discount,
+CASE WHEN o.st='Cancelled' THEN N'Khách đổi kế hoạch' WHEN o.tab IS NULL THEN N'Mang đi' END,
+IIF(o.st='Paid',DATEADD(minute,-7,o.ts),o.ts),IIF(o.st='Paid',o.ts,NULL)
+FROM #orders o JOIN (SELECT n,SUM(Price*qty) amount FROM #detail GROUP BY n)g ON o.n=g.n
+CROSS APPLY(SELECT IIF(o.st='Paid' AND o.n%4=0 AND g.amount>=50000,g.amount/10,0) discount)x;
+INSERT SaleOrderDetail(OrderId,MenuItemId,Quantity,UnitPrice,Note,KitchenStage)
+SELECT a.OrderId,l.MenuItemId,l.qty,l.Price,l.note,
+       CASE WHEN o.st='Paid' OR o.n=401 THEN 3 WHEN o.n=402 THEN 2 WHEN o.n=403 THEN 1 ELSE 0 END
+FROM #detail l JOIN #orders o ON o.n=l.n JOIN SaleOrder a ON a.Code=o.code;
+INSERT Payment(OrderId,Method,Amount,AmountReceived,PaidAt,EmployeeId)
+SELECT a.OrderId,o.method,a.TotalAmount,IIF(o.method='Cash',CEILING(a.TotalAmount/10000.0)*10000,a.TotalAmount),a.PaidAt,a.EmployeeId
+FROM #orders o JOIN SaleOrder a ON a.Code=o.code WHERE a.Status='Paid';
+INSERT Invoice(Code,OrderId,IssuedAt)
+SELECT REPLACE(a.Code,'DH','HD'),a.OrderId,a.PaidAt FROM #orders o JOIN SaleOrder a ON a.Code=o.code WHERE a.Status='Paid';
+UPDATE v SET UsedCount=(SELECT COUNT(*) FROM SaleOrder o WHERE o.VoucherId=v.VoucherId AND o.Status='Paid')
+FROM Voucher v;
+UPDATE t SET Status='Occupied' FROM DiningTable t JOIN SaleOrder o ON o.TableId=t.TableId WHERE o.Status='Open';
+INSERT CashHandover(BusinessDate,ShiftId,ConfirmedBy,Opening,Sales,Expenses,Counted,ConfirmedAt)
+SELECT d.dt,s.ShiftId,@mgr,500000,SUM(IIF(p.Method='Cash',p.Amount,0)),30000,470000+SUM(IIF(p.Method='Cash',p.Amount,0)),
+DATEADD(minute,DATEPART(hour,s.EndTime)*60+3,CAST(d.dt AS datetime))
+FROM Payment p CROSS APPLY(SELECT CAST(p.PaidAt AS date) dt)d JOIN Shift s ON CAST(p.PaidAt AS time)>=s.StartTime AND CAST(p.PaidAt AS time)<s.EndTime
+WHERE d.dt<@today GROUP BY d.dt,s.ShiftId,s.EndTime;
+-- Nhập bổ sung lượng đã bán trong kỳ mô phỏng rồi trừ theo công thức, bảo toàn tồn hiện tại.
+SELECT r.IngredientId,SUM(r.Quantity*l.Quantity) q INTO #usage FROM SaleOrderDetail l JOIN SaleOrder o ON l.OrderId=o.OrderId JOIN Recipe r ON r.MenuItemId=l.MenuItemId WHERE o.Status='Paid' GROUP BY r.IngredientId;
+INSERT StockTransaction(Code,Type,EmployeeId,Note,CreatedAt) VALUES
+('PN0101','Import',@mgr,N'Nhập bổ sung nguyên liệu đầu kỳ',DATEADD(day,-15,@today)),
+('PX0101','Export',@mgr,N'Xuất nguyên liệu theo định lượng bán hàng',@now);
+INSERT StockTransactionDetail(StockTransactionId,IngredientId,Quantity,UnitCost)
+SELECT t.StockTransactionId,i.IngredientId,u.q,IIF(t.Type='Import',i.ImportPrice,NULL)
+FROM #usage u JOIN Ingredient i ON i.IngredientId=u.IngredientId CROSS JOIN StockTransaction t WHERE t.Code IN ('PN0101','PX0101');
+-- Chỉ ghi nhận dữ liệu sau khi kiểm tra toàn bộ các liên kết.
+IF EXISTS(SELECT 1 FROM SaleOrder o LEFT JOIN Payment p ON p.OrderId=o.OrderId LEFT JOIN Invoice i ON i.OrderId=o.OrderId
+WHERE o.Subtotal<>(SELECT SUM(Quantity*UnitPrice) FROM SaleOrderDetail WHERE OrderId=o.OrderId)
+OR o.TotalAmount<>o.Subtotal-o.DiscountAmount OR (o.Status='Paid' AND (p.Amount IS NULL OR p.Amount<>o.TotalAmount OR i.InvoiceId IS NULL OR p.PaidAt>@now)) OR (o.Status<>'Paid' AND (p.PaymentId IS NOT NULL OR i.InvoiceId IS NOT NULL)))
+THROW 51001,N'Sai số liệu đơn hàng',1;
+IF EXISTS(SELECT 1 FROM DiningTable t WHERE IIF(t.Status='Occupied',1,0)<>(SELECT COUNT(*) FROM SaleOrder o WHERE o.TableId=t.TableId AND o.Status='Open'))
+OR EXISTS(SELECT 1 FROM MenuItem m WHERE NOT EXISTS(SELECT 1 FROM Recipe r WHERE r.MenuItemId=m.MenuItemId))
+OR EXISTS(SELECT 1 FROM CashHandover WHERE Counted<>Opening+Sales-Expenses)
+THROW 51002,N'Lỗi bàn, công thức hoặc quỹ',1;
+DROP TABLE #orders,#detail,#usage;
 COMMIT;
+PRINT N'Đã nạp và kiểm tra dữ liệu.';
+
 GO

@@ -397,17 +397,34 @@ public partial class ucPos : UserControl
     {
         if (!Session.CanCollect) return;
         if (_table is null || _drafts[_table].Lines.Length == 0) return;
-        var order = _drafts[_table];
-        using var paymentDialog = new dlgPayment(TableName(_table), order);
-        if (paymentDialog.ShowDialog(this) != DialogResult.OK) return;
+        if (Collect(this, _table, _drafts[_table])) ReturnRequested?.Invoke();
+    }
 
-        string tableName = TableName(_table);
-        string? tableCode = _table == _takeaway ? null : _table.Id;
+    internal bool CollectSavedOrder(IWin32Window owner, SalesRecord record)
+    {
+        if (!Session.CanCollect || record.Cancelled || record.ActiveTable is not { } table ||
+            table.Order != record.Order || record.Order.Lines.Length == 0) return false;
+        if (HasDraft(table))
+        {
+            MessageBox.Show(owner, "Đơn có thay đổi chưa lưu. Hãy mở Bán hàng để kiểm tra trước khi tính tiền.",
+                "Mộc Cafe", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            return false;
+        }
+        return Collect(owner, table, record.Order);
+    }
+
+    private bool Collect(IWin32Window owner, DiningTable table, Order order)
+    {
+        using var paymentDialog = new dlgPayment(TableName(table), order);
+        if (paymentDialog.ShowDialog(owner) != DialogResult.OK) return false;
+
+        string tableName = TableName(table);
+        string? tableCode = table == _takeaway ? null : table.Id;
         if (!_paymentBLL.CompletePayment(order, tableCode, paymentDialog.PaymentMethod,
             paymentDialog.Received, out var paymentRecord, out string errorMessage))
         {
-            MessageBox.Show(this, errorMessage, "Thanh toán", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            return;
+            MessageBox.Show(owner, errorMessage, "Thanh toán", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            return false;
         }
 
         Invoice? invoice = null;
@@ -421,21 +438,21 @@ public partial class ucPos : UserControl
             invoiceLoadError = ex.Message;
         }
 
-        _drafts.Remove(_table);
-        _table.Order = null;
-        _table.State = TableState.Empty;
-        _table.Note = "Khách vừa thanh toán";
-        _table = null;
+        _drafts.Remove(table);
+        table.Order = null;
+        table.State = TableState.Empty;
+        table.Note = "Khách vừa thanh toán";
+        if (_table == table) _table = null;
         if (invoice is null)
         {
             string reason = invoiceLoadError is null ? "Không tìm thấy bản ghi hóa đơn." : invoiceLoadError;
-            MessageBox.Show(this, $"Đã thanh toán nhưng không tải được hóa đơn {paymentRecord!.InvoiceCode}: {reason}",
+            MessageBox.Show(owner, $"Đã thanh toán nhưng không tải được hóa đơn {paymentRecord!.InvoiceCode}: {reason}",
                 "Hóa đơn", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
         else if (paymentDialog.PrintReceipt)
         {
-            dlgReceipt.ShowInvoice(this, invoice);
+            dlgReceipt.ShowInvoice(owner, invoice);
         }
-        ReturnRequested?.Invoke();
+        return true;
     }
 }

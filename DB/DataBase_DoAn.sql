@@ -215,6 +215,16 @@ CREATE TABLE dbo.SaleOrderDetail (
     FOREIGN KEY (MenuItemId) REFERENCES dbo.MenuItem(MenuItemId)
 );
 
+-- 0: Đã nhận, 1: Đang chuẩn bị, 2: Sẵn sàng, 3: Đã phục vụ.
+IF COL_LENGTH('dbo.SaleOrderDetail', 'KitchenStage') IS NULL
+BEGIN
+    ALTER TABLE dbo.SaleOrderDetail ADD KitchenStage TINYINT NOT NULL
+        CONSTRAINT DF_SaleOrderDetail_KitchenStage DEFAULT (0) WITH VALUES;
+    EXEC(N'ALTER TABLE dbo.SaleOrderDetail ADD CONSTRAINT CK_SaleOrderDetail_KitchenStage CHECK (KitchenStage BETWEEN 0 AND 3)');
+    EXEC(N'UPDATE d SET KitchenStage=3 FROM dbo.SaleOrderDetail d
+           JOIN dbo.SaleOrder o ON o.OrderId=d.OrderId WHERE o.Status=''Paid''');
+END;
+
 -- 16. Payment: Thông tin thanh toán của đơn hàng
 IF OBJECT_ID('dbo.Payment', 'U') IS NULL
 CREATE TABLE dbo.Payment (

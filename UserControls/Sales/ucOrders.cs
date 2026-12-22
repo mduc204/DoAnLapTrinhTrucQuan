@@ -1,3 +1,4 @@
+using DoAnLapTrinhTrucQuan.DAL;
 using DoAnLapTrinhTrucQuan.Dialogs;
 using DoAnLapTrinhTrucQuan.Helpers;
 using DoAnLapTrinhTrucQuan.Models;
@@ -7,8 +8,8 @@ namespace DoAnLapTrinhTrucQuan.UserControls.Sales;
 public partial class ucOrders : UserControl
 {
     private static readonly string[] Stages = ["Đã nhận", "Đang chuẩn bị", "Sẵn sàng", "Đã phục vụ"];
-    private sealed record KitchenBatch(string Name, decimal Price, int Quantity, int Stage, string ProductId, string Note);
-    private readonly Dictionary<string, List<KitchenBatch>> _batches = [];
+    private readonly RoundedButton btnCollect = new() { Name = "btnCollect", Dock = DockStyle.Fill };
+    internal event Action<SalesRecord>? CollectRequested;
     private SalesRecord[] _records = [];
     private SalesRecord[] _visible = [];
     internal event Action? RefreshRequested;
@@ -65,6 +66,20 @@ public partial class ucOrders : UserControl
             tlpActions.SetRow(action, tlpActions.GetRow(action) + 1);
         tlpActions.Controls.Add(btnAdvanceAll, 0, 0);
         tlpActions.SetColumnSpan(btnAdvanceAll, 2);
+        if (Session.CanCollect)
+        {
+            tlpDetail.RowStyles[2].Height = LogicalToDeviceUnits(194);
+            tlpActions.RowCount = 4;
+            tlpActions.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
+            tlpActions.Controls.Add(btnCollect, 0, 3);
+            tlpActions.SetColumnSpan(btnCollect, 2);
+            SalesStyle.ActionButton(btnCollect, true);
+            btnCollect.Click += (_, _) =>
+            {
+                if (Session.CanCollect && Selected is { ActiveTable: not null, Cancelled: false } record)
+                    CollectRequested?.Invoke(record);
+            };
+        }
         btnAdvanceAll.Click += (_, _) => AdvanceAll();
         SalesStyle.ActionButton(btnRefresh);
         SalesStyle.ActionButton(btnPrintKitchen);
@@ -97,7 +112,7 @@ public partial class ucOrders : UserControl
         btnPrintKitchen.Click += (_, _) =>
         {
             if (Selected is not { } record) return;
-            var lines = _batches[record.Order.Code].Select(b => $"{b.Quantity} × {b.Name} {b.Note}    {Stages[b.Stage]}");
+            var lines = record.Order.Kitchen.Select(b => $"{b.Quantity} × {b.Name} {b.Note}    {Stages[b.Stage]}");
             dlgReceipt.ShowText(this, $"PHIẾU BẾP   {record.Order.Code}\n{record.Table}\n\n" + string.Join("\n", lines), "Danh sách bếp");
         };
     }
@@ -109,14 +124,14 @@ public partial class ucOrders : UserControl
     {
         if ((uint)e.RowIndex >= (uint)_visible.Length) return;
         var record = _visible[e.RowIndex];
-        var batches = _batches[record.Order.Code];
+        var batches = record.Order.Kitchen;
         e.Value = e.ColumnIndex switch
         {
             0 => record.Order.Code,
             1 => record.Order.OpenedAt,
             2 => record.Table,
             3 => Invoice.Money(record.Order.Total),
-            4 => record.Cancelled || batches.Count == 0 ? "—" : Stages[batches.Min(b => b.Stage)],
+            4 => record.Cancelled || batches.Length == 0 ? "—" : Stages[batches.Min(b => b.Stage)],
             5 => record.PaymentStatus,
             _ => null
         };
@@ -127,16 +142,6 @@ public partial class ucOrders : UserControl
         _records = records.OrderByDescending(record => record.Order.CreatedAt)
             .ThenByDescending(record => record.Order.Code)
             .ToArray();
-        foreach (var record in _records)
-        {
-            if (!_batches.TryGetValue(record.Order.Code, out var batches))
-                _batches[record.Order.Code] = batches = [];
-            foreach (var line in record.Order.Lines)
-            {
-                int added = line.Quantity - batches.Where(b => b.ProductId == line.ProductId && b.Note == line.Note && b.Price == line.UnitPrice).Sum(b => b.Quantity);
-                if (added > 0) batches.Add(new KitchenBatch(line.Name, line.UnitPrice, added, 0, line.ProductId, line.Note));
-            }
-        }
         RenderOrders();
     }
 
@@ -152,7 +157,7 @@ public partial class ucOrders : UserControl
         var visible = _records.Where(r =>
             (service <= 0 || (r.Table == "Mang về") == (service == 2)) &&
             (payment <= 0 || r.PaymentStatus == status) &&
-            (kitchen <= 0 || !r.Cancelled && _batches[r.Order.Code].Any(b => b.Stage == kitchen - 1)) &&
+            (kitchen <= 0 || !r.Cancelled && r.Order.Kitchen.Any(b => b.Stage == kitchen - 1)) &&
             (query.Length == 0 || (r.Order.Code + " " + r.Table).Contains(query, StringComparison.OrdinalIgnoreCase))).ToArray();
         _visible = visible;
         dgvOrders.RowCount = visible.Length;
@@ -162,7 +167,7 @@ public partial class ucOrders : UserControl
             dgvOrders.CurrentCell = dgvOrders.Rows[index].Cells[0];
         }
         dgvOrders.Invalidate();
-        lblSummary.Text = $"{visible.Length} đơn    ·    Chưa thu {Invoice.Money(visible.Where(r => r.ActiveTable != null).Sum(r => r.Order.Total))}    ·    Chờ ra món {visible.Where(r => !r.Cancelled).Sum(r => _batches[r.Order.Code].Where(b => b.Stage == 2).Sum(b => b.Quantity))} phần";
+        lblSummary.Text = $"{visible.Length} đơn    ·    Chưa thu {Invoice.Money(visible.Where(r => r.ActiveTable != null).Sum(r => r.Order.Total))}    ·    Chờ ra món {visible.Where(r => !r.Cancelled).Sum(r => r.Order.Kitchen.Where(b => b.Stage == 2).Sum(b => b.Quantity))} phần";
         _loading = false;
         RenderDetails();
     }
@@ -175,10 +180,12 @@ public partial class ucOrders : UserControl
         btnAddItems.Visible = Session.CanSell;
         btnCancel.Visible = Session.CanCollect;
         btnAddItems.Enabled = Session.CanSell && record?.ActiveTable != null;
+        btnCollect.Enabled = Session.CanCollect && record is { ActiveTable: not null, Cancelled: false };
+        btnCollect.Text = btnCollect.Enabled ? $"Tính tiền · {Invoice.Money(record!.Order.Total)}" : "Tính tiền";
         btnCancel.Enabled = Session.CanCollect && record?.ActiveTable != null;
         btnPrintKitchen.Enabled = record is { Cancelled: false };
         if (record != null)
-            foreach (var batch in _batches[record.Order.Code])
+            foreach (var batch in record.Order.Kitchen)
                 dgvItems.Rows[dgvItems.Rows.Add(batch.Note.Length == 0 ? batch.Name : $"{batch.Name} ({batch.Note})", batch.Quantity, record.Cancelled ? "Đã hủy" : Stages[batch.Stage])].Tag = batch;
         UpdateAction();
     }
@@ -187,8 +194,8 @@ public partial class ucOrders : UserControl
     {
         int stage = (dgvItems.CurrentRow?.Tag as KitchenBatch)?.Stage ?? 3;
         btnAdvance.Text = stage switch { 0 => "Làm món này", 1 => "Món đã xong", 2 => "Đã phục vụ món", _ => "Đã phục vụ" };
-        btnAdvance.Enabled = Selected is { Cancelled: false } && stage < 3;
-        int next = Selected is { Cancelled: false } record ? NextStage(record) : Stages.Length;
+        btnAdvance.Enabled = Selected is { ActiveTable: not null, Cancelled: false } && stage < 3;
+        int next = Selected is { ActiveTable: not null, Cancelled: false } record ? NextStage(record) : Stages.Length;
         btnAdvanceAll.Enabled = next < Stages.Length;
         btnAdvanceAll.Text = next switch
         {
@@ -200,15 +207,16 @@ public partial class ucOrders : UserControl
     }
 
     private int NextStage(SalesRecord record) =>
-        _batches[record.Order.Code].Select(b => b.Stage).DefaultIfEmpty(Stages.Length - 1).Min() + 1;
+        record.Order.Kitchen.Select(b => b.Stage).DefaultIfEmpty(Stages.Length - 1).Min() + 1;
 
     private void AdvanceAll()
     {
-        if (Selected is not { Cancelled: false } record) return;
+        if (Selected is not { ActiveTable: not null, Cancelled: false } record) return;
         int next = NextStage(record);
         if (next >= Stages.Length) return;
-        var batches = _batches[record.Order.Code];
-        for (int i = 0; i < batches.Count; i++)
+        var batches = record.Order.Kitchen;
+        if (!SalesDAL.Run(() => SalesDAL.AdvanceKitchen(record.Order, batches.Where(b => b.Stage < next)))) return;
+        for (int i = 0; i < batches.Length; i++)
             if (batches[i].Stage < next)
                 batches[i] = batches[i] with { Stage = next };
         RenderOrders();
@@ -216,9 +224,10 @@ public partial class ucOrders : UserControl
 
     private void AdvanceItem()
     {
-        if (Selected is not { Cancelled: false } record || dgvItems.CurrentRow?.Tag is not KitchenBatch batch || batch.Stage >= 3) return;
-        var batches = _batches[record.Order.Code];
+        if (Selected is not { ActiveTable: not null, Cancelled: false } record || dgvItems.CurrentRow?.Tag is not KitchenBatch batch || batch.Stage >= 3) return;
+        var batches = record.Order.Kitchen;
         int index = dgvItems.CurrentRow.Index;
+        if (!SalesDAL.Run(() => SalesDAL.AdvanceKitchen(record.Order, [batch]))) return;
         batches[index] = batch with { Stage = batch.Stage + 1 };
         RenderOrders();
         if (Selected?.Order.Code == record.Order.Code) dgvItems.CurrentCell = dgvItems.Rows[index].Cells[0];
