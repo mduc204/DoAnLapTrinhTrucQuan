@@ -8,3 +8,4 @@ bin/
 *.userosscache
 *.sln.docstates
 *.DotSettings.user
+/Checklist_MocCafe.xlsx
