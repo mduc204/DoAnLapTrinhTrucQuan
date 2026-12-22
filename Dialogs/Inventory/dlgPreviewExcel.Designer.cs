@@ -63,7 +63,7 @@ namespace DoAnLapTrinhTrucQuan.Forms
             lblSubtitle.Name = "lblSubtitle";
             lblSubtitle.Size = new System.Drawing.Size(378, 15);
             lblSubtitle.TabIndex = 1;
-            lblSubtitle.Text = "Kiểm tra kỹ thông tin nguyên liệu trước khi áp dụng vào kho Mộc Café";
+            lblSubtitle.Text = "Kiểm tra kỹ thông tin nguyên liệu trước khi áp dụng vào kho Mộc Cafe";
             // 
             // pnlBottom
             // 

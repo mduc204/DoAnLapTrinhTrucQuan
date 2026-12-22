@@ -84,7 +84,7 @@ namespace DoAnLapTrinhTrucQuan.Dialogs
             lblHeading.Name = "lblHeading";
             lblHeading.Size = new Size(900, 44);
             lblHeading.TabIndex = 0;
-            lblHeading.Text = "Mộc Café   /   Thanh toán";
+            lblHeading.Text = "Mộc Cafe   /   Thanh toán";
             lblHeading.TextAlign = ContentAlignment.MiddleLeft;
             // 
             // tlpBody
@@ -659,7 +659,7 @@ namespace DoAnLapTrinhTrucQuan.Dialogs
             Name = "dlgPayment";
             Padding = new Padding(12);
             StartPosition = FormStartPosition.CenterParent;
-            Text = "Mộc Café · Thanh toán";
+            Text = "Mộc Cafe · Thanh toán";
             tlpPayment.ResumeLayout(false);
             tlpBody.ResumeLayout(false);
             tlpBill.ResumeLayout(false);

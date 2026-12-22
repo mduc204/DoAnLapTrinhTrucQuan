@@ -334,7 +334,7 @@ INSERT INTO MenuItem (Code, Name, CategoryId, Price, Description, IsActive) VALU
 ('CF04', N'Cà phê muối xứ Huế',             1, 42000, N'Cà phê phin thơm nồng kết hợp lớp kem muối béo nhẹ.', 1),
 ('PM01', N'Espresso đơn (Single Shot)',       2, 29000, N'1 shot Espresso chiết xuất từ hạt Arabica Cầu Đất.', 1),
 ('PM02', N'Espresso đúp (Double Shot)',       2, 35000, N'2 shot Espresso hạt Arabica Cầu Đất nguyên chất.', 1),
-('PM03', N'Cappuccino Mộc Café',             2, 55000, N'Espresso đúp cân bằng cùng sữa tươi đánh bông mịn.', 1),
+('PM03', N'Cappuccino Mộc Cafe',             2, 55000, N'Espresso đúp cân bằng cùng sữa tươi đánh bông mịn.', 1),
 ('TE01', N'Trà đào cam sả hạt chia',         3, 42000, N'Trà đào thanh ngọt kết hợp cam tươi, sả và hạt chia.', 1),
 ('TE02', N'Trà chanh leo nhiệt đới',          3, 39000, N'Chanh dây kết hợp trà Ceylon tươi mát.', 1),
 ('BK01', N'Bánh sừng bò Croissant bơ tỏi',  6, 32000, N'Bánh nướng nóng giòn vỏ ngàn lớp thơm bơ tỏi.', 1),
@@ -385,7 +385,7 @@ GO
 
 -- Voucher (khớp MockDataService M04)
 INSERT INTO Voucher (Code, Name, DiscountType, DiscountValue, MaxDiscount, MinOrderAmount, StartDate, EndDate, UsageLimit, UsedCount, IsActive) VALUES
-('MOC10',      N'Ưu đãi giá vàng Mộc Café - Giảm 10%', 'Percent', 10,    30000, 100000, '2026-01-01', '2026-12-31 23:59:59', 200,  68,  1),
+('MOC10',      N'Ưu đãi giá vàng Mộc Cafe - Giảm 10%', 'Percent', 10,    30000, 100000, '2026-01-01', '2026-12-31 23:59:59', 200,  68,  1),
 ('CHAOBANMOI', N'Tặng khách hàng mới',                   'Amount',  20000, NULL,   50000, '2026-01-01', '2026-12-31 23:59:59', 500,  42,  1),
 ('HAPPYHOUR',  N'Giảm 15% khung 14h-17h',                'Percent', 15,    NULL,   80000, '2026-01-01', '2026-12-31 23:59:59', NULL, 312, 1),
 ('TRIANKHACH', N'Tri ân khách hàng thân thiết VIP',      'Percent', 25,    50000, 150000, '2026-01-01', '2026-12-31 23:59:59', 100,  0,   1),

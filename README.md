@@ -1,4 +1,4 @@
-Đồ án Lập trình trực quan - LTTQ Cafe
+Đồ án Lập trình trực quan - Mộc Cafe
 
 Hệ thống quản lý quán cafe (Windows Forms .NET 10).
 

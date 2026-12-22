@@ -393,7 +393,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls.Sales
 
         private void ShowPendingScreen(string screen)
         {
-            MessageBox.Show(this, $"Màn hình {screen} chưa được tích hợp vào bản S01.", "Mộc Café", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            MessageBox.Show(this, $"Màn hình {screen} chưa được tích hợp vào bản S01.", "Mộc Cafe", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         private static string AreaName(Area area) => area switch
