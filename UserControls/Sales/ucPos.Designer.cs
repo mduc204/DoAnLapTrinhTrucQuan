@@ -70,7 +70,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls.Sales
             tlpPos.RowStyles.Add(new RowStyle(SizeType.Absolute, 44F));
             tlpPos.RowStyles.Add(new RowStyle(SizeType.Absolute, 44F));
             tlpPos.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-            lblHeading.Text = "Mộc Café   /   Bán hàng POS";
+            lblHeading.Text = "Mộc Cafe   /   Bán hàng POS";
             lblHeading.Dock = DockStyle.Fill;
             lblHeading.TextAlign = ContentAlignment.MiddleLeft;
             lblHeading.AutoEllipsis = true;

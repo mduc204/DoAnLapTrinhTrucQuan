@@ -49,7 +49,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls
         #region 1. Khởi tạo Giao diện & Định dạng Controls
         private void SetupCustomUI()
         {
-            // Thiết lập phong cách Mộc Café chuẩn theo UIHelper
+            // Thiết lập phong cách Mộc Cafe chuẩn theo UIHelper
             BackColor = UIHelper.BgMain;
 
             // Áp dụng Style cho cả 2 DataGridView
@@ -560,7 +560,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls
 
             bool isSelected = (e.State & DataGridViewElementStates.Selected) != 0;
 
-            // Nền dòng - dùng màu kem ấm chuẩn Mộc Café
+            // Nền dòng - dùng màu kem ấm chuẩn Mộc Cafe
             Color backColor = isSelected ? UIHelper.RowSelected : (e.RowIndex % 2 == 1 ? UIHelper.BgMain : UIHelper.CardWhite);
             using (var brush = new SolidBrush(backColor))
             {

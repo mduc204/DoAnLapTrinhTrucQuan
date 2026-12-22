@@ -61,7 +61,7 @@ internal sealed class dlgReceipt : Form
     {
         static string Money(decimal value) => value.ToString("N0", CultureInfo.GetCultureInfo("vi-VN")) + " đ";
         string title = method is null ? "Phiếu tạm tính" : "Phiếu thanh toán";
-        var text = new StringBuilder().AppendLine("MỘC CAFÉ").AppendLine(title.ToUpperInvariant())
+        var text = new StringBuilder().AppendLine("MỘC CAFE").AppendLine(title.ToUpperInvariant())
             .AppendLine($"{order.Code}   ·   {table}").AppendLine();
         if (invoice is not null)
             text.AppendLine($"Số hóa đơn: {invoice.Code}").AppendLine($"Ngày giờ: {invoice.PaidAt:dd/MM/yyyy HH:mm:ss}")

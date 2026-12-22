@@ -375,7 +375,8 @@
             //
             // picLogo
             //
-            picLogo.Image = Properties.Resources.Background;
+            picLogo.Image = Properties.Resources.MocCafeLogoLight;
+            picLogo.SizeMode = PictureBoxSizeMode.Zoom;
             picLogo.Location = new Point(14, 14);
             picLogo.Name = "picLogo";
             picLogo.Size = new Size(41, 44);
@@ -402,7 +403,7 @@
             lbLogo1.Name = "lbLogo1";
             lbLogo1.Size = new Size(100, 25);
             lbLogo1.TabIndex = 0;
-            lbLogo1.Text = "LTTQ Cafe";
+            lbLogo1.Text = "Mộc Cafe";
             //
             // btnThongtincanhan
             //
@@ -480,11 +481,11 @@
             label1.Name = "label1";
             label1.Size = new Size(107, 28);
             label1.TabIndex = 3;
-            label1.Text = "LTTQ Cafe";
+            label1.Text = "Mộc Cafe";
             //
             // picLogotopbar
             //
-            picLogotopbar.Image = Properties.Resources.LLTQ_Café_Logo;
+            picLogotopbar.Image = Properties.Resources.MocCafeLogo;
             picLogotopbar.Location = new Point(9, 14);
             picLogotopbar.Name = "picLogotopbar";
             picLogotopbar.Size = new Size(50, 46);
@@ -511,7 +512,7 @@
             Controls.Add(pnlSidebar);
             Name = "FrmMain";
             StartPosition = FormStartPosition.CenterScreen;
-            Text = "LTTQ Cafe";
+            Text = "Mộc Cafe";
             WindowState = FormWindowState.Maximized;
             pnlSidebar.ResumeLayout(false);
             panel1.ResumeLayout(false);

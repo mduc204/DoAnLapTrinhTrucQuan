@@ -63,9 +63,9 @@ namespace DoAnLapTrinhTrucQuan.Properties {
         /// <summary>
         ///   Looks up a localized resource of type System.Drawing.Bitmap.
         /// </summary>
-        internal static System.Drawing.Bitmap Background {
+        internal static System.Drawing.Bitmap MocCafeLogoLight {
             get {
-                object obj = ResourceManager.GetObject("Background", resourceCulture);
+                object obj = ResourceManager.GetObject("MocCafeLogoLight", resourceCulture);
                 return ((System.Drawing.Bitmap)(obj));
             }
         }
@@ -363,9 +363,9 @@ namespace DoAnLapTrinhTrucQuan.Properties {
         /// <summary>
         ///   Looks up a localized resource of type System.Drawing.Bitmap.
         /// </summary>
-        internal static System.Drawing.Bitmap LLTQ_Café_Logo {
+        internal static System.Drawing.Bitmap MocCafeLogo {
             get {
-                object obj = ResourceManager.GetObject("LLTQ Café Logo", resourceCulture);
+                object obj = ResourceManager.GetObject("MocCafeLogo", resourceCulture);
                 return ((System.Drawing.Bitmap)(obj));
             }
         }
