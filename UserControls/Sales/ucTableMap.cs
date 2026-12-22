@@ -70,7 +70,11 @@ namespace DoAnLapTrinhTrucQuan.UserControls.Sales
                 RenderTables();
             };
             btnRefresh.Click += (_, _) => RefreshRequested?.Invoke();
-            btnConfigureTables.Click += (_, _) => ConfigureRequested?.Invoke();
+            btnConfigureTables.Visible = Session.CanManage;
+            btnConfigureTables.Click += (_, _) =>
+            {
+                if (Session.CanManage) ConfigureRequested?.Invoke();
+            };
             cboTableStatus.SelectedIndexChanged += (_, _) => RenderTables();
             txtSearch.TextChanged += (_, _) => RenderTables();
             flpTables.SizeChanged += (_, _) => ResizeTableCards();
@@ -393,7 +397,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls.Sales
 
         private void ShowPendingScreen(string screen)
         {
-            MessageBox.Show(this, $"Màn hình {screen} chưa được tích hợp vào bản S01.", "Mộc Café", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            MessageBox.Show(this, $"Màn hình {screen} chưa được tích hợp vào bản S01.", "Mộc Cafe", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         private static string AreaName(Area area) => area switch

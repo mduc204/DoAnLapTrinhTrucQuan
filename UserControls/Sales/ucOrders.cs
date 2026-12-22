@@ -79,7 +79,7 @@ public partial class ucOrders : UserControl
         btnCancel.Click += (_, _) =>
         {
             if (Selected is { ActiveTable: not null } record &&
-                MessageBox.Show(this, $"Hủy đơn {record.Order.Code}?", "Mộc Café", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+                MessageBox.Show(this, $"Hủy đơn {record.Order.Code}?", "Mộc Cafe", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
                 CancelRequested?.Invoke(record);
         };
         btnAdvance.Click += (_, _) => AdvanceItem();

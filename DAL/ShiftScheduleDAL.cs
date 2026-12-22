@@ -10,23 +10,25 @@ internal class ShiftScheduleDAL
     public List<ScheduleSlot> GetWeek(DateTime monday)
     {
         const string sql = """
-            SELECT s.ShiftId,s.Name,s.StartTime,s.EndTime,a.WorkDate,e.FullName
+            SELECT s.ShiftId,s.Name,s.StartTime,s.EndTime,a.WorkDate,e.FullName,r.Name AS RoleName
             FROM dbo.Shift s
             LEFT JOIN dbo.ShiftAssignment a ON a.ShiftId=s.ShiftId AND a.Status<>'Absent'
                 AND a.WorkDate>=@start AND a.WorkDate<DATEADD(day,7,@start)
             LEFT JOIN dbo.Employee e ON e.EmployeeId=a.EmployeeId
+            LEFT JOIN dbo.Role r ON r.RoleId=e.RoleId
             ORDER BY s.StartTime,e.Code
             """;
         return DbHelper.ExecuteQuery(sql, [new SqlParameter("@start", monday)]).AsEnumerable()
             .Select(r => new ScheduleSlot((int)r["ShiftId"], (string)r["Name"], (TimeSpan)r["StartTime"],
-                (TimeSpan)r["EndTime"], r.Field<DateTime?>("WorkDate"), r.Field<string>("FullName"))).ToList();
+                (TimeSpan)r["EndTime"], r.Field<DateTime?>("WorkDate"), r.Field<string>("FullName"), r.Field<string>("RoleName"))).ToList();
     }
 
     public List<StaffChoice> GetDay(DateTime date)
     {
         const string sql = """
-            SELECT e.EmployeeId,e.Code,e.FullName,e.IsActive,s.ShiftId,a.AssignmentId,a.Status
-            FROM dbo.Employee e CROSS JOIN dbo.Shift s
+            SELECT e.EmployeeId,e.Code,e.FullName,r.Name AS RoleName,e.IsActive,s.ShiftId,a.AssignmentId,a.Status
+            FROM dbo.Employee e JOIN dbo.Role r ON r.RoleId=e.RoleId
+            CROSS JOIN dbo.Shift s
             LEFT JOIN dbo.ShiftAssignment a ON a.EmployeeId=e.EmployeeId AND a.ShiftId=s.ShiftId
                 AND a.WorkDate=@date
             WHERE e.IsActive=1 OR EXISTS (SELECT 1 FROM dbo.ShiftAssignment d
@@ -35,7 +37,7 @@ internal class ShiftScheduleDAL
             """;
         return DbHelper.ExecuteQuery(sql, [new SqlParameter("@date", date)]).AsEnumerable()
             .Select(r => new StaffChoice((int)r["EmployeeId"], $"{r["Code"]} · {r["FullName"]}",
-                (int)r["ShiftId"], r.Field<int?>("AssignmentId"), r.Field<string>("Status"),
+                (string)r["RoleName"], (int)r["ShiftId"], r.Field<int?>("AssignmentId"), r.Field<string>("Status"),
                 (bool)r["IsActive"])).ToList();
     }
 

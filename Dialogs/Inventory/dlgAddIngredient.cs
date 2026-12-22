@@ -137,7 +137,7 @@ namespace DoAnLapTrinhTrucQuan.Forms
                 btnTabExcel.Font = new Font("Segoe UI", 9.5f, FontStyle.Regular);
 
                 lblTitle.Text = "⊕ Thêm nguyên liệu mới";
-                lblSubTitle.Text = "Nhập thông tin nguyên vật liệu để thêm vào danh mục quản lý kho Mộc Café";
+                lblSubTitle.Text = "Nhập thông tin nguyên vật liệu để thêm vào danh mục quản lý kho Mộc Cafe";
 
                 txtMaNL.Text = SinhMaNguyenLieuTiepTheo();
             }

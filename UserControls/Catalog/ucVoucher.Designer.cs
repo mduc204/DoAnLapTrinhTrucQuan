@@ -613,7 +613,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls
             txtProgramName.Name = "txtProgramName";
             txtProgramName.Size = new Size(488, 22);
             txtProgramName.TabIndex = 0;
-            txtProgramName.Text = "Ưu đãi giờ vàng Mộc Café - Giảm 10%";
+            txtProgramName.Text = "Ưu đãi giờ vàng Mộc Cafe - Giảm 10%";
             // 
             // lblTenTitle
             // 

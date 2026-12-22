@@ -92,6 +92,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls.Staff
             btnTuansau.Click += (_, _) => ChangeDisplayedWeek(1);
             label1.Click += (_, _) => ShowCurrentWeek();
             label1.Cursor = Cursors.Hand;
+            label47.Font = UIHelper.FontBold;
             label47.Paint += Label47_Paint;
             foreach (var control in new Control[] { label47, btnNhap, btnTuantruoc, btnTuansau, label1 })
             {
@@ -117,11 +118,11 @@ namespace DoAnLapTrinhTrucQuan.UserControls.Staff
 
             var breakCard = CreateSummaryCard(170);
             AddCardLabel(breakCard, "Giờ nghỉ giữa ca (30 phút)", 14, 12, 9F, FontStyle.Regular, UIHelper.TextMuted, 300, 22);
-            AddCardLabel(breakCard, "Ca sáng", 14, 43, 9F, FontStyle.Regular, UIHelper.TextMain, 120, 20);
+            AddCardLabel(breakCard, "Ca sáng", 14, 43, 9F, FontStyle.Regular, UIHelper.TextMain, 96, 20);
             AddCardLabel(breakCard, "09:30 - 10:00", 125, 43, 9F, FontStyle.Bold, UIHelper.TextMain, 145, 20);
-            AddCardLabel(breakCard, "Ca chiều", 14, 69, 9F, FontStyle.Regular, UIHelper.TextMain, 120, 20);
+            AddCardLabel(breakCard, "Ca chiều", 14, 69, 9F, FontStyle.Regular, UIHelper.TextMain, 96, 20);
             AddCardLabel(breakCard, "14:30 - 15:00", 125, 69, 9F, FontStyle.Bold, UIHelper.TextMain, 145, 20);
-            AddCardLabel(breakCard, "Ca tối", 14, 95, 9F, FontStyle.Regular, UIHelper.TextMain, 120, 20);
+            AddCardLabel(breakCard, "Ca tối", 14, 95, 9F, FontStyle.Regular, UIHelper.TextMain, 96, 20);
             AddCardLabel(breakCard, "19:30 - 20:00", 125, 95, 9F, FontStyle.Bold, UIHelper.TextMain, 145, 20);
             AddCardLabel(breakCard, "Tổng giờ đã trừ thời gian nghỉ.", 14, 129, 8F, FontStyle.Regular, UIHelper.TextMuted, 300, 24);
         }
@@ -262,6 +263,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls.Staff
                     ForeColor = style.Text, BackColor = style.Background, AutoEllipsis = true,
                     UseMnemonic = false, Cursor = Cursors.Hand, Visible = false
                 };
+                SetRoundedCorners(cell, 8);
                 cell.Click += (_, _) => MessageBox.Show(this, cell.Text, "Chi tiết ca làm");
                 cells[day, slot] = cell;
                 tlpLich.Controls.Add(cell, day + 1, slot + 1);

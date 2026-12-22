@@ -15,6 +15,8 @@ namespace DoAnLapTrinhTrucQuan.Helpers
         public static string Email { get; set; } = string.Empty;
         public static bool IsAdmin { get; set; }
 
+        public static bool CanManage => IsLoggedIn && IsAdmin && Role == "Quản lý";
+
         public static bool IsLoggedIn => EmployeeId > 0 && !string.IsNullOrWhiteSpace(Username);
 
         public static void Login(string username, string fullName, string role, bool isAdmin)

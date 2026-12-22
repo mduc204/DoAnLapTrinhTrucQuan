@@ -725,7 +725,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls
             string newCode = $"KM{maxSo + 1:D2}";
             txtVoucherCode.Text = newCode;
             txtVoucherCode.ReadOnly = false;
-            txtProgramName.Text = "Khuyến mãi mới - Mộc Café";
+            txtProgramName.Text = "Khuyến mãi mới - Mộc Cafe";
 
             rdoPercentage.Checked = true;
             txtDiscountValue.Text = "10";

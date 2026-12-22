@@ -65,7 +65,7 @@ namespace DoAnLapTrinhTrucQuan
 
         private void ApplyRolePermissions()
         {
-            bool isAdmin = Session.IsAdmin;
+            bool isAdmin = Session.CanManage;
 
             // Các chức năng quản trị chỉ hiển thị với Quản lý (IsAdmin = true)
             btnQuanlymon.Visible = isAdmin;
@@ -203,7 +203,7 @@ namespace DoAnLapTrinhTrucQuan
 
             Shown += (_, _) =>
             {
-                if (Session.IsAdmin)
+                if (Session.CanManage)
                     btnNguyenlieukho.PerformClick();
                 else
                     ShowTables();
@@ -341,7 +341,7 @@ namespace DoAnLapTrinhTrucQuan
         // ── Load UserControl into content panel ──────────────────────────
         private void LoadControl(UserControl uc, Button? navBtn = null)
         {
-            if (navBtn != null && !Session.IsAdmin && navBtn.Name is
+            if (navBtn != null && !Session.CanManage && navBtn.Name is
                 "btnQuanlymon" or "btnNguyenlieukho" or "btnVoucher" or
                 "btnQuanlynhanvien" or "btnXepca" or "btnQuanlyban" or "btnBaocao")
             {

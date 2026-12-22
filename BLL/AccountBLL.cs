@@ -117,7 +117,7 @@ namespace DoAnLapTrinhTrucQuan.BLL
         public bool AdminResetPassword(int employeeId, string newPassword, string confirmPassword, out string errorMessage)
         {
             errorMessage = "Chỉ quản lý được đặt lại mật khẩu nhân viên.";
-            if (!Session.IsLoggedIn || !Session.IsAdmin) return false;
+            if (!Session.CanManage) return false;
 
             if (!ValidateNewPassword(newPassword, confirmPassword, requireLowercase: false, out errorMessage))
                 return false;

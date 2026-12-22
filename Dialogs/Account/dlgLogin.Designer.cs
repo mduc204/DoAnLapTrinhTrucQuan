@@ -128,7 +128,7 @@
             lblBrandName.Name = "lblBrandName";
             lblBrandName.Size = new Size(313, 78);
             lblBrandName.TabIndex = 1;
-            lblBrandName.Text = "LTTQ Café";
+            lblBrandName.Text = "Mộc Cafe";
             // 
             // lblBrandSubtitle
             // 
@@ -512,7 +512,7 @@
             MinimumSize = new Size(1835, 1200);
             Name = "A01Login";
             StartPosition = FormStartPosition.CenterScreen;
-            Text = "LTTQ Café - Đăng nhập";
+            Text = "Mộc Cafe - Đăng nhập";
             WindowState = FormWindowState.Maximized;
             mainLayout.ResumeLayout(false);
             brandPanel.ResumeLayout(false);

@@ -113,9 +113,9 @@ namespace DoAnLapTrinhTrucQuan
             dgvNhanvien.ColumnHeadersDefaultCellStyle.Font = UIHelper.FontBold;
             dgvNhanvien.ColumnHeadersDefaultCellStyle.SelectionBackColor = UIHelper.HeaderBg;
             dgvNhanvien.ColumnHeadersDefaultCellStyle.SelectionForeColor = UIHelper.TextMain;
-            dgvNhanvien.DefaultCellStyle.Font = dgvNhanvien.AlternatingRowsDefaultCellStyle.Font ?? UIHelper.FontBold;
-            dgvNhanvien.AlternatingRowsDefaultCellStyle.Font = dgvNhanvien.DefaultCellStyle.Font;
-            MaNV.DefaultCellStyle.Font = new Font(dgvNhanvien.DefaultCellStyle.Font, FontStyle.Regular);
+            dgvNhanvien.DefaultCellStyle.Font = UIHelper.FontRegular;
+            dgvNhanvien.AlternatingRowsDefaultCellStyle.Font = null;
+            HoTen.DefaultCellStyle.Font = UIHelper.FontBold;
             MaNV.FillWeight = 64;
             HoTen.FillWeight = 125;
             HoTen.DefaultCellStyle.WrapMode = DataGridViewTriState.True;
@@ -125,6 +125,16 @@ namespace DoAnLapTrinhTrucQuan
 
             cbVaitro.Items.Clear();
             cbVaitro.Items.AddRange(["Tất cả", "Phục vụ", "Thu ngân", "Quản kho", "Pha chế", "Quản lý"]);
+            lbVaitrochinhsua.AutoSize = true;
+            lbVaitrochinhsua.Text = "Vai trò · Xem quyền";
+            lbVaitrochinhsua.Cursor = Cursors.Hand;
+            lbVaitrochinhsua.Click += (_, _) => MessageBox.Show(
+                "Phục vụ, Thu ngân, Quản kho và Pha chế\n" +
+                "Dùng sơ đồ bàn, bán hàng, đơn hàng, hóa đơn và lịch cá nhân. Không được sửa cấu hình bàn hoặc xếp ca.\n\n" +
+                "Quản lý\n" +
+                "Có các quyền trên và được quản lý bàn, khu vực, món, kho, voucher, nhân viên, xếp ca và xem báo cáo.\n\n" +
+                "Tài khoản bị khóa không thể đăng nhập.",
+                "Quyền theo vai trò", MessageBoxButtons.OK, MessageBoxIcon.Information);
             tbVaitro.Items.Clear();
             tbVaitro.Items.AddRange(["Phục vụ", "Thu ngân", "Quản kho", "Pha chế", "Quản lý"]);
             cbTrangthai.Items.Clear();
@@ -242,6 +252,11 @@ namespace DoAnLapTrinhTrucQuan
                     int index = dgvNhanvien.Rows.Add(employee.Code.ToUpperInvariant(), employee.FullName, employee.Phone,
                         employee.RoleName, status);
                     dgvNhanvien.Rows[index].Tag = employee;
+                    dgvNhanvien.Rows[index].Cells[VaiTro.Index].ToolTipText = !employee.IsActive
+                        ? "Tài khoản bị khóa"
+                        : employee.RoleName == "Quản lý"
+                            ? "Được cấu hình bàn, quản lý nhân viên và xếp ca"
+                            : "Được dùng sơ đồ bàn và xem lịch cá nhân. Không được cấu hình bàn hoặc xếp ca.";
                     if (employee.EmployeeId == selectedId) selectedIndex = index;
                 }
                 if (dgvNhanvien.Rows.Count > 0)
@@ -363,28 +378,30 @@ namespace DoAnLapTrinhTrucQuan
 
             var value = e.FormattedValue?.ToString() ?? string.Empty;
             var isRole = e.ColumnIndex == VaiTro.Index;
-            var background = isRole
-                ? value is "Quản lý" or "Admin" ? Color.FromArgb(62, 39, 35) : Color.FromArgb(255, 220, 196)
-                : value == "Đang làm việc" ? UIHelper.BadgeGreenBg
-                : value == "Tạm khóa" ? UIHelper.BadgeRedBg
-                : UIHelper.BadgeGrayBg;
-            var foreground = isRole && value is "Quản lý" or "Admin" ? Color.White
-                : value == "Đang làm việc" ? UIHelper.BadgeGreenText
-                : value == "Tạm khóa" ? UIHelper.BadgeRedText
-                : UIHelper.BadgeGrayText;
-
             e.PaintBackground(e.CellBounds, true);
-
             if (!isRole)
             {
-                var dotColor = value == "Đang làm việc" ? UIHelper.BadgeGreenText
-                    : value == "Tạm khóa" ? UIHelper.BadgeRedText
-                    : UIHelper.BadgeGrayText;
-                UIHelper.DrawStatusBadge(e.Graphics, e.CellBounds, value, background, foreground, dotColor);
+                var (statusBg, statusText) = value switch
+                {
+                    "Đang làm việc" => (UIHelper.BadgeGreenBg, UIHelper.BadgeGreenText),
+                    "Tạm khóa" => (UIHelper.BadgeRedBg, UIHelper.BadgeRedText),
+                    _ => (UIHelper.BadgeGrayBg, UIHelper.BadgeGrayText)
+                };
+                UIHelper.DrawStatusBadge(e.Graphics, e.CellBounds, value, statusBg, statusText,
+                    statusText, UIHelper.FontStatusBadge);
                 e.Handled = true;
                 return;
             }
 
+            var (background, foreground) = value switch
+            {
+                "Quản lý" or "Admin" => (Color.FromArgb(80, 48, 39), Color.White),
+                "Thu ngân" => (Color.FromArgb(219, 234, 254), Color.FromArgb(30, 64, 145)),
+                "Phục vụ" => (Color.FromArgb(204, 251, 241), Color.FromArgb(17, 94, 89)),
+                "Quản kho" => (Color.FromArgb(237, 233, 254), Color.FromArgb(91, 33, 160)),
+                "Pha chế" => (Color.FromArgb(255, 237, 205), Color.FromArgb(146, 64, 14)),
+                _ => (UIHelper.BadgeGrayBg, UIHelper.BadgeGrayText)
+            };
             var font = UIHelper.FontStatusBadge;
             var textSize = TextRenderer.MeasureText(value, font, Size.Empty, TextFormatFlags.NoPadding);
             var pillWidth = Math.Min(e.CellBounds.Width - 16, textSize.Width + 18);

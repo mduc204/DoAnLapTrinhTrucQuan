@@ -16,13 +16,13 @@ internal class ShiftRequestBLL
 
     public List<ShiftRequest> List(bool manage)
     {
-        if (!Session.IsLoggedIn || (manage && !Session.IsAdmin)) return new();
+        if (!Session.IsLoggedIn || (manage && !Session.CanManage)) return new();
         return dal.List(Session.EmployeeId, manage);
     }
 
     public void Review(ShiftRequest request, bool approve)
     {
-        if (!Session.IsLoggedIn || !Session.IsAdmin || request.Status != "Pending" ||
+        if (!Session.IsLoggedIn || !Session.CanManage || request.Status != "Pending" ||
             (approve && !request.HasTarget))
             throw new InvalidOperationException("Không thể xử lý yêu cầu này.");
         dal.Review(Session.EmployeeId, request.Id, approve);

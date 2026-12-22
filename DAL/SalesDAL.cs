@@ -9,7 +9,7 @@ internal static class SalesDAL
 {
     internal static DataTable Tables(bool includeInactive = false) => DbHelper.ExecuteQuery("""
         SELECT t.Code AS TableId, t.Code AS TableName, N'Bàn tiêu chuẩn' AS TableType,
-               t.Capacity AS Seats, t.Capacity AS MaxSeats, t.IsActive, a.Name AS AreaName,
+               t.Capacity AS Seats, t.IsActive, a.Name AS AreaName,
                CASE WHEN a.Name LIKE N'%Sân%' OR a.Name LIKE N'%vườn%' THEN 1
                     WHEN a.Name LIKE N'%Tầng 2%' THEN 2 ELSE 0 END AS MapArea,
                CASE WHEN t.IsActive=0 OR t.Status='Reserved' THEN 3
@@ -27,8 +27,19 @@ internal static class SalesDAL
         "SELECT AreaId, Name FROM dbo.Area WHERE IsActive=1 ORDER BY AreaId")
         .AsEnumerable().Select(r => new TableArea((int)r["AreaId"], (string)r["Name"])).ToList();
 
+    internal static void RequireTableManager()
+    {
+        const string sql = """
+            SELECT COUNT(*) FROM dbo.Employee e JOIN dbo.Role r ON r.RoleId=e.RoleId
+            WHERE e.EmployeeId=@id AND e.IsActive=1 AND r.Name=N'Quản lý'
+            """;
+        if (!Session.CanManage || DbHelper.ExecuteScalar(sql, [new("@id", Session.EmployeeId)]) is not 1)
+            throw new InvalidOperationException("Chỉ quản lý đang hoạt động được sửa bàn và khu vực.");
+    }
+
     internal static void AddArea(string name)
     {
+        RequireTableManager();
         const string sql = """
             INSERT INTO dbo.Area(Name)
             SELECT @name WHERE NOT EXISTS
@@ -41,6 +52,7 @@ internal static class SalesDAL
     // Recompute under a lock when inserting, including inactive tables and areas.
     internal static string TableCode(TableArea area, int? capacity = null)
     {
+        if (capacity.HasValue) RequireTableManager();
         const string sql = """
             SET XACT_ABORT ON;
             BEGIN TRAN;
