@@ -112,8 +112,8 @@ internal sealed class PaymentDAL
             if (menuItemId is null || menuItemId == DBNull.Value)
                 throw new InvalidOperationException($"Không tìm thấy món {line.ProductId} đang bán.");
             Execute("""
-                INSERT INTO SaleOrderDetail(OrderId,MenuItemId,Quantity,UnitPrice,Note)
-                VALUES(@orderId,@menuItemId,@quantity,@price,@note)
+                INSERT INTO SaleOrderDetail(OrderId,MenuItemId,Quantity,UnitPrice,Note,KitchenStage)
+                VALUES(@orderId,@menuItemId,@quantity,@price,@note,3)
                 """, ("orderId", orderId), ("menuItemId", menuItemId), ("quantity", line.Quantity),
                 ("price", line.UnitPrice), ("note", line.Note));
         }
