@@ -1164,8 +1164,8 @@ namespace DoAnLapTrinhTrucQuan
             // tlpLoaiSC
             // 
             tlpLoaiSC.ColumnCount = 2;
-            tlpLoaiSC.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 45F));
-            tlpLoaiSC.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 55F));
+            tlpLoaiSC.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 74F));
+            tlpLoaiSC.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 26F));
             tlpLoaiSC.Controls.Add(boxLoaiBan, 0, 0);
             tlpLoaiSC.Controls.Add(boxSucChua, 1, 0);
             tlpLoaiSC.Dock = DockStyle.Fill;
@@ -1226,6 +1226,7 @@ namespace DoAnLapTrinhTrucQuan
             txtDetailSucChua.Name = "txtDetailSucChua";
             txtDetailSucChua.Size = new Size(23, 22);
             txtDetailSucChua.TabIndex = 0;
+            txtDetailSucChua.TextAlign = HorizontalAlignment.Center;
             // 
             // row1
             // 

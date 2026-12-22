@@ -28,6 +28,9 @@ namespace DoAnLapTrinhTrucQuan.UserControls
         public ucVoucher()
         {
             InitializeComponent();
+            if (!Session.CanManage) Load += (_, _) => UIHelper.ReadOnlyDetails(pnlDetailCard);
+            if (!Session.CanManage)
+                btnAddVoucher.Visible = btnSave.Visible = btnCancel.Visible = btnToggleStatus.Visible = btnExportExcel.Visible = btnHistory.Visible = false;
             SalesStyle.Filter(cboFilterStatus, "Trạng thái");
             pnlTopArea.BringToFront();
             pnlTopArea.Height = 68;
@@ -626,7 +629,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls
                 {
                     VoucherCode = code,
                     ProgramName = name,
-                    ScheduleText = $"{dtpStartDate.Value:dd/MM} - {dtpEndDate.Value:dd/MM/yyyy}",
+                    ScheduleText = $"{dtpStartDate.Value:dd/MM HH:mm} - {dtpEndDate.Value:dd/MM/yyyy HH:mm}",
                     DiscountType = rdoPercentage.Checked ? "PhanTram" : "TienMat",
                     DiscountValue = discountVal,
                     MaxDiscount = rdoPercentage.Checked ? maxDiscount : 0,
@@ -642,7 +645,12 @@ namespace DoAnLapTrinhTrucQuan.UserControls
                     Note = txtNote.Text.Trim()
                 };
 
-                _voucherBLL.SaveVoucher(newVoucher, out _);
+                if (!_voucherBLL.SaveVoucher(newVoucher, out var error))
+                {
+                    MessageBox.Show(this, string.IsNullOrWhiteSpace(error) ? "Dữ liệu đã thay đổi. Hãy tải lại." : error, "Không thể lưu voucher");
+                    LoadVouchers();
+                    return;
+                }
                 _selectedVoucher = newVoucher;
                 _isCreatingNew = false;
 
@@ -668,7 +676,12 @@ namespace DoAnLapTrinhTrucQuan.UserControls
                 _selectedVoucher.IsActive = toggleKichHoat.Checked;
                 _selectedVoucher.Note = txtNote.Text.Trim();
 
-                _voucherBLL.SaveVoucher(_selectedVoucher, out _);
+                if (!_voucherBLL.SaveVoucher(_selectedVoucher, out var error))
+                {
+                    MessageBox.Show(this, string.IsNullOrWhiteSpace(error) ? "Dữ liệu đã thay đổi. Hãy tải lại." : error, "Không thể lưu voucher");
+                    LoadVouchers();
+                    return;
+                }
 
                 ApplyFilter(targetCode);
                 UpdateStats();
@@ -695,7 +708,11 @@ namespace DoAnLapTrinhTrucQuan.UserControls
 
             if (confirmed)
             {
-                _voucherBLL.ToggleVoucherStatus(targetCode);
+                if (!_voucherBLL.ToggleVoucherStatus(targetCode))
+                {
+                    MessageBox.Show(this, "Không thể đổi trạng thái voucher. Hãy tải lại.", "Voucher");
+                    return;
+                }
 
                 ApplyFilter(targetCode);
                 UpdateStats();

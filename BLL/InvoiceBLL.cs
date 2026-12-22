@@ -69,7 +69,7 @@ internal sealed class PaymentBLL
         }
         catch (Exception ex) when (ex is Microsoft.Data.SqlClient.SqlException or InvalidOperationException)
         {
-            errorMessage = "Không thể hoàn tất thanh toán: " + ex.Message;
+            errorMessage = "Không thể hoàn tất thanh toán: " + DoAnLapTrinhTrucQuan.Helpers.DbHelper.Error(ex);
             return false;
         }
     }

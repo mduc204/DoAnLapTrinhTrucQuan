@@ -44,7 +44,7 @@ namespace DoAnLapTrinhTrucQuan.DAL
             {
                 VoucherCode = r["Code"]?.ToString() ?? string.Empty,
                 ProgramName = r["Name"]?.ToString() ?? string.Empty,
-                ScheduleText = $"{startDate:dd/MM} - {endDate:dd/MM/yyyy}",
+                ScheduleText = $"{startDate:dd/MM HH:mm} - {endDate:dd/MM/yyyy HH:mm}",
                 DiscountType = discountType,
                 DiscountValue = Convert.ToDecimal(r["DiscountValue"]),
                 MaxDiscount = r["MaxDiscount"] == DBNull.Value ? 0 : Convert.ToDecimal(r["MaxDiscount"]),

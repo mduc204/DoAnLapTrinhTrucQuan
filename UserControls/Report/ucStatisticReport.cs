@@ -224,7 +224,7 @@ namespace DoAnLapTrinhTrucQuan
             {
                 SetActions(false);
                 lblDateRange.Text = "Lỗi tải báo cáo";
-                MessageBox.Show(ex.Message, "Không thể tải báo cáo");
+                MessageBox.Show(DoAnLapTrinhTrucQuan.Helpers.DbHelper.Error(ex), "Không thể tải báo cáo");
                 return;
             }
             SetActions(true);

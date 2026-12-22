@@ -51,7 +51,19 @@ namespace DoAnLapTrinhTrucQuan.Helpers
         public static readonly Font FontRegular = new Font("Segoe UI", 9.5f, FontStyle.Regular);
         public static readonly Font FontSmall = new Font("Segoe UI", 8.5f, FontStyle.Regular);
         public static readonly Font FontSmallBold = new Font("Segoe UI", 8.5f, FontStyle.Bold);
-        public static readonly Font FontStatusBadge = new Font("Segoe UI", 10f, FontStyle.Bold);
+        public static readonly Font FontStatusBadge = FontBold;
+
+        public static void ReadOnlyDetails(Control parent)
+        {
+            foreach (Control control in parent.Controls)
+            {
+                if (control is TextBoxBase text) text.ReadOnly = true;
+                else if (control is DataGridView grid) grid.ReadOnly = true;
+                else if (control is ComboBox or DateTimePicker or CheckBox or RadioButton or NumericUpDown or Button)
+                    control.Enabled = false;
+                else if (control.HasChildren) ReadOnlyDetails(control);
+            }
+        }
         #endregion
 
         #region Helper GDI+ Paths
@@ -170,7 +182,7 @@ namespace DoAnLapTrinhTrucQuan.Helpers
                 graphics.FillPath(brush, path);
             }
 
-            TextRenderer.DrawText(graphics, options.DotText + text, options.Font ?? FontSmallBold, badgeBounds,
+            TextRenderer.DrawText(graphics, options.DotText + text, options.Font ?? FontStatusBadge, badgeBounds,
                 options.TextColor, options.TextFormatFlags);
         }
 

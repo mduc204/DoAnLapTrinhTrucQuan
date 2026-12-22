@@ -57,7 +57,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls.Sales
             if (System.ComponentModel.LicenseManager.UsageMode == System.ComponentModel.LicenseUsageMode.Designtime)
                 return;
 
-            cboTableStatus.Items.AddRange(["Tất cả trạng thái", "Trống", "Đang phục vụ", "Chờ dọn", "Tạm khóa"]);
+            cboTableStatus.Items.AddRange(["Tất cả trạng thái", "Trống", "Đang phục vụ", "Tạm khóa"]);
             cboTableStatus.SelectedIndex = 0;
             cboArea.Items.Add("Tất cả khu vực");
             var areas = Enum.GetValues<Area>();
@@ -87,7 +87,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls.Sales
 
             var filteredTables = _tables.Where(table =>
                 (_selectedArea is null || table.Area == _selectedArea) &&
-                (cboTableStatus.SelectedIndex <= 0 || (int)table.State == cboTableStatus.SelectedIndex - 1) &&
+                (cboTableStatus.SelectedIndex <= 0 || (table.State == TableState.Locked ? 3 : (int)table.State + 1) == cboTableStatus.SelectedIndex) &&
                 table.Id.Contains(txtSearch.Text.Trim(), StringComparison.OrdinalIgnoreCase)).ToArray();
 
             if (!filteredTables.Contains(_selectedTable))
@@ -115,7 +115,6 @@ namespace DoAnLapTrinhTrucQuan.UserControls.Sales
         {
             lblSummary.Text = $"{_tables.Count} bàn    ·    Trống {_tables.Count(t => t.State == TableState.Empty)}" +
                 $"    ·    Đang phục vụ {_tables.Count(t => t.State == TableState.Serving)}" +
-                $"    ·    Chờ dọn {_tables.Count(t => t.State == TableState.Cleaning)}" +
                 $"    ·    Tạm khóa {_tables.Count(t => t.State == TableState.Locked)}";
 
             SetAreaSummary(Area.Indoor, lblIndoorSummary);
@@ -195,7 +194,8 @@ namespace DoAnLapTrinhTrucQuan.UserControls.Sales
                 case TableState.Serving:
                     string action = table == _selectedTable ? "Thêm món" : "Chi tiết";
                     layout.Controls.Add(CreateButton($"btnOpenTable_{table.Id}", action, () => OpenTable(table), Peach, Ink), 0, 3);
-                    layout.Controls.Add(CreateButton($"btnPayTable_{table.Id}", "Thu tiền", () => SaleRequested?.Invoke(table, true), Coffee, Color.White), 1, 3);
+                    if (!Session.CanCollect) layout.SetColumnSpan(layout.GetControlFromPosition(0, 3)!, 2);
+                    if (Session.CanCollect) layout.Controls.Add(CreateButton($"btnPayTable_{table.Id}", "Thu tiền", () => SaleRequested?.Invoke(table, true), Coffee, Color.White), 1, 3);
                     break;
                 case TableState.Empty:
                     AddSpanningControl(layout, CreateButton($"btnCreateOrder_{table.Id}", "Tạo đơn mới (POS)", () => SaleRequested?.Invoke(table, false), Coffee, Color.White), 3);
@@ -305,10 +305,10 @@ namespace DoAnLapTrinhTrucQuan.UserControls.Sales
                 AddDetailControl(totals, 37);
                 var actions = CreateDetailRow("", "", Color.White);
                 ClearControls(actions);
-                actions.Controls.Add(CreateButton("btnMergeTables", "Đổi / Gộp bàn", () => ShowPendingScreen("Đổi / Gộp bàn"), Peach, Ink), 0, 0);
+                actions.Controls.Add(CreateButton("btnMergeTables", "Đổi / Gộp bàn", () => MoveTable(table), Peach, Ink), 0, 0);
                 actions.Controls.Add(CreateButton("btnAddOrderItems", "Thêm món (POS)", () => SaleRequested?.Invoke(table, false), Peach, Ink), 1, 0);
                 AddDetailControl(actions, 32);
-                AddDetailControl(CreateButton("btnPayOrder", $"Thanh toán · {Invoice.Money(order.Total)}", () => SaleRequested?.Invoke(table, true), Coffee, Color.White), 40);
+                if (Session.CanCollect) AddDetailControl(CreateButton("btnPayOrder", $"Thanh toán · {Invoice.Money(order.Total)}", () => SaleRequested?.Invoke(table, true), Coffee, Color.White), 40);
             }
             else
             {
@@ -395,9 +395,40 @@ namespace DoAnLapTrinhTrucQuan.UserControls.Sales
                 container.Controls[0].Dispose();
         }
 
-        private void ShowPendingScreen(string screen)
+        internal Func<DiningTable, bool>? HasDraft { get; set; }
+
+        private void MoveTable(DiningTable source)
         {
-            MessageBox.Show(this, $"Màn hình {screen} chưa được tích hợp vào bản S01.", "Mộc Cafe", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            var targets = _tables.Where(t => t != source && t.State is TableState.Empty or TableState.Serving).ToList();
+            if (targets.Count == 0) { MessageBox.Show(this, "Không có bàn đích khả dụng."); return; }
+            using var dialog = new Form
+            {
+                Text = $"Đổi / Gộp bàn {source.Id}", ClientSize = new Size(370, 126),
+                StartPosition = FormStartPosition.CenterParent, FormBorderStyle = FormBorderStyle.FixedDialog,
+                MinimizeBox = false, MaximizeBox = false, Font = UIHelper.FontRegular
+            };
+            var list = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
+            list.SetBounds(16, 16, 338, 32);
+            foreach (var t in targets)
+                list.Items.Add($"Bàn {t.Id} · {(t.Order == null ? "Chuyển sang bàn trống" : "Gộp đơn " + t.Order.Code)}");
+            list.SelectedIndex = 0;
+            var ok = new RoundedButton { Text = "Tiếp tục", DialogResult = DialogResult.OK };
+            SalesStyle.ActionButton(ok, true);
+            ok.SetBounds(220, 68, 134, 38);
+            dialog.Controls.AddRange([list, ok]);
+            if (dialog.ShowDialog(this) != DialogResult.OK) return;
+            var target = targets[list.SelectedIndex];
+            if (HasDraft?.Invoke(source) == true || HasDraft?.Invoke(target) == true)
+            {
+                MessageBox.Show(this, "Hãy lưu hoặc bỏ thay đổi ở cả hai bàn trước khi chuyển.");
+                return;
+            }
+            string prompt = target.Order == null ? $"Chuyển đơn từ {source.Id} sang {target.Id}?" :
+                $"Gộp {source.Id} vào {target.Id}? Đơn nguồn sẽ đóng và cần áp dụng lại voucher.";
+            if (MessageBox.Show(this, prompt, "Xác nhận", MessageBoxButtons.YesNo, MessageBoxIcon.Question,
+                MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
+            if (SalesDAL.Run(() => SalesDAL.MoveTable(source, target))) _selectedTable = target;
+            RefreshRequested?.Invoke();
         }
 
         private static string AreaName(Area area) => area switch

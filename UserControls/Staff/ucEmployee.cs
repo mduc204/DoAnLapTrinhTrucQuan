@@ -129,10 +129,9 @@ namespace DoAnLapTrinhTrucQuan
             lbVaitrochinhsua.Text = "Vai trò · Xem quyền";
             lbVaitrochinhsua.Cursor = Cursors.Hand;
             lbVaitrochinhsua.Click += (_, _) => MessageBox.Show(
-                "Phục vụ, Thu ngân, Quản kho và Pha chế\n" +
-                "Dùng sơ đồ bàn, bán hàng, đơn hàng, hóa đơn và lịch cá nhân. Không được sửa cấu hình bàn hoặc xếp ca.\n\n" +
-                "Quản lý\n" +
-                "Có các quyền trên và được quản lý bàn, khu vực, món, kho, voucher, nhân viên, xếp ca và xem báo cáo.\n\n" +
+                "Quản lý: toàn bộ chức năng.\nThu ngân: bán hàng, thanh toán, hóa đơn, xem voucher và bàn giao ca.\n" +
+                "Phục vụ: sơ đồ bàn, gọi món và đơn hàng.\nPha chế: đơn hàng, xem món và kho.\n" +
+                "Quản kho: quản lý kho và xem món.\nTất cả: lịch cá nhân và hồ sơ.\n\n" +
                 "Tài khoản bị khóa không thể đăng nhập.",
                 "Quyền theo vai trò", MessageBoxButtons.OK, MessageBoxIcon.Information);
             tbVaitro.Items.Clear();

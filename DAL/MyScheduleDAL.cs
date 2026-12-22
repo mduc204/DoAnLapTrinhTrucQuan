@@ -16,8 +16,9 @@ internal class MyScheduleDAL
         string sql = $"""
             SELECT a.AssignmentId, a.WorkDate, s.Name, s.StartTime, s.EndTime, a.Status,
                    {pending} AS Pending,
-                   (SELECT STRING_AGG(e.FullName, CHAR(10)) FROM dbo.ShiftAssignment t
-                    JOIN dbo.Employee e ON e.EmployeeId=t.EmployeeId
+                   (SELECT COUNT(*) FROM Shift x WHERE x.StartTime<s.StartTime) Slot,
+                   (SELECT STRING_AGG(CONCAT(e.FullName,N' – ',r.Name), CHAR(10)) WITHIN GROUP (ORDER BY e.Code) FROM dbo.ShiftAssignment t
+                    JOIN dbo.Employee e ON e.EmployeeId=t.EmployeeId JOIN dbo.Role r ON r.RoleId=e.RoleId
                     WHERE t.WorkDate=a.WorkDate AND t.ShiftId=a.ShiftId AND t.Status <> 'Absent') AS Team
             FROM dbo.ShiftAssignment a JOIN dbo.Shift s ON a.ShiftId=s.ShiftId
             WHERE a.EmployeeId=@employee AND
@@ -30,12 +31,12 @@ internal class MyScheduleDAL
         return rows.AsEnumerable().Select(r => new PersonalShift((int)r["AssignmentId"],
             (DateTime)r["WorkDate"], (string)r["Name"], (TimeSpan)r["StartTime"],
             (TimeSpan)r["EndTime"], (string)r["Status"], (int)r["Pending"] == 1,
-            r["Team"].ToString() ?? "")).ToList();
+            r["Team"].ToString() ?? "", (int)r["Slot"])).ToList();
     }
 
     public DateTime? NearestDate(int employeeId) =>
         DbHelper.ExecuteScalar("""
-            SELECT TOP 1 WorkDate FROM dbo.ShiftAssignment WHERE EmployeeId=@id
+            SELECT TOP 1 WorkDate FROM dbo.ShiftAssignment WHERE EmployeeId=@id AND Status<>'Absent'
             ORDER BY ABS(DATEDIFF(day,GETDATE(),WorkDate)), WorkDate DESC
             """, [new SqlParameter("@id", employeeId)]) as DateTime?;
 }

@@ -83,7 +83,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls.Staff
             btnNhap.Click += (_, _) =>
             {
                 try { RequestChange(); }
-                catch (SqlException ex) { MessageBox.Show(this, ex.Message, "Không tải được ca"); }
+                catch (SqlException ex) { MessageBox.Show(this, DoAnLapTrinhTrucQuan.Helpers.DbHelper.Error(ex), "Không tải được ca"); }
             };
             Disposed += (_, _) => details.Dispose();
             SetupGrid();
@@ -259,14 +259,18 @@ namespace DoAnLapTrinhTrucQuan.UserControls.Staff
                 var style = ScheduleStyle.Shift(slot);
                 var cell = new Label
                 {
-                    Dock = DockStyle.Fill, Margin = new Padding(4), Padding = new Padding(5),
-                    ForeColor = style.Text, BackColor = style.Background, AutoEllipsis = true,
+                    Dock = DockStyle.Top, AutoSize = true, Padding = new Padding(5),
+                    ForeColor = style.Text, BackColor = style.Background, Font = UIHelper.FontRegular,
                     UseMnemonic = false, Cursor = Cursors.Hand, Visible = false
                 };
-                SetRoundedCorners(cell, 8);
+                var panel = new Panel { Dock = DockStyle.Fill, Margin = new Padding(4),
+                    AutoScroll = true, Visible = false, BackColor = style.Background, Cursor = Cursors.Hand };
+                panel.Controls.Add(cell);
+                SetRoundedCorners(panel, 8);
+                panel.Click += (_, _) => MessageBox.Show(this, cell.Text, "Chi tiết ca làm");
                 cell.Click += (_, _) => MessageBox.Show(this, cell.Text, "Chi tiết ca làm");
                 cells[day, slot] = cell;
-                tlpLich.Controls.Add(cell, day + 1, slot + 1);
+                tlpLich.Controls.Add(panel, day + 1, slot + 1);
             }
             tlpLich.ResumeLayout();
         }
@@ -274,7 +278,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls.Staff
         internal void RefreshWeekDisplay()
         {
             UpdateWeekLabels();
-            foreach (Label cell in cells) cell.Visible = false;
+            foreach (Label cell in cells) cell.Parent!.Visible = false;
             week.Clear();
             btnNhap.Enabled = false;
             nearest.Visible = false;
@@ -292,9 +296,9 @@ namespace DoAnLapTrinhTrucQuan.UserControls.Staff
                 count.Text = summary.Count.ToString();
                 hours.Text = summary.Hours.ToString("0.##", CultureInfo.GetCultureInfo("vi-VN"));
                 daysOff.Text = summary.DaysOff.ToString();
-                nearest.Visible = week.Count == 0;
-                label47.Text = week.Count == 0 ? "   Chưa có ca" : "   Đã xếp ca";
-                if (week.Count > 0)
+                nearest.Visible = summary.Count == 0;
+                label47.Text = summary.Count > 0 ? "   Đã xếp ca" : week.Count > 0 ? "   Vắng mặt" : "   Chưa có ca";
+                if (summary.Count > 0)
                 {
                     label47.BackColor = UIHelper.BadgeGreenBg;
                     label47.ForeColor = UIHelper.BadgeGreenText;
@@ -303,7 +307,8 @@ namespace DoAnLapTrinhTrucQuan.UserControls.Staff
                 details.SetToolTip(btnNhap, "Chỉ xin đổi ca chưa bắt đầu và chưa có yêu cầu chờ duyệt.");
                 foreach (var shift in week)
                 {
-                    int row = shift.Start.Hours switch { < 12 => 0, < 17 => 1, _ => 2 };
+                    int row = shift.Slot;
+                    if (row < 0 || row >= cells.GetLength(1)) continue;
                     var cell = cells[(shift.Date - displayedWeekStart).Days, row];
                     string status = shift.Status switch
                     {
@@ -314,12 +319,14 @@ namespace DoAnLapTrinhTrucQuan.UserControls.Staff
                     cell.Text = $"{shift.Title}\n{shift.Hours}\n{status}\n\n{shift.Team}";
                     details.SetToolTip(cell, cell.Text);
                     cell.Visible = true;
+                    cell.Parent!.Visible = true;
+                    ((Panel)cell.Parent).AutoScrollPosition = Point.Empty;
                 }
             }
             catch (SqlException ex)
             {
                 label47.Text = "   Lỗi tải lịch";
-                MessageBox.Show(this, ex.Message, "Không thể tải lịch làm");
+                MessageBox.Show(this, DoAnLapTrinhTrucQuan.Helpers.DbHelper.Error(ex), "Không thể tải lịch làm");
             }
         }
 
@@ -335,7 +342,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls.Staff
                 displayedWeekStart = GetWeekStart(date);
                 RefreshWeekDisplay();
             }
-            catch (SqlException ex) { MessageBox.Show(this, ex.Message, "Không thể tìm lịch"); }
+            catch (SqlException ex) { MessageBox.Show(this, DoAnLapTrinhTrucQuan.Helpers.DbHelper.Error(ex), "Không thể tìm lịch"); }
         }
 
         private void RequestChange()
@@ -386,7 +393,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls.Staff
                         : "Ca đã trùng lịch, không còn hợp lệ hoặc đang chờ duyệt.", "Xin đổi ca");
                     if (saved) dialog.DialogResult = DialogResult.OK;
                 }
-                catch (SqlException ex) { MessageBox.Show(dialog, ex.Message, "Không thể lưu yêu cầu"); }
+                catch (SqlException ex) { MessageBox.Show(dialog, DoAnLapTrinhTrucQuan.Helpers.DbHelper.Error(ex), "Không thể lưu yêu cầu"); }
             };
             dialog.Controls.AddRange([sourceLabel, shifts, targetLabel, date, target, reason, submit]);
             if (dialog.ShowDialog(this) == DialogResult.OK) RefreshWeekDisplay();

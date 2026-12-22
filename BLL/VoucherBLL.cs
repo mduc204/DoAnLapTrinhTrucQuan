@@ -142,7 +142,7 @@ namespace DoAnLapTrinhTrucQuan.BLL
             var voucher = _voucherDAL.GetByCode(voucherCode);
             if (voucher == null) return false;
 
-            if (voucher.Status == "Tạm dừng")
+            if (!voucher.IsActive)
             {
                 voucher.Status = "Đang hiệu lực";
                 voucher.IsActive = true;

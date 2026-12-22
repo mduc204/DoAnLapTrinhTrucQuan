@@ -26,6 +26,9 @@ namespace DoAnLapTrinhTrucQuan.UserControls
         public ucInventory()
         {
             InitializeComponent();
+            if (!Session.CanStock) Load += (_, _) => UIHelper.ReadOnlyDetails(pnlDetailCard);
+            if (!Session.CanStock)
+                btnLuu.Visible = btnNhapKho.Visible = btnNhapKhoTop.Visible = btnXuatKho.Visible = btnNgungSuDung.Visible = btnThemNguyenLieu.Visible = btnXuatExcel.Visible = false;
             SalesStyle.FilterRow(txtSearch, pnlFilterNhom, pnlFilterTrangThai);
             btnLuu.Dock = DockStyle.Right;
             btnLuu.Width = LogicalToDeviceUnits(92);

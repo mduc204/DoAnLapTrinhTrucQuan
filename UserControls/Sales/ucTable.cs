@@ -45,10 +45,10 @@ namespace DoAnLapTrinhTrucQuan
         private bool suppressSelection;
         private static readonly Color FieldBorder = UIHelper.BorderColor;
 
-        private static readonly Font FontCellBold = new("Segoe UI", 8.5f, FontStyle.Bold);
+        private static readonly Font FontCellBold = UIHelper.FontBold;
         private static readonly Font FontCell = new("Segoe UI", 8.5f, FontStyle.Regular);
         private static readonly Font FontSmall = new("Segoe UI", 8f, FontStyle.Regular);
-        private static readonly Font FontPill = new("Segoe UI", 7.5f, FontStyle.Bold);
+        private static readonly Font FontPill = UIHelper.FontBold;
         private static readonly Font FontIcon = new("Segoe UI", 10f, FontStyle.Regular);
 
         public ucTable()

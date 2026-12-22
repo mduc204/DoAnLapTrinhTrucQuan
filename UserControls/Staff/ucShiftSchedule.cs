@@ -187,7 +187,7 @@ namespace DoAnLapTrinhTrucQuan
             catch (SqlException ex)
             {
                 label47.Text = "Không tải được lịch";
-                MessageBox.Show(this, ex.Message, "Xếp lịch");
+                MessageBox.Show(this, DoAnLapTrinhTrucQuan.Helpers.DbHelper.Error(ex), "Xếp lịch");
             }
         }
 
@@ -207,13 +207,13 @@ namespace DoAnLapTrinhTrucQuan
                 {
                     2601 or 2627 => "Ca đã được xếp cho nhân viên. Hãy kiểm tra lại lịch.",
                     547 => "Có ca đang liên kết với dữ liệu khác, chẳng hạn yêu cầu đổi ca. Không thể gỡ ca này.",
-                    _ => ex.Message
+                    _ => DoAnLapTrinhTrucQuan.Helpers.DbHelper.Error(ex)
                 };
                 MessageBox.Show(this, message, "Không thể cập nhật lịch");
             }
             catch (Exception ex) when (ex is InvalidOperationException or UnauthorizedAccessException)
             {
-                MessageBox.Show(this, ex.Message, "Không thể cập nhật lịch");
+                MessageBox.Show(this, DoAnLapTrinhTrucQuan.Helpers.DbHelper.Error(ex), "Không thể cập nhật lịch");
             }
             RefreshWeekDisplay();
         }

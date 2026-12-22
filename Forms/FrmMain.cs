@@ -3,6 +3,7 @@ using DoAnLapTrinhTrucQuan.Helpers;
 using System;
 using System.Drawing;
 using System.Linq;
+using System.Data;
 using System.Windows.Forms;
 using DoAnLapTrinhTrucQuan.UserControls;
 using DoAnLapTrinhTrucQuan.UserControls.Sales;
@@ -65,24 +66,24 @@ namespace DoAnLapTrinhTrucQuan
 
         private void ApplyRolePermissions()
         {
-            bool isAdmin = Session.CanManage;
-
-            // Các chức năng quản trị chỉ hiển thị với Quản lý (IsAdmin = true)
-            btnQuanlymon.Visible = isAdmin;
-            btnNguyenlieukho.Visible = isAdmin;
-            btnVoucher.Visible = isAdmin;
-            btnQuanlynhanvien.Visible = isAdmin;
-            btnXepca.Visible = isAdmin;
-            btnQuanlyban.Visible = isAdmin;
-            btnBaocao.Visible = isAdmin;
-
-            // Các chức năng vận hành hiển thị cho tất cả nhân viên
-            btnSodoban.Visible = true;
-            btnBanhang.Visible = true;
-            btnDonhang.Visible = true;
-            btnHoadon.Visible = true;
+            btnQuanlymon.Visible = btnNguyenlieukho.Visible = Session.CanViewStock;
+            btnVoucher.Visible = btnHoadon.Visible = btnBaocao.Visible = Session.CanCollect;
+            if (!Session.CanManage) btnBaocao.Text = "Bàn giao ca";
+            btnQuanlynhanvien.Visible = btnXepca.Visible = btnQuanlyban.Visible = Session.CanManage;
+            btnSodoban.Visible = btnBanhang.Visible = Session.CanSell;
+            btnDonhang.Visible = Session.CanViewOrders;
             btnLichlam.Visible = true;
         }
+
+        private bool Allowed(Button button) => button.Name switch
+        {
+            "btnQuanlymon" or "btnNguyenlieukho" => Session.CanViewStock,
+            "btnVoucher" or "btnHoadon" or "btnBaocao" => Session.CanCollect,
+            "btnQuanlynhanvien" or "btnXepca" or "btnQuanlyban" => Session.CanManage,
+            "btnSodoban" or "btnBanhang" => Session.CanSell,
+            "btnDonhang" => Session.CanViewOrders,
+            _ => Session.IsLoggedIn
+        };
 
         private readonly ucTableMap tableMap = new();
         private readonly ucPos pos = new();
@@ -97,6 +98,7 @@ namespace DoAnLapTrinhTrucQuan
 
         private async void NavigateSales(UserControl target, DiningTable? table = null, bool pay = false)
         {
+            if (target == orders ? !Session.CanViewOrders : !Session.CanSell) return;
             int version = ++navigationVersion;
             bool history = target == orders;
             bool sale = target == pos;
@@ -134,7 +136,7 @@ namespace DoAnLapTrinhTrucQuan
             catch (Exception ex) when (ex is SqlException or InvalidOperationException)
             {
                 if (!IsDisposed && version == navigationVersion)
-                    MessageBox.Show(this, ex.Message, target.Name);
+                    MessageBox.Show(this, DoAnLapTrinhTrucQuan.Helpers.DbHelper.Error(ex), target.Name);
             }
             finally
             {
@@ -176,6 +178,7 @@ namespace DoAnLapTrinhTrucQuan
 
             pos.Cashier = currentUsername;
             tableMap.RefreshRequested += ShowTables;
+            tableMap.HasDraft = pos.HasDraft;
             tableMap.ConfigureRequested += () => btnQuanlyban.PerformClick();
             tableMap.SaleRequested += OpenSale;
             pos.ReturnRequested += ShowTables;
@@ -191,23 +194,44 @@ namespace DoAnLapTrinhTrucQuan
             btnDonhang.Click += (_, _) => ShowOrders();
             btnHoadon.Click += (_, _) =>
             {
+                if (!Session.CanCollect) return;
                 invoices.LoadInvoices();
                 LoadControl(invoices, btnHoadon);
             };
 
             // Module M08: Báo cáo thống kê
-            btnBaocao.Click += (_, _) => OpenModule(() => new ucStatisticReport(), btnBaocao);
+            btnBaocao.Click += (_, _) => {
+                if (Session.CanManage) OpenModule(() => new ucStatisticReport(), btnBaocao);
+                else if (Session.CanCollect) OpenCash();
+            };
 
             // Module M07: Quản lý bàn & khu vực
             btnQuanlyban.Click += (_, _) => OpenModule(() => new ucTable(), btnQuanlyban);
 
             Shown += (_, _) =>
             {
-                if (Session.CanManage)
-                    btnNguyenlieukho.PerformClick();
-                else
-                    ShowTables();
+                if (Session.CanStock) btnNguyenlieukho.PerformClick();
+                else if (Session.CanSell) ShowTables();
+                else if (Session.CanViewOrders) ShowOrders();
+                else btnLichlam.PerformClick();
             };
+        }
+
+        private void OpenCash()
+        {
+            try
+            {
+                var row = ReportDAL.CurrentCash();
+                if (row == null) { MessageBox.Show("Hiện không có ca làm việc.", "Bàn giao ca"); return; }
+                if (!row.IsNull("Counted")) { MessageBox.Show("Ca này đã bàn giao.", "Bàn giao ca"); return; }
+                using var dialog = new Dialogs.dlgCashHandover($"Ca {row["Name"]}", (decimal)row["CashSales"],
+                    row.Field<decimal?>("Opening") ?? 0, row.Field<decimal?>("Expenses") ?? 0);
+                var result = dialog.ShowDialog(this);
+                if (result is not (DialogResult.OK or DialogResult.Retry)) return;
+                ReportDAL.SaveCash(row, dialog.Opening, dialog.Expenses, result == DialogResult.OK ? dialog.Counted : null);
+                MessageBox.Show("Đã lưu thông tin quỹ.", "Bàn giao ca");
+            }
+            catch (SqlException ex) { MessageBox.Show(DbHelper.Error(ex), "Bàn giao ca"); }
         }
 
         private readonly Dictionary<Button, UserControl> modules = new();
@@ -216,6 +240,7 @@ namespace DoAnLapTrinhTrucQuan
 
         private void OpenModule(Func<UserControl> create, Button button)
         {
+            if (!Allowed(button)) return;
             try
             {
                 if (!modules.TryGetValue(button, out var screen))
@@ -250,7 +275,7 @@ namespace DoAnLapTrinhTrucQuan
                     Dock = DockStyle.Fill,
                     Padding = new Padding(24),
                     TextAlign = ContentAlignment.MiddleCenter,
-                    Text = $"Không tải được {button.Text.Trim()}.\n{hint}\nChọn lại mục này trong menu để thử lại.\n\nLỗi SQL {ex.Number}: {ex.Message}"
+                    Text = $"Không tải được {button.Text.Trim()}.\n{hint}\nChọn lại mục này trong menu để thử lại.\n\nLỗi SQL {ex.Number}: {DoAnLapTrinhTrucQuan.Helpers.DbHelper.Error(ex)}"
                 });
                 LoadControl(error, button);
                 errorScreen = error;
@@ -341,9 +366,7 @@ namespace DoAnLapTrinhTrucQuan
         // ── Load UserControl into content panel ──────────────────────────
         private void LoadControl(UserControl uc, Button? navBtn = null)
         {
-            if (navBtn != null && !Session.CanManage && navBtn.Name is
-                "btnQuanlymon" or "btnNguyenlieukho" or "btnVoucher" or
-                "btnQuanlynhanvien" or "btnXepca" or "btnQuanlyban" or "btnBaocao")
+            if (navBtn != null && !Allowed(navBtn))
             {
                 MessageBox.Show("Bạn không có quyền truy cập chức năng này.", "Phân quyền", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;

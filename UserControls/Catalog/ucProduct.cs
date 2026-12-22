@@ -26,6 +26,9 @@ namespace DoAnLapTrinhTrucQuan.UserControls
         public ucProduct()
         {
             InitializeComponent();
+            if (!Session.CanManage) Load += (_, _) => UIHelper.ReadOnlyDetails(pnlDetailCard);
+            if (!Session.CanManage)
+                btnAddProduct.Visible = btnSave.Visible = btnToggleStatus.Visible = btnAddIngredient.Visible = btnExportExcel.Visible = false;
             SalesStyle.FilterRow(txtSearch, pnlFilterDanhMuc, pnlFilterTrangThai);
             SalesStyle.Filter(cboFilterCategory, "Nhóm");
             SalesStyle.Filter(cboFilterStatus, "Trạng thái");
@@ -95,6 +98,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls
             cboFilterStatus.Items.Clear();
             cboFilterStatus.Items.Add("Tất cả trạng thái");
             cboFilterStatus.Items.Add("Đang bán");
+            cboFilterStatus.Items.Add("Hết món");
             cboFilterStatus.Items.Add("Tạm ngưng");
             cboFilterStatus.SelectedIndex = 0;
 
@@ -150,7 +154,8 @@ namespace DoAnLapTrinhTrucQuan.UserControls
             dgvBOM.CellPainting += DgvBOM_CellPainting;
 
             dgvBOM.CellEndEdit += DgvBOM_CellEndEdit;
-            dgvBOM.CellClick += DgvBOM_CellClick;
+            if (Session.CanManage) dgvBOM.CellClick += DgvBOM_CellClick;
+            else dgvBOM.ReadOnly = true;
 
             btnAddProduct.Click += BtnAddProduct_Click;
             btnSave.Click += BtnSave_Click;
@@ -158,10 +163,10 @@ namespace DoAnLapTrinhTrucQuan.UserControls
             btnAddIngredient.Click += BtnAddIngredient_Click;
             btnRecalculate.Click += (s, e) => RecalculateCOGS();
             btnExportExcel.Click += BtnExportExcel_Click;
-            btnUpdatePrice.Click += (s, e) => MessageHelper.ShowInfo("Chức năng cập nhật bảng giá hàng loạt đang sẵn sàng kết nối Module Bán Hàng POS!");
+            btnUpdatePrice.Visible = false;
 
-            lblKichThuocAnh.Click += BtnChooseImage_Click;
-            picProductDetail.Click += BtnChooseImage_Click;
+            if (Session.CanManage) lblKichThuocAnh.Click += BtnChooseImage_Click;
+            if (Session.CanManage) picProductDetail.Click += BtnChooseImage_Click;
         }
         #endregion
 
@@ -188,10 +193,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls
                 bool matchCategory = string.IsNullOrEmpty(selectedCat) ||
                                      m.CategoryName.Equals(selectedCat, StringComparison.OrdinalIgnoreCase);
 
-                bool matchStatus = true;
-                if (statusIndex == 1) matchStatus = m.Status == "Đang bán";
-                else if (statusIndex == 2) matchStatus = m.Status == "Tạm ngưng";
-
+                bool matchStatus = statusIndex <= 0 || m.SaleStatus == cboFilterStatus.Text;
                 return matchKeyword && matchCategory && matchStatus;
             }).OrderBy(m => m.CategoryId).ThenBy(m => m.ProductId).ToList();
 
@@ -210,7 +212,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls
                     m.Image,
                     m.ProductName,
                     FormatHelper.FormatVND(m.Price),
-                    m.Status
+                    m.SaleStatus
                 );
                 dgvProduct.Rows[rowIndex].Tag = m;
             }
@@ -232,11 +234,10 @@ namespace DoAnLapTrinhTrucQuan.UserControls
         {
             allProducts ??= _productBLL.LoadProducts();
             int total = allProducts.Count;
-            int active = allProducts.Count(m => m.Status == "Đang bán");
-            int suspended = allProducts.Count(m => m.Status == "Tạm ngưng");
-            int totalCats = _productBLL.LoadCategory().Count;
+            int active = allProducts.Count(m => m.SaleStatus == "Đang bán");
+            int suspended = allProducts.Count(m => m.SaleStatus == "Tạm ngưng");
 
-            lblSubtitle.Text = $"{total} món • {active} đang bán • {suspended} tạm ngưng • {totalCats} danh mục";
+            lblSubtitle.Text = $"{total} món • {active} đang bán • {total - active - suspended} hết món • {suspended} tạm ngưng";
         }
         #endregion
 
@@ -400,8 +401,8 @@ namespace DoAnLapTrinhTrucQuan.UserControls
                 string val = e.Value?.ToString() ?? "Đang bán";
                 bool isDangBan = val == "Đang bán";
 
-                Color bColor = isDangBan ? UIHelper.BadgeGreenBg : UIHelper.BadgeRedBg;
-                Color tColor = isDangBan ? UIHelper.BadgeGreenText : UIHelper.BadgeRedText;
+                Color bColor = isDangBan ? UIHelper.BadgeGreenBg : val == "Hết món" ? UIHelper.BadgeOrangeBg : UIHelper.BadgeRedBg;
+                Color tColor = isDangBan ? UIHelper.BadgeGreenText : val == "Hết món" ? UIHelper.BadgeOrangeText : UIHelper.BadgeRedText;
 
                 UIHelper.DrawCenteredStatusBadge(g, cellBounds, val, new UIHelper.CenteredStatusBadgeOptions
                 {
@@ -627,28 +628,36 @@ namespace DoAnLapTrinhTrucQuan.UserControls
             _selectedProduct.CategoryName = cboCategory.SelectedItem?.ToString() ?? _selectedProduct.CategoryName;
             _selectedProduct.Description = rtbDescription.Text.Trim();
 
-            _productBLL.SaveProduct(_selectedProduct, out _);
-            RecalculateCOGS();
-            dgvProduct.Refresh();
-            UpdateHeaderStats();
+            var product = _selectedProduct;
+            product.CategoryId = _productBLL.LoadCategory().FirstOrDefault(c => c.CategoryName == product.CategoryName)?.CategoryId ?? product.CategoryId;
+            if (!_productBLL.SaveProduct(product, out var error))
+            {
+                MessageHelper.ShowWarning(string.IsNullOrWhiteSpace(error) ? "Không thể lưu món." : error, "Lưu món");
+                return;
+            }
+            ReloadSelection(product.ProductId);
+            MessageHelper.ShowInfo($"Đã lưu món '{newName}'.", "Thành công");
+        }
 
-            MessageHelper.ShowInfo($"Đã lưu thành công thông tin món '{_selectedProduct.ProductName}'!", "Thành công");
+        private void ReloadSelection(string code)
+        {
+            RefreshData();
+            foreach (DataGridViewRow row in dgvProduct.Rows)
+            {
+                if (row.Tag is not Product item || item.ProductId != code) continue;
+                dgvProduct.CurrentCell = row.Cells.Cast<DataGridViewCell>().First(c => c.Visible);
+                row.Selected = true;
+                break;
+            }
         }
 
         private void BtnToggleStatus_Click(object? sender, EventArgs e)
         {
             if (_selectedProduct == null) return;
-
-            _productBLL.ToggleProductStatus(_selectedProduct.ProductId);
-            UpdateToggleStatusButtonUI(_selectedProduct.Status);
-
-            if (dgvProduct.SelectedRows.Count > 0)
-            {
-                dgvProduct.SelectedRows[0].Cells["colTrangThai"].Value = _selectedProduct.Status;
-            }
-
-            dgvProduct.Refresh();
-            UpdateHeaderStats();
+            string code = _selectedProduct.ProductId;
+            if (!_productBLL.ToggleProductStatus(code))
+                MessageHelper.ShowWarning("Không thể cập nhật trạng thái món.", "Quản lý món");
+            ReloadSelection(code);
         }
 
         private void BtnAddIngredient_Click(object? sender, EventArgs e)
@@ -730,7 +739,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls
                             static string Quote(string value) => "\"" + value.Replace("\"", "\"\"") + "\"";
                             sw.WriteLine("ProductId,ProductName,CategoryName,Price,CostPrice,ProfitMargin,Status");
                             foreach (var m in _displayedProducts)
-                                sw.WriteLine(FormattableString.Invariant($"{Quote(m.ProductId)},{Quote(m.ProductName)},{Quote(m.CategoryName)},{m.Price},{m.CostPrice},{m.ProfitMargin},{Quote(m.Status)}"));
+                                sw.WriteLine(FormattableString.Invariant($"{Quote(m.ProductId)},{Quote(m.ProductName)},{Quote(m.CategoryName)},{m.Price},{m.CostPrice},{m.ProfitMargin},{Quote(m.SaleStatus)}"));
                         }
                         else
                         {
