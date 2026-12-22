@@ -225,7 +225,7 @@ namespace DoAnLapTrinhTrucQuan.Forms
                 DangSuDung = true
             };
 
-            if (!dal.Insert(ing, Session.FullName))
+            if (!dal.Insert(ing))
             {
                 MessageHelper.ShowError("Không thể lưu nguyên liệu vào CSDL!", "Lỗi");
                 return;
@@ -321,7 +321,6 @@ namespace DoAnLapTrinhTrucQuan.Forms
             int countCapNhat = 0;
             var dal = new DAL.InventoryDAL();
             var existingList = dal.GetAll();
-            string performer = Session.FullName;
 
             foreach (var item in _importedPreviewList)
             {
@@ -332,7 +331,7 @@ namespace DoAnLapTrinhTrucQuan.Forms
                 if (existing != null)
                 {
                     item.IngredientId = existing.MaNL;
-                    dal.SyncStockFromExcel(item, performer);
+                    dal.SyncStockFromExcel(item);
                     countCapNhat++;
                 }
                 else
@@ -350,7 +349,7 @@ namespace DoAnLapTrinhTrucQuan.Forms
                         ViTriKho = "Kho quầy Bar",
                         DangSuDung = true
                     };
-                    if (dal.Insert(newNL, performer))
+                    if (dal.Insert(newNL))
                     {
                         existingList.Add(newNL);
                         countThemMoi++;

@@ -377,7 +377,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls
                     soLuongStr,
                     tonSauStr,
                     tx.PerformedBy,
-                    tx.Note
+                    tx.SupplierName == null ? tx.Note : $"NCC: {tx.SupplierName}\n{tx.Note}"
                 );
                 dgvLichSuKho.Rows[rowIndex].Tag = tx;
             }
@@ -393,13 +393,22 @@ namespace DoAnLapTrinhTrucQuan.UserControls
                 return;
             }
 
-            using (var popup = new dlgStockVoucher(_selectedIngredient, isImport, "Nguyễn Văn Hưng"))
+            try { ShowStockDialog(isImport); }
+            catch (Exception ex) when (ex is InvalidOperationException or Microsoft.Data.SqlClient.SqlException)
+            {
+                MessageHelper.ShowError(DbHelper.Error(ex), "Phiếu kho");
+            }
+        }
+
+        private void ShowStockDialog(bool isImport)
+        {
+            using (var popup = new dlgStockVoucher(_selectedIngredient, isImport))
             {
                 if (popup.ShowDialog(this) == DialogResult.OK)
                 {
                     if (isImport)
                     {
-                        if (_bll.ProcessImport(_selectedIngredient.IngredientId, popup.SoLuongNhapXuat, popup.DonGiaNhap, popup.GhiChu, popup.NguoiThucHien, out string err))
+                        if (_bll.ProcessImport(_selectedIngredient.IngredientId, popup.SoLuongNhapXuat, popup.DonGiaNhap, popup.GhiChu, popup.SupplierId, out string err))
                         {
                             MessageHelper.ShowInfo($"Nhập kho thành công +{popup.SoLuongNhapXuat:#,##0} {_selectedIngredient.Unit}!", "Thành công");
                         }
@@ -411,7 +420,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls
                     }
                     else
                     {
-                        if (_bll.ProcessExport(_selectedIngredient.IngredientId, popup.SoLuongNhapXuat, popup.LyDoXuat, popup.NguoiThucHien, popup.GhiChu, out string err))
+                        if (_bll.ProcessExport(_selectedIngredient.IngredientId, popup.SoLuongNhapXuat, popup.LyDoXuat, popup.GhiChu, out string err))
                         {
                             MessageHelper.ShowInfo($"Xuất kho thành công -{popup.SoLuongNhapXuat:#,##0} {_selectedIngredient.Unit}!", "Thành công");
                         }
