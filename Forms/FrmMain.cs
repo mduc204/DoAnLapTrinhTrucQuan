@@ -208,13 +208,7 @@ namespace DoAnLapTrinhTrucQuan
             // Module M07: Quản lý bàn & khu vực
             btnQuanlyban.Click += (_, _) => OpenModule(() => new ucTable(), btnQuanlyban);
 
-            Shown += (_, _) =>
-            {
-                if (Session.CanStock) btnNguyenlieukho.PerformClick();
-                else if (Session.CanSell) ShowTables();
-                else if (Session.CanViewOrders) ShowOrders();
-                else btnLichlam.PerformClick();
-            };
+            Shown += (_, _) => ShowProfile();
         }
 
         private void OpenCash()
