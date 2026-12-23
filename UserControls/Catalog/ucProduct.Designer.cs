@@ -25,7 +25,6 @@ namespace DoAnLapTrinhTrucQuan.UserControls
             pnlTopHeaderButtons = new Panel();
             btnAddProduct = new RoundedButton();
             btnExportExcel = new RoundedButton();
-            btnUpdatePrice = new RoundedButton();
             lblSubtitle = new Label();
             lblTitle = new Label();
             pnlFilterBar = new Panel();
@@ -91,7 +90,6 @@ namespace DoAnLapTrinhTrucQuan.UserControls
             pnlBOMHeader = new Panel();
             pnlBOMHeaderButtons = new Panel();
             btnAddIngredient = new RoundedButton();
-            btnRecalculate = new RoundedButton();
             lblBOMHeader = new Label();
             pnlTopHeader.SuspendLayout();
             pnlTopHeaderButtons.SuspendLayout();
@@ -147,12 +145,11 @@ namespace DoAnLapTrinhTrucQuan.UserControls
             // 
             pnlTopHeaderButtons.Controls.Add(btnAddProduct);
             pnlTopHeaderButtons.Controls.Add(btnExportExcel);
-            pnlTopHeaderButtons.Controls.Add(btnUpdatePrice);
             pnlTopHeaderButtons.Dock = DockStyle.Right;
-            pnlTopHeaderButtons.Location = new Point(815, 0);
+            pnlTopHeaderButtons.Location = new Point(968, 0);
             pnlTopHeaderButtons.Margin = new Padding(3, 4, 3, 4);
             pnlTopHeaderButtons.Name = "pnlTopHeaderButtons";
-            pnlTopHeaderButtons.Size = new Size(429, 72);
+            pnlTopHeaderButtons.Size = new Size(276, 72);
             pnlTopHeaderButtons.TabIndex = 2;
             // 
             // btnAddProduct
@@ -168,7 +165,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls
             btnAddProduct.ForeColor = UIHelper.CardWhite;
             btnAddProduct.HoverBackColor = UIHelper.PrimaryHover;
             btnAddProduct.IsOutlined = false;
-            btnAddProduct.Location = new Point(7, 12);
+            btnAddProduct.Location = new Point(4, 12);
             btnAddProduct.Margin = new Padding(3, 4, 3, 4);
             btnAddProduct.Name = "btnAddProduct";
             btnAddProduct.NormalBackColor = UIHelper.PrimaryCoffee;
@@ -191,7 +188,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls
             btnExportExcel.ForeColor = UIHelper.TextMain;
             btnExportExcel.HoverBackColor = UIHelper.RowSelected;
             btnExportExcel.IsOutlined = true;
-            btnExportExcel.Location = new Point(149, 12);
+            btnExportExcel.Location = new Point(147, 12);
             btnExportExcel.Margin = new Padding(3, 4, 3, 4);
             btnExportExcel.Name = "btnExportExcel";
             btnExportExcel.NormalBackColor = UIHelper.CardWhite;
@@ -199,28 +196,6 @@ namespace DoAnLapTrinhTrucQuan.UserControls
             btnExportExcel.TabIndex = 1;
             btnExportExcel.Text = "⭳ Xuất Excel";
             btnExportExcel.UseVisualStyleBackColor = true;
-            // 
-            // btnUpdatePrice
-            // 
-            btnUpdatePrice.BackColor = Color.Transparent;
-            btnUpdatePrice.BorderColor = UIHelper.BorderColor;
-            btnUpdatePrice.BorderRadius = 8;
-            btnUpdatePrice.BorderWidth = 1;
-            btnUpdatePrice.CustomIcon = null;
-            btnUpdatePrice.DownBackColor = UIHelper.RowSelected;
-            btnUpdatePrice.FlatStyle = FlatStyle.Flat;
-            btnUpdatePrice.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            btnUpdatePrice.ForeColor = UIHelper.TextMain;
-            btnUpdatePrice.HoverBackColor = UIHelper.RowSelected;
-            btnUpdatePrice.IsOutlined = true;
-            btnUpdatePrice.Location = new Point(281, 12);
-            btnUpdatePrice.Margin = new Padding(3, 4, 3, 4);
-            btnUpdatePrice.Name = "btnUpdatePrice";
-            btnUpdatePrice.NormalBackColor = UIHelper.CardWhite;
-            btnUpdatePrice.Size = new Size(139, 48);
-            btnUpdatePrice.TabIndex = 2;
-            btnUpdatePrice.Text = "☷ Cập nhật giá";
-            btnUpdatePrice.UseVisualStyleBackColor = true;
             // 
             // lblSubtitle
             // 
@@ -1069,12 +1044,11 @@ namespace DoAnLapTrinhTrucQuan.UserControls
             // pnlBOMHeaderButtons
             // 
             pnlBOMHeaderButtons.Controls.Add(btnAddIngredient);
-            pnlBOMHeaderButtons.Controls.Add(btnRecalculate);
             pnlBOMHeaderButtons.Dock = DockStyle.Right;
-            pnlBOMHeaderButtons.Location = new Point(896, 0);
+            pnlBOMHeaderButtons.Location = new Point(1036, 0);
             pnlBOMHeaderButtons.Margin = new Padding(3, 4, 3, 4);
             pnlBOMHeaderButtons.Name = "pnlBOMHeaderButtons";
-            pnlBOMHeaderButtons.Size = new Size(320, 51);
+            pnlBOMHeaderButtons.Size = new Size(180, 51);
             pnlBOMHeaderButtons.TabIndex = 1;
             // 
             // btnAddIngredient
@@ -1090,7 +1064,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls
             btnAddIngredient.ForeColor = UIHelper.CardWhite;
             btnAddIngredient.HoverBackColor = UIHelper.PrimaryHover;
             btnAddIngredient.IsOutlined = false;
-            btnAddIngredient.Location = new Point(7, 5);
+            btnAddIngredient.Location = new Point(4, 5);
             btnAddIngredient.Margin = new Padding(3, 4, 3, 4);
             btnAddIngredient.Name = "btnAddIngredient";
             btnAddIngredient.NormalBackColor = UIHelper.PrimaryCoffee;
@@ -1098,28 +1072,6 @@ namespace DoAnLapTrinhTrucQuan.UserControls
             btnAddIngredient.TabIndex = 0;
             btnAddIngredient.Text = "+ Thêm nguyên liệu";
             btnAddIngredient.UseVisualStyleBackColor = true;
-            // 
-            // btnRecalculate
-            // 
-            btnRecalculate.BackColor = Color.Transparent;
-            btnRecalculate.BorderColor = UIHelper.BorderColor;
-            btnRecalculate.BorderRadius = 6;
-            btnRecalculate.BorderWidth = 1;
-            btnRecalculate.CustomIcon = null;
-            btnRecalculate.DownBackColor = UIHelper.RowSelected;
-            btnRecalculate.FlatStyle = FlatStyle.Flat;
-            btnRecalculate.Font = new Font("Segoe UI", 8.5F, FontStyle.Bold);
-            btnRecalculate.ForeColor = UIHelper.TextMain;
-            btnRecalculate.HoverBackColor = UIHelper.RowSelected;
-            btnRecalculate.IsOutlined = true;
-            btnRecalculate.Location = new Point(187, 5);
-            btnRecalculate.Margin = new Padding(3, 4, 3, 4);
-            btnRecalculate.Name = "btnRecalculate";
-            btnRecalculate.NormalBackColor = UIHelper.CardWhite;
-            btnRecalculate.Size = new Size(126, 40);
-            btnRecalculate.TabIndex = 1;
-            btnRecalculate.Text = "☷ Tính lại giá";
-            btnRecalculate.UseVisualStyleBackColor = true;
             // 
             // lblBOMHeader
             // 
@@ -1200,7 +1152,6 @@ namespace DoAnLapTrinhTrucQuan.UserControls
         private System.Windows.Forms.Panel pnlTopHeaderButtons;
         private RoundedButton btnAddProduct;
         private RoundedButton btnExportExcel;
-        private RoundedButton btnUpdatePrice;
         private System.Windows.Forms.Panel pnlFilterBar;
         private RoundedTextBox txtSearch;
         private RoundedPanel pnlFilterDanhMuc;
@@ -1251,7 +1202,6 @@ namespace DoAnLapTrinhTrucQuan.UserControls
         private System.Windows.Forms.Label lblBOMHeader;
         private System.Windows.Forms.Panel pnlBOMHeaderButtons;
         private RoundedButton btnAddIngredient;
-        private RoundedButton btnRecalculate;
         private System.Windows.Forms.DataGridView dgvBOM;
         private System.Windows.Forms.Panel pnlBOMFooter;
         private System.Windows.Forms.Label lblCOGSLabel;

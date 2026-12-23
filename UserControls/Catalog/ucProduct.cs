@@ -153,9 +153,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls
             btnSave.Click += BtnSave_Click;
             btnToggleStatus.Click += BtnToggleStatus_Click;
             btnAddIngredient.Click += BtnAddIngredient_Click;
-            btnRecalculate.Click += (s, e) => RecalculateCOGS();
             btnExportExcel.Click += BtnExportExcel_Click;
-            btnUpdatePrice.Click += (s, e) => MessageHelper.ShowInfo("Chức năng cập nhật bảng giá hàng loạt đang sẵn sàng kết nối Module Bán Hàng POS!");
 
             lblKichThuocAnh.Click += BtnChooseImage_Click;
             picProductDetail.Click += BtnChooseImage_Click;

@@ -75,15 +75,15 @@ namespace DoAnLapTrinhTrucQuan
             SalesStyle.ActionButton(btnXuatExcel);
             lblToolbarSep.Visible = false;
             pnlToolbar.Dock = DockStyle.Right;
-            pnlToolbar.Width = 568;
-            pnlToolbar.Padding = new Padding(0, 16, 12, 0);
+            pnlToolbar.Width = 548;
+            pnlToolbar.Padding = new Padding(0, 6, 0, 0);
             pnlTitleRow.Controls.Add(pnlToolbar);
             pnlTitleRow.Height = 68;
             foreach (Button action in pnlToolbar.Controls.OfType<Button>())
             {
                 action.AutoSize = false;
                 action.Size = new Size(132, 36);
-                action.Margin = new Padding(2, 0, 2, 0);
+                action.Margin = action == btnXuatExcel ? new Padding(2, 0, 0, 0) : new Padding(2, 0, 4, 0);
             }
             txtDetailTen.ReadOnly = true;
             txtDetailLoaiBan.ReadOnly = true;
