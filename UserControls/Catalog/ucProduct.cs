@@ -162,7 +162,6 @@ namespace DoAnLapTrinhTrucQuan.UserControls
             btnToggleStatus.Click += BtnToggleStatus_Click;
             btnAddIngredient.Click += BtnAddIngredient_Click;
             btnExportExcel.Click += BtnExportExcel_Click;
-            btnUpdatePrice.Visible = false;
 
             if (Session.CanManage) lblKichThuocAnh.Click += BtnChooseImage_Click;
             if (Session.CanManage) picProductDetail.Click += BtnChooseImage_Click;

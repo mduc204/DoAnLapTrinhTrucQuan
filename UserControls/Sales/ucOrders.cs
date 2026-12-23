@@ -18,6 +18,8 @@ public partial class ucOrders : UserControl
     internal event Action<DiningTable?>? SaleRequested;
     internal event Action<SalesRecord>? CancelRequested;
 
+    private readonly SalesGridSort _sort = new(1);
+
     public ucOrders()
     {
         InitializeComponent();
@@ -86,8 +88,9 @@ public partial class ucOrders : UserControl
         SalesStyle.ActionButton(btnAddItems);
         SalesStyle.ActionButton(btnCancel);
         btnCancel.ForeColor = UIHelper.DangerRed;
-        foreach (var grid in new[] { dgvOrders, dgvItems })
-            foreach (DataGridViewColumn column in grid.Columns) column.SortMode = DataGridViewColumnSortMode.NotSortable;
+        foreach (DataGridViewColumn column in dgvItems.Columns)
+            column.SortMode = DataGridViewColumnSortMode.NotSortable;
+        _sort.Attach(dgvOrders, RenderOrders);
         cboService.Items.AddRange(["Mọi hình thức", "Tại quán", "Mang về"]);
         cboPayment.Items.AddRange(["Mọi thanh toán", "Chưa thu", "Đã thanh toán", "Đã hủy"]);
         cboKitchen.Items.AddRange(["Mọi tiến độ", ..Stages]);
@@ -139,9 +142,7 @@ public partial class ucOrders : UserControl
 
     internal void LoadOrders(IEnumerable<SalesRecord> records)
     {
-        _records = records.OrderByDescending(record => record.Order.CreatedAt)
-            .ThenByDescending(record => record.Order.Code)
-            .ToArray();
+        _records = records.ToArray();
         RenderOrders();
     }
 
@@ -154,11 +155,16 @@ public partial class ucOrders : UserControl
         string status = cboPayment.Text;
         int kitchen = cboKitchen.SelectedIndex;
         string query = txtSearch.Text.Trim();
-        var visible = _records.Where(r =>
+        var filtered = _records.Where(r =>
             (service <= 0 || (r.Table == "Mang về") == (service == 2)) &&
             (payment <= 0 || r.PaymentStatus == status) &&
             (kitchen <= 0 || !r.Cancelled && r.Order.Kitchen.Any(b => b.Stage == kitchen - 1)) &&
-            (query.Length == 0 || (r.Order.Code + " " + r.Table).Contains(query, StringComparison.OrdinalIgnoreCase))).ToArray();
+            (query.Length == 0 || (r.Order.Code + " " + r.Table).Contains(query, StringComparison.OrdinalIgnoreCase)));
+        var visible = _sort.Apply(filtered,
+            r => r.Order.Code, r => r.Order.CreatedAt, r => r.Table, r => r.Order.Total,
+            r => r.Cancelled || r.Order.Kitchen.Length == 0 ? -1 : r.Order.Kitchen.Min(b => b.Stage),
+            r => r.PaymentStatus)
+            .ThenByDescending(r => r.Order.CreatedAt).ThenByDescending(r => r.Order.Code).ToArray();
         _visible = visible;
         dgvOrders.RowCount = visible.Length;
         if (visible.Length > 0)

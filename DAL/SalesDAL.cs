@@ -89,7 +89,21 @@ internal static class SalesDAL
         }
     }
 
-    internal static string NextCode() => "DH" + Guid.NewGuid().ToString("N")[..12].ToUpperInvariant();
+    // Keep the numeric range locked until the caller inserts and commits.
+    internal static string AllocateCode(SqlTransaction tx, bool invoice)
+    {
+        var (table, prefix) = invoice ? ("Invoice", "HD") : ("SaleOrder", "DH");
+        using var command = new SqlCommand($"""
+            SELECT COALESCE(MAX(TRY_CONVERT(bigint, SUBSTRING(Code,3,13))),0)+1
+            FROM dbo.{table} WITH (UPDLOCK,HOLDLOCK)
+            WHERE Code LIKE '{prefix}[0-9]%'
+              AND SUBSTRING(Code,3,13) COLLATE Latin1_General_100_BIN2 NOT LIKE '%[^0-9]%'
+            """, tx.Connection, tx);
+        long next = (long)command.ExecuteScalar()!;
+        if (next > 9_999_999_999_999)
+            throw new InvalidOperationException($"Đã hết mã {prefix}.");
+        return prefix + next.ToString("D6", System.Globalization.CultureInfo.InvariantCulture);
+    }
 
     // Mỗi lần lưu thay toàn bộ chi tiết nên ID dòng cuối là phiên bản của đơn.
     internal static void CheckOrder(SqlTransaction tx, Order order, string? tableCode)
@@ -239,7 +253,7 @@ internal static class SalesDAL
         tx.Commit();
     }
 
-    internal static int Save(Order order, string? tableCode, int status)
+    internal static Order Save(Order order, string? tableCode, int status)
     {
         if (status is not (0 or 1))
             throw new InvalidOperationException("Trạng thái đơn hàng không hợp lệ.");
@@ -265,6 +279,8 @@ internal static class SalesDAL
         }
 
         RequireSeller(tx, status == 1);
+        if (status == 0 && order.Revision == 0)
+            order = order with { Code = AllocateCode(tx, invoice: false) };
         CheckOrder(tx, order, tableCode);
         if (status == 1)
         {
@@ -273,7 +289,7 @@ internal static class SalesDAL
             if (tableCode is not null)
                 Execute("UPDATE DiningTable SET Status='Available' WHERE Code=@code", ("code", tableCode));
             tx.Commit();
-            return 0;
+            return order;
         }
 
         if (Session.EmployeeId <= 0)
@@ -354,6 +370,6 @@ internal static class SalesDAL
 
         int revision = Convert.ToInt32(Scalar("SELECT MAX(OrderDetailId) FROM SaleOrderDetail WHERE OrderId=@id", ("id", orderId)));
         tx.Commit();
-        return revision;
+        return order with { Revision = revision };
     }
 }
