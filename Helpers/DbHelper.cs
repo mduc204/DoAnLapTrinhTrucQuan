@@ -10,12 +10,21 @@ namespace DoAnLapTrinhTrucQuan.Helpers
     public static class DbHelper
     {
         public static string ConnectionString { get; set; } =
-            "Server=localhost;Database=MocCafeDB;Trusted_Connection=True;TrustServerCertificate=True;";
+            "Server=localhost\\SQLEXPRESS;Database=MocCafeDB;Trusted_Connection=True;TrustServerCertificate=True;";
 
         public static SqlConnection GetConnection()
         {
             return new SqlConnection(ConnectionString);
         }
+
+        public static string Error(Exception ex) => ex switch
+        {
+            SqlException { Number: 2601 or 2627 } => "Dữ liệu bị trùng. Hãy tải lại và kiểm tra mã.",
+            SqlException { Number: 547 } => "Dữ liệu đang liên kết với bản ghi khác hoặc không hợp lệ.",
+            SqlException { Number: >= 51000 and <= 51003 } => ex.Message,
+            SqlException => "Không thể cập nhật hoặc tải dữ liệu. Hãy kiểm tra kết nối và thử lại.",
+            _ => ex.Message
+        };
 
         public static bool TestConnection(out string message)
         {

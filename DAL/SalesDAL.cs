@@ -9,7 +9,7 @@ internal static class SalesDAL
 {
     internal static DataTable Tables(bool includeInactive = false) => DbHelper.ExecuteQuery("""
         SELECT t.Code AS TableId, t.Code AS TableName, N'Bàn tiêu chuẩn' AS TableType,
-               t.Capacity AS Seats, t.Capacity AS MaxSeats, t.IsActive, a.Name AS AreaName,
+               t.Capacity AS Seats, t.IsActive, a.Name AS AreaName,
                CASE WHEN a.Name LIKE N'%Sân%' OR a.Name LIKE N'%vườn%' THEN 1
                     WHEN a.Name LIKE N'%Tầng 2%' THEN 2 ELSE 0 END AS MapArea,
                CASE WHEN t.IsActive=0 OR t.Status='Reserved' THEN 3
@@ -27,8 +27,19 @@ internal static class SalesDAL
         "SELECT AreaId, Name FROM dbo.Area WHERE IsActive=1 ORDER BY AreaId")
         .AsEnumerable().Select(r => new TableArea((int)r["AreaId"], (string)r["Name"])).ToList();
 
+    internal static void RequireTableManager()
+    {
+        const string sql = """
+            SELECT COUNT(*) FROM dbo.Employee e JOIN dbo.Role r ON r.RoleId=e.RoleId
+            WHERE e.EmployeeId=@id AND e.IsActive=1 AND r.Name=N'Quản lý'
+            """;
+        if (!Session.CanManage || DbHelper.ExecuteScalar(sql, [new("@id", Session.EmployeeId)]) is not 1)
+            throw new InvalidOperationException("Chỉ quản lý đang hoạt động được sửa bàn và khu vực.");
+    }
+
     internal static void AddArea(string name)
     {
+        RequireTableManager();
         const string sql = """
             INSERT INTO dbo.Area(Name)
             SELECT @name WHERE NOT EXISTS
@@ -41,6 +52,7 @@ internal static class SalesDAL
     // Recompute under a lock when inserting, including inactive tables and areas.
     internal static string TableCode(TableArea area, int? capacity = null)
     {
+        if (capacity.HasValue) RequireTableManager();
         const string sql = """
             SET XACT_ABORT ON;
             BEGIN TRAN;
@@ -65,29 +77,38 @@ internal static class SalesDAL
             new SqlParameter("@capacity", SqlDbType.Int) { Value = (object?)capacity ?? DBNull.Value }])!;
     }
 
-    internal static DataTable Products() => DbHelper.ExecuteQuery("""
-        SELECT m.Code AS ProductId, m.Name AS ProductName, c.Name AS CategoryName,
-               m.Price, m.IsActive
-        FROM MenuItem m
-        INNER JOIN Category c ON c.CategoryId=m.CategoryId
-        WHERE m.IsActive=1 AND c.IsActive=1
-        ORDER BY c.Name, m.Name
-        """);
+    internal static DataTable Products() => ProductDAL.MenuRows();
 
     internal static bool Run(Action action)
     {
         try { action(); return true; }
         catch (Exception ex) when (ex is SqlException or InvalidOperationException)
         {
-            MessageBox.Show("Không thể cập nhật dữ liệu bán hàng.\n" + ex.Message);
+            MessageBox.Show("Không thể cập nhật dữ liệu bán hàng.\n" + DoAnLapTrinhTrucQuan.Helpers.DbHelper.Error(ex));
             return false;
         }
     }
 
-    internal static string NextCode()
+    internal static string NextCode() => "DH" + Guid.NewGuid().ToString("N")[..12].ToUpperInvariant();
+
+    // Mỗi lần lưu thay toàn bộ chi tiết nên ID dòng cuối là phiên bản của đơn.
+    internal static void CheckOrder(SqlTransaction tx, Order order, string? tableCode)
     {
-        object? value = DbHelper.ExecuteScalar("SELECT ISNULL(MAX(TRY_CONVERT(int, SUBSTRING(Code, 3, 20))), 0) + 1 FROM SaleOrder WHERE Code LIKE 'DH%'");
-        return $"DH{Convert.ToInt32(value):000000}";
+        using var cmd = new SqlCommand("""
+            SELECT o.Code, o.Status, t.Code, (SELECT MAX(OrderDetailId) FROM SaleOrderDetail WHERE OrderId=o.OrderId)
+            FROM SaleOrder o WITH (UPDLOCK,HOLDLOCK)
+            LEFT JOIN DiningTable t ON t.TableId=o.TableId
+            WHERE o.Code=@code OR (o.Status='Open' AND (t.Code=@table OR (o.TableId IS NULL AND @table IS NULL)))
+            """, tx.Connection, tx);
+        cmd.Parameters.AddWithValue("@code", order.Code);
+        cmd.Parameters.Add("@table", SqlDbType.VarChar, 20).Value = (object?)tableCode ?? DBNull.Value;
+        using var rows = cmd.ExecuteReader();
+        bool exists = rows.Read();
+        if (!exists && order.Revision == 0) return;
+        if (!exists || order.Revision == 0 || rows.GetString(0) != order.Code ||
+            rows.GetString(1) != "Open" || (rows.IsDBNull(2) ? null : rows.GetString(2)) != tableCode ||
+            rows.IsDBNull(3) || rows.GetInt32(3) != order.Revision || rows.Read())
+            throw new InvalidOperationException("Đơn hoặc bàn đã thay đổi. Hãy tải lại trước khi tiếp tục.");
     }
 
     internal sealed record OrderData(Dictionary<string, Order> Open, List<SalesRecord> History);
@@ -97,7 +118,7 @@ internal static class SalesDAL
         var open = new Dictionary<string, Order>();
         var history = new List<SalesRecord>();
         var rows = DbHelper.ExecuteQuery("""
-            SELECT o.Code AS OrderCode, t.Code AS TableCode, o.CreatedAt, o.Status,
+            SELECT d.OrderDetailId, d.KitchenStage, o.Code AS OrderCode, t.Code AS TableCode, o.CreatedAt, o.Status,
                    COALESCE(v.Code,'') AS VoucherCode, o.DiscountAmount,
                    m.Code AS ProductCode, m.Name AS ProductName, d.Quantity, d.UnitPrice,
                    COALESCE(d.Note,'') AS Note
@@ -115,9 +136,15 @@ internal static class SalesDAL
         {
             var row = group.First();
             var lines = group.Select(item => new OrderLine((string)item["ProductName"], Convert.ToInt32(item["Quantity"]),
-                Convert.ToDecimal(item["UnitPrice"]), (string)item["ProductCode"], (string)item["Note"])).ToArray();
-            var order = new Order(group.Key, Convert.ToDateTime(row["CreatedAt"]).ToString("HH:mm"), 1,
-                lines, (string)row["VoucherCode"], 1, Convert.ToDecimal(row["DiscountAmount"]));
+                Convert.ToDecimal(item["UnitPrice"]), (string)item["ProductCode"], (string)item["Note"]))
+                .GroupBy(line => (line.ProductId, line.UnitPrice, line.Note))
+                .Select(items => items.First() with { Quantity = items.Sum(item => item.Quantity) }).ToArray();
+            var order = new Order(group.Key, (DateTime)row["CreatedAt"], 1,
+                lines, (string)row["VoucherCode"], group.Max(r => (int)r["OrderDetailId"]), Convert.ToDecimal(row["DiscountAmount"]))
+            {
+                Kitchen = group.Select(item => new KitchenBatch((int)item["OrderDetailId"], (string)item["ProductName"],
+                    (int)item["Quantity"], (byte)item["KitchenStage"], (string)item["Note"])).ToArray()
+            };
             string? tableCode = row.Field<string>("TableCode");
             string tableName = tableCode is null ? "Mang về" : $"Tại quán · Bàn {tableCode}";
             switch ((string)row["Status"])
@@ -136,7 +163,83 @@ internal static class SalesDAL
         return new(open, history);
     }
 
-    internal static void Save(Order order, string? tableCode, int status)
+    internal static void AdvanceKitchen(Order order, IEnumerable<KitchenBatch> batches)
+    {
+        using var db = DbHelper.GetConnection();
+        db.Open();
+        using var tx = db.BeginTransaction();
+        RequireSeller(tx, kitchen: true);
+        foreach (var batch in batches.OrderBy(b => b.DetailId))
+        {
+            using var cmd = new SqlCommand("""
+                UPDATE d SET KitchenStage = KitchenStage + 1
+                FROM SaleOrder o WITH (UPDLOCK) JOIN SaleOrderDetail d ON d.OrderId=o.OrderId
+                WHERE o.Code=@code AND o.Status='Open' AND d.OrderDetailId=@id
+                  AND d.KitchenStage=@stage AND d.KitchenStage<3
+                  AND (SELECT MAX(OrderDetailId) FROM SaleOrderDetail WHERE OrderId=o.OrderId)=@revision
+                """, db, tx);
+            cmd.Parameters.AddWithValue("@code", order.Code);
+            cmd.Parameters.AddWithValue("@id", batch.DetailId);
+            cmd.Parameters.AddWithValue("@stage", batch.Stage);
+            cmd.Parameters.AddWithValue("@revision", order.Revision);
+            if (cmd.ExecuteNonQuery() != 1)
+                throw new InvalidOperationException("Đơn hoặc tiến độ bếp đã thay đổi. Hãy tải lại đơn.");
+        }
+        tx.Commit();
+    }
+
+    private static void RequireSeller(SqlTransaction tx, bool cancel = false, bool kitchen = false)
+    {
+        using var command = new SqlCommand("""
+            SELECT r.Name FROM Employee e JOIN Role r ON r.RoleId=e.RoleId
+            WHERE e.EmployeeId=@user AND e.IsActive=1
+            """,tx.Connection,tx);
+        command.Parameters.AddWithValue("@user", Session.EmployeeId);
+        if (!(kitchen ? Session.CanViewOrders : Session.CanSell) || (cancel && !Session.CanCollect) || command.ExecuteScalar() as string != Session.Role)
+            throw new InvalidOperationException("Quyền xử lý đơn không hợp lệ. Hãy đăng nhập lại.");
+    }
+
+    internal static void MoveTable(DiningTable from, DiningTable to)
+    {
+        if (!Session.CanSell || from.Order is not Order source || from.Id == to.Id)
+            throw new InvalidOperationException("Không thể chuyển bàn.");
+        using var db = DbHelper.GetConnection();
+        db.Open();
+        using var tx = db.BeginTransaction(IsolationLevel.Serializable);
+        RequireSeller(tx);
+        CheckOrder(tx, source, from.Id);
+        if (to.Order is Order target) CheckOrder(tx, target, to.Id);
+        using var command = new SqlCommand("""
+            DECLARE @dest int=(SELECT TableId FROM DiningTable WITH (UPDLOCK,HOLDLOCK)
+                WHERE Code=@to AND IsActive=1 AND Status IN ('Occupied','Available'));
+            IF @dest IS NULL OR EXISTS (SELECT 1 FROM SaleOrder WHERE TableId=@dest
+                AND Status='Open' AND (@target IS NULL OR Code<>@target))
+                THROW 51000,N'Bàn đích đã thay đổi. Hãy tải lại.',1;
+            IF @target IS NULL
+                UPDATE SaleOrder SET TableId=@dest WHERE Code=@source;
+            ELSE
+            BEGIN
+                DECLARE @destOrder int=(SELECT OrderId FROM SaleOrder WHERE Code=@target);
+                INSERT SaleOrderDetail(OrderId,MenuItemId,Quantity,UnitPrice,Note,KitchenStage)
+                    SELECT @destOrder,d.MenuItemId,d.Quantity,d.UnitPrice,d.Note,d.KitchenStage
+                    FROM SaleOrderDetail d JOIN SaleOrder o ON o.OrderId=d.OrderId WHERE o.Code=@source;
+                UPDATE SaleOrder SET Subtotal=(SELECT SUM(Quantity*UnitPrice) FROM SaleOrderDetail WHERE OrderId=@destOrder),
+                    TotalAmount=(SELECT SUM(Quantity*UnitPrice) FROM SaleOrderDetail WHERE OrderId=@destOrder),
+                    VoucherId=NULL, DiscountAmount=0 WHERE OrderId=@destOrder;
+                UPDATE SaleOrder SET Status='Cancelled',Note=CONCAT(N'Gộp vào ',@target) WHERE Code=@source;
+            END;
+            UPDATE DiningTable SET Status='Available' WHERE Code=@from;
+            UPDATE DiningTable SET Status='Occupied' WHERE TableId=@dest;
+            """,db,tx);
+        command.Parameters.AddWithValue("@from",from.Id);
+        command.Parameters.AddWithValue("@to",to.Id);
+        command.Parameters.AddWithValue("@source",source.Code);
+        command.Parameters.Add("@target",SqlDbType.VarChar,15).Value=(object?)to.Order?.Code ?? DBNull.Value;
+        command.ExecuteNonQuery();
+        tx.Commit();
+    }
+
+    internal static int Save(Order order, string? tableCode, int status)
     {
         if (status is not (0 or 1))
             throw new InvalidOperationException("Trạng thái đơn hàng không hợp lệ.");
@@ -161,6 +264,8 @@ internal static class SalesDAL
             return command.ExecuteNonQuery();
         }
 
+        RequireSeller(tx, status == 1);
+        CheckOrder(tx, order, tableCode);
         if (status == 1)
         {
             if (Execute("UPDATE SaleOrder SET Status='Cancelled' WHERE Code=@code AND Status='Open'", ("code", order.Code)) != 1)
@@ -168,12 +273,13 @@ internal static class SalesDAL
             if (tableCode is not null)
                 Execute("UPDATE DiningTable SET Status='Available' WHERE Code=@code", ("code", tableCode));
             tx.Commit();
-            return;
+            return 0;
         }
 
         if (Session.EmployeeId <= 0)
             throw new InvalidOperationException("Không xác định được nhân viên đang đăng nhập.");
 
+        var previous = new List<(int Item, decimal Price, string Note, int Quantity, byte Stage)>();
         object? orderId = Scalar("SELECT OrderId FROM SaleOrder WITH(UPDLOCK,HOLDLOCK) WHERE Code=@code", ("code", order.Code));
         object? voucherId = string.IsNullOrWhiteSpace(order.Voucher)
             ? DBNull.Value
@@ -204,7 +310,17 @@ internal static class SalesDAL
                 ("subtotal", order.Subtotal), ("discount", order.Discount), ("total", order.Total), ("orderId", orderId));
             if (updated != 1)
                 throw new InvalidOperationException("Đơn đã được thanh toán hoặc hủy.");
-            Execute("DELETE FROM SaleOrderDetail WHERE OrderId=@orderId", ("orderId", orderId));
+            // Read the latest kitchen progress inside the same transaction as the cart rewrite.
+            using var remove = new SqlCommand("""
+                DELETE FROM SaleOrderDetail
+                OUTPUT deleted.MenuItemId, deleted.UnitPrice, deleted.Note, deleted.Quantity, deleted.KitchenStage
+                WHERE OrderId=@id
+                """, connection, tx);
+            remove.Parameters.AddWithValue("@id", orderId);
+            using var reader = remove.ExecuteReader();
+            while (reader.Read())
+                previous.Add((reader.GetInt32(0), reader.GetDecimal(1), reader.IsDBNull(2) ? "" : reader.GetString(2),
+                    reader.GetInt32(3), reader.GetByte(4)));
         }
 
         foreach (var line in order.Lines)
@@ -212,11 +328,22 @@ internal static class SalesDAL
             object? menuItemId = Scalar("SELECT MenuItemId FROM MenuItem WHERE Code=@code AND IsActive=1", ("code", line.ProductId));
             if (menuItemId is null || menuItemId == DBNull.Value)
                 throw new InvalidOperationException($"Không tìm thấy món {line.ProductId} đang bán.");
-            Execute("""
-                INSERT INTO SaleOrderDetail(OrderId,MenuItemId,Quantity,UnitPrice,Note)
-                VALUES(@orderId,@menuItemId,@quantity,@unitPrice,@note)
-                """, ("orderId", orderId), ("menuItemId", menuItemId), ("quantity", line.Quantity),
-                ("unitPrice", line.UnitPrice), ("note", line.Note));
+            void InsertBatch(int quantity, byte stage) => Execute("""
+                INSERT INTO SaleOrderDetail(OrderId,MenuItemId,Quantity,UnitPrice,Note,KitchenStage)
+                VALUES(@orderId,@menuItemId,@quantity,@unitPrice,@note,@stage)
+                """, ("orderId", orderId), ("menuItemId", menuItemId), ("quantity", quantity),
+                ("unitPrice", line.UnitPrice), ("note", line.Note), ("stage", stage));
+
+            int remaining = line.Quantity;
+            foreach (var batch in previous.Where(b => b.Item == (int)menuItemId && b.Price == line.UnitPrice &&
+                         b.Note == line.Note).OrderByDescending(b => b.Stage))
+            {
+                if (remaining == 0) break;
+                int retained = Math.Min(remaining, batch.Quantity);
+                InsertBatch(retained, batch.Stage);
+                remaining -= retained;
+            }
+            if (remaining > 0) InsertBatch(remaining, 0);
         }
 
         if (tableCode is not null && Execute("""
@@ -225,6 +352,8 @@ internal static class SalesDAL
             """, ("code", tableCode)) != 1)
             throw new InvalidOperationException("Bàn không còn khả dụng.");
 
+        int revision = Convert.ToInt32(Scalar("SELECT MAX(OrderDetailId) FROM SaleOrderDetail WHERE OrderId=@id", ("id", orderId)));
         tx.Commit();
+        return revision;
     }
 }

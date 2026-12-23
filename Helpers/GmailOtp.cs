@@ -13,14 +13,14 @@ internal static class GmailOtp
 
         using var mail = new MailMessage
         {
-            From = new MailAddress(from.Address, "Mộc Café"),
-            Subject = "Mộc Café · Mã đặt lại mật khẩu",
+            From = new MailAddress(from.Address, "Mộc Cafe"),
+            Subject = "Mộc Cafe · Mã đặt lại mật khẩu",
             SubjectEncoding = Encoding.UTF8,
             BodyEncoding = Encoding.UTF8,
             IsBodyHtml = true,
             Body = $"""
                 <div style="max-width:480px;margin:auto;padding:28px;background:#fff8ee;color:#553722;font-family:Arial,sans-serif">
-                  <h2>Mộc Café</h2>
+                  <h2>Mộc Cafe</h2>
                   <p>Nhập mã sau vào ứng dụng để đặt lại mật khẩu. Mã có hiệu lực trong {minutes} phút.</p>
                   <p style="background:white;padding:20px;text-align:center;font-size:30px;letter-spacing:6px"><b>{code}</b></p>
                   <p>Không chia sẻ mã này với bất kỳ ai. Nếu bạn không yêu cầu đặt lại mật khẩu, hãy bỏ qua email này.</p>

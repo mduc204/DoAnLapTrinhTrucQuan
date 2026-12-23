@@ -137,7 +137,7 @@ namespace DoAnLapTrinhTrucQuan.Forms
                 btnTabExcel.Font = new Font("Segoe UI", 9.5f, FontStyle.Regular);
 
                 lblTitle.Text = "⊕ Thêm nguyên liệu mới";
-                lblSubTitle.Text = "Nhập thông tin nguyên vật liệu để thêm vào danh mục quản lý kho Mộc Café";
+                lblSubTitle.Text = "Nhập thông tin nguyên vật liệu để thêm vào danh mục quản lý kho Mộc Cafe";
 
                 txtMaNL.Text = SinhMaNguyenLieuTiepTheo();
             }
@@ -225,7 +225,7 @@ namespace DoAnLapTrinhTrucQuan.Forms
                 DangSuDung = true
             };
 
-            if (!dal.Insert(ing, Session.FullName))
+            if (!dal.Insert(ing))
             {
                 MessageHelper.ShowError("Không thể lưu nguyên liệu vào CSDL!", "Lỗi");
                 return;
@@ -247,11 +247,15 @@ namespace DoAnLapTrinhTrucQuan.Forms
 
                 if (ofd.ShowDialog(this) == DialogResult.OK)
                 {
+                    _importedPreviewList.Clear();
+                    btnNhapNguyenLieu.Enabled = btnXemTruoc.Enabled = false;
+                    lblDropTitle.Text = Path.GetFileName(ofd.FileName);
+                    lblDropSub.Text = "Chưa có dữ liệu hợp lệ";
+                    lblNoteNhap.Text = "";
                     _selectedExcelPath = ofd.FileName;
                     if (ExcelHelper.ImportIngredientFromExcel(_selectedExcelPath, out var imported, out string err))
                     {
                         _importedPreviewList = imported;
-                        lblDropTitle.Text = Path.GetFileName(_selectedExcelPath);
                         lblDropSub.Text = $"Đã tải {_importedPreviewList.Count} dòng dữ liệu hợp lệ";
 
                         btnNhapNguyenLieu.NormalBackColor = UIHelper.PrimaryCoffee;
@@ -317,7 +321,6 @@ namespace DoAnLapTrinhTrucQuan.Forms
             int countCapNhat = 0;
             var dal = new DAL.InventoryDAL();
             var existingList = dal.GetAll();
-            string performer = Session.FullName;
 
             foreach (var item in _importedPreviewList)
             {
@@ -328,7 +331,7 @@ namespace DoAnLapTrinhTrucQuan.Forms
                 if (existing != null)
                 {
                     item.IngredientId = existing.MaNL;
-                    dal.SyncStockFromExcel(item, performer);
+                    dal.SyncStockFromExcel(item);
                     countCapNhat++;
                 }
                 else
@@ -346,7 +349,7 @@ namespace DoAnLapTrinhTrucQuan.Forms
                         ViTriKho = "Kho quầy Bar",
                         DangSuDung = true
                     };
-                    if (dal.Insert(newNL, performer))
+                    if (dal.Insert(newNL))
                     {
                         existingList.Add(newNL);
                         countThemMoi++;

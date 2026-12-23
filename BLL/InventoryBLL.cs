@@ -62,7 +62,22 @@ namespace DoAnLapTrinhTrucQuan.BLL
             return _dal.GetHistory(ingredientId);
         }
 
-        public bool ProcessImport(string id, decimal quantity, decimal price, string note, string performedBy, out string error)
+        public System.Data.DataTable Suppliers() => _dal.Suppliers();
+
+        public int AddSupplier(string name, string phone, string address)
+        {
+            name = name.Trim();
+            phone = phone.Trim();
+            address = address.Trim();
+            if (name.Length is 0 or > 100 || address.Length > 200)
+                throw new InvalidOperationException("Nhập tên nhà cung cấp tối đa 100 ký tự và địa chỉ tối đa 200 ký tự.");
+            if (phone.Length > 0 && !System.Text.RegularExpressions.Regex.IsMatch(phone, @"^\+?[0-9]{8,15}$"))
+                throw new InvalidOperationException("Số điện thoại cần từ 8 đến 15 chữ số.");
+            if (phone.Length > 15) throw new InvalidOperationException("Số điện thoại tối đa 15 ký tự.");
+            return _dal.AddSupplier(name, phone, address);
+        }
+
+        public bool ProcessImport(string id, decimal quantity, decimal price, string note, int supplierId, out string error)
         {
             error = string.Empty;
             if (quantity <= 0)
@@ -76,11 +91,11 @@ namespace DoAnLapTrinhTrucQuan.BLL
                 return false;
             }
 
-            _dal.ImportStock(id, quantity, price, note, performedBy);
+            _dal.ImportStock(id, quantity, price, note, supplierId);
             return true;
         }
 
-        public bool ProcessExport(string id, decimal quantity, string reason, string performedBy, string note, out string error)
+        public bool ProcessExport(string id, decimal quantity, string reason, string note, out string error)
         {
             error = string.Empty;
             if (quantity <= 0)
@@ -102,7 +117,7 @@ namespace DoAnLapTrinhTrucQuan.BLL
                 return false;
             }
 
-            _dal.ExportStock(id, quantity, reason, performedBy, note);
+            _dal.ExportStock(id, quantity, reason, note);
             return true;
         }
 

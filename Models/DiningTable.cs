@@ -15,12 +15,16 @@ namespace DoAnLapTrinhTrucQuan.Models
         public Order? Order { get; set; } = order;
     }
 
-    internal sealed record Order(string Code, string OpenedAt, int Guests, OrderLine[] Lines, string Voucher = "", int Revision = 0, decimal Discount = 0)
+    internal sealed record Order(string Code, DateTime CreatedAt, int Guests, OrderLine[] Lines, string Voucher = "", int Revision = 0, decimal Discount = 0)
     {
+        public KitchenBatch[] Kitchen { get; init; } = [];
+        public string OpenedAt => CreatedAt.ToString("HH:mm");
         public decimal Subtotal => Lines.Sum(line => line.Amount);
         public decimal DiscountAmount => Discount;
         public decimal Total => Subtotal - DiscountAmount;
     }
+
+    internal sealed record KitchenBatch(int DetailId, string Name, int Quantity, int Stage, string Note);
 
     internal sealed record OrderLine(string Name, int Quantity, decimal UnitPrice, string ProductId = "", string Note = "")
     {

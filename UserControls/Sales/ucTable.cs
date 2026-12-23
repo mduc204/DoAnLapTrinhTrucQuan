@@ -22,7 +22,6 @@ namespace DoAnLapTrinhTrucQuan
             public string KhuVuc { get; set; } = "";
             public string LoaiBan { get; set; } = "Bàn vuông";
             public int SucChua { get; set; } = 4;
-            public int SucChuaMax { get; set; } = 8;
             public decimal PhuThu { get; set; } = 0;
             public string MayIn { get; set; } = "Quầy thu ngân 1";
             public string TrangThai { get; set; } = "Hoạt động"; // "Hoạt động" | "Tạm ngưng"
@@ -46,10 +45,10 @@ namespace DoAnLapTrinhTrucQuan
         private bool suppressSelection;
         private static readonly Color FieldBorder = UIHelper.BorderColor;
 
-        private static readonly Font FontCellBold = new("Segoe UI", 8.5f, FontStyle.Bold);
+        private static readonly Font FontCellBold = UIHelper.FontBold;
         private static readonly Font FontCell = new("Segoe UI", 8.5f, FontStyle.Regular);
         private static readonly Font FontSmall = new("Segoe UI", 8f, FontStyle.Regular);
-        private static readonly Font FontPill = new("Segoe UI", 7.5f, FontStyle.Bold);
+        private static readonly Font FontPill = UIHelper.FontBold;
         private static readonly Font FontIcon = new("Segoe UI", 10f, FontStyle.Regular);
 
         public ucTable()
@@ -64,14 +63,12 @@ namespace DoAnLapTrinhTrucQuan
             lblPageTitle.ForeColor = UIHelper.TextMain;
             btnThemBan.Text = "+ Thêm bàn";
             btnThemKhuVuc.Text = "+ Thêm khu vực";
-            btnLuuToaDo.Text = "Lưu vị trí bàn";
             btnXuatExcel.Text = "Xuất Excel/CSV";
             btnLuuDetail.Text = "Lưu thông tin bàn";
             SalesStyle.ActionButton(btnThemBan, true);
             SalesStyle.ActionButton(btnLuuDetail, true);
             SalesStyle.ActionButton(btnHuyDetail);
             SalesStyle.ActionButton(btnThemKhuVuc);
-            SalesStyle.ActionButton(btnLuuToaDo);
             SalesStyle.ActionButton(btnXuatExcel);
             lblToolbarSep.Visible = false;
             pnlToolbar.Dock = DockStyle.Right;
@@ -85,9 +82,9 @@ namespace DoAnLapTrinhTrucQuan
                 action.Size = new Size(132, 36);
                 action.Margin = action == btnXuatExcel ? new Padding(2, 0, 0, 0) : new Padding(2, 0, 4, 0);
             }
+            Enabled = Session.CanManage;
             txtDetailTen.ReadOnly = true;
             txtDetailLoaiBan.ReadOnly = true;
-            txtDetailSucChuaMax.ReadOnly = true;
             UIHelper.StyleDataGridView(dgvBan);
             dgvBan.Columns["colMa"].HeaderCell.Style.Alignment = DataGridViewContentAlignment.MiddleCenter;
             dgvBan.Columns["colMa"].DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleCenter;
@@ -144,13 +141,14 @@ namespace DoAnLapTrinhTrucQuan
                 allTables.Add(new TableInfo {
                     Ma = (string)row["TableId"], TenHienThi = (string)row["TableName"],
                     KhuVuc = (string)row["AreaName"], LoaiBan = (string)row["TableType"],
-                    SucChua = (int)row["Seats"], SucChuaMax = (int)row["MaxSeats"],
+                    SucChua = (int)row["Seats"],
                     TrangThai = Convert.ToBoolean(row["IsActive"]) ? "Hoạt động" : "Tạm ngưng"
                 });
         }
 
         private static bool Write(string sql, params SqlParameter[] args) => SalesDAL.Run(() =>
         {
+            SalesDAL.RequireTableManager();
             if (DbHelper.ExecuteNonQuery(sql,args) != 1)
                 throw new InvalidOperationException("Bàn đang phục vụ hoặc dữ liệu đã thay đổi.");
         });
@@ -306,7 +304,7 @@ namespace DoAnLapTrinhTrucQuan
         private void UpdateStatCards()
         {
             int CountOf(string prefix) => allTables.Count(t => t.KhuVuc == prefix);
-            int SeatsOf(string prefix) => allTables.Where(t => t.KhuVuc == prefix).Sum(t => t.SucChuaMax);
+            int SeatsOf(string prefix) => allTables.Where(t => t.KhuVuc == prefix).Sum(t => t.SucChua);
             var tamNgung = allTables.Where(t => t.TrangThai == "Tạm ngưng").ToList();
 
             lblStatTotal.Text = $"{allTables.Count}";
@@ -355,7 +353,6 @@ namespace DoAnLapTrinhTrucQuan
 
             btnThemBan.Click += BtnThemBan_Click;
             btnThemKhuVuc.Click += (_, _) => AddArea();
-            btnLuuToaDo.Click += BtnLuuViTriBan_Click;
             btnXuatExcel.Click += BtnXuatExcel_Click;
 
             btnHuyDetail.Click += (_, _) =>
@@ -370,49 +367,6 @@ namespace DoAnLapTrinhTrucQuan
             btnLuuDetail.Click += BtnLuuDetail_Click;
             btnTamNgung.Click += BtnTamNgung_Click;
             btnXoaBan.Click += BtnXoaBan_Click;
-        }
-
-        private void BtnLuuViTriBan_Click(object? sender, EventArgs e)
-        {
-            if (allTables.Count == 0)
-            {
-                MessageBox.Show(this, "Chưa có bàn nào để lưu vị trí.", "Lưu vị trí bàn", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
-
-            if (selectedTable != null)
-            {
-                string areaName = txtDetailKhuVuc.Text.Trim();
-                if (!int.TryParse(txtDetailSucChua.Text, out int seats) || seats < 1)
-                {
-                    MessageBox.Show(this, "Sức chứa của bàn đang chọn không hợp lệ.", "Lưu vị trí bàn", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                    return;
-                }
-
-                if (!Write("UPDATE DiningTable SET AreaId=(SELECT AreaId FROM Area WHERE Name=@area AND IsActive=1),Capacity=@capacity WHERE Code=@id AND IsActive=1",
-                    new("@area", areaName), new("@capacity", seats), new("@id", selectedTable.Ma)))
-                    return;
-
-                selectedTable.KhuVuc = areaName;
-                selectedTable.SucChua = seats;
-                selectedTable.SucChuaMax = seats;
-            }
-
-            if (!SalesDAL.Run(LoadStoredTables)) return;
-            BuildFilterComboBox();
-            LoadTableList();
-            if (selectedTable != null)
-            {
-                var reloaded = allTables.FirstOrDefault(t => t.Ma == selectedTable.Ma);
-                if (reloaded != null)
-                {
-                    LoadDetail(reloaded);
-                    SelectRowForTable(reloaded);
-                }
-            }
-
-            MessageBox.Show(this, $"Đã lưu và đồng bộ vị trí {allTables.Count} bàn trong {areas.Count} khu vực vào SQL Server.",
-                "Lưu vị trí bàn thành công", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         private void BtnXuatExcel_Click(object? sender, EventArgs e)
@@ -453,7 +407,7 @@ namespace DoAnLapTrinhTrucQuan
             }
             else
             {
-                var rows = allTables.Select(t => (t.Ma, t.TenHienThi, t.KhuVuc, t.LoaiBan, t.SucChua, t.SucChuaMax, t.TrangThai));
+                var rows = allTables.Select(t => (t.Ma, t.TenHienThi, t.KhuVuc, t.LoaiBan, t.SucChua, t.TrangThai));
                 ok = ExcelHelper.ExportTablesToExcel(sfd.FileName, rows, out err);
             }
 
@@ -569,11 +523,11 @@ namespace DoAnLapTrinhTrucQuan
                     break;
                 case "colSucChua":
                 {
-                    string scText = tt.SucChua != tt.SucChuaMax ? $"{tt.SucChua} - {tt.SucChuaMax}\nchỗ" : $"{tt.SucChua}\nchỗ";
+                    string scText = $"{tt.SucChua}\nchỗ";
                     var sz = TextRenderer.MeasureText(scText, FontPill);
                     int w = sz.Width + S(10), h = sz.Height + S(6);
                     var rect = new Rectangle(cb.X + (cb.Width - w) / 2, cb.Y + (cb.Height - h) / 2, w, h);
-                    bool big = tt.SucChuaMax >= 10;
+                    bool big = tt.SucChua >= 10;
                     using var path = CreateRoundedPath(rect, S(4));
                     using var brush = new SolidBrush(big ? UIHelper.BadgeOrangeBg : PillWarm);
                     g.FillPath(brush, path);
@@ -643,7 +597,6 @@ namespace DoAnLapTrinhTrucQuan
             txtDetailKhuVuc.Text = t.KhuVuc;
             txtDetailLoaiBan.Text = t.LoaiBan;
             txtDetailSucChua.Text = t.SucChua.ToString();
-            txtDetailSucChuaMax.Text = t.SucChuaMax.ToString();
 
             btnTamNgung.Text = t.TrangThai == "Hoạt động" ? "⏸  Tạm ngưng phục vụ" : "✓  Kích hoạt lại";
             btnTamNgung.ForeColor = t.TrangThai == "Hoạt động" ? Red : Green;
@@ -660,13 +613,12 @@ namespace DoAnLapTrinhTrucQuan
         private void BtnLuuDetail_Click(object? sender, EventArgs e)
         {
             if (selectedTable == null) return;
-            if (!int.TryParse(txtDetailSucChua.Text,out var seats) || !int.TryParse(txtDetailSucChuaMax.Text,out var max)
-                || seats < 1 || max < seats) { MessageBox.Show("Sức chứa không hợp lệ."); return; }
+            if (!int.TryParse(txtDetailSucChua.Text,out var seats)
+                || seats < 1) { MessageBox.Show("Sức chứa không hợp lệ."); return; }
             if (!Write("UPDATE DiningTable SET AreaId=(SELECT AreaId FROM Area WHERE Name=@area AND IsActive=1),Capacity=@capacity WHERE Code=@id AND IsActive=1",
                 new("@area", txtDetailKhuVuc.Text.Trim()), new("@capacity", seats), new("@id", selectedTable.Ma))) return;
             selectedTable.KhuVuc = txtDetailKhuVuc.Text.Trim();
             selectedTable.SucChua = seats;
-            selectedTable.SucChuaMax = seats;
 
             BuildFilterComboBox();
             LoadTableList();
@@ -697,7 +649,17 @@ namespace DoAnLapTrinhTrucQuan
             var result = MessageBox.Show($"Bạn có chắc muốn xóa bàn {selectedTable.Ma}?\nHành động này không thể hoàn tác.", "Xác nhận xóa", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
             if (result == DialogResult.Yes)
             {
-                if (!Write("UPDATE DiningTable SET IsActive=0 WHERE Code=@id AND Status='Available' AND IsActive=1 AND NOT EXISTS (SELECT 1 FROM SaleOrder WHERE TableId=DiningTable.TableId AND Status='Open')", new SqlParameter("@id", selectedTable.Ma))) return;
+                if (!SalesDAL.Run(() =>
+                {
+                    SalesDAL.RequireTableManager();
+                    int deleted = DbHelper.ExecuteNonQuery("""
+                        DELETE FROM DiningTable
+                        WHERE Code = @id AND Status = 'Available'
+                          AND NOT EXISTS (SELECT 1 FROM SaleOrder WHERE TableId = DiningTable.TableId)
+                        """, [new SqlParameter("@id", selectedTable.Ma)]);
+                    if (deleted != 1)
+                        throw new InvalidOperationException("Chỉ xóa được bàn trống chưa có giao dịch. Với bàn có lịch sử, hãy dùng Tạm ngưng.");
+                })) return;
                 allTables.Remove(selectedTable);
                 ClearDetail();
                 BuildFilterComboBox();

@@ -32,11 +32,14 @@ namespace DoAnLapTrinhTrucQuan.UserControls.Staff
             BackColor = pnlToolbar.BackColor = pnlHeader.BackColor = UIHelper.BgMain;
             lHeader.Font = UIHelper.FontTitleLarge;
             lHeader.ForeColor = UIHelper.TextMain;
-            lHeader.Location = new Point(16, 20);
-            pnlCard.Padding = new Padding(16);
             SalesStyle.ActionButton(btnTuantruoc);
             SalesStyle.ActionButton(btnTuansau);
-            SalesStyle.ActionButton(btnNhap);
+            SalesStyle.ActionButton(btnNhap, true);
+            btnNhap.EnabledChanged += (_, _) =>
+            {
+                btnNhap.NormalBackColor = btnNhap.Enabled ? UIHelper.PrimaryCoffee : UIHelper.BadgeGrayBg;
+                btnNhap.ForeColor = btnNhap.Enabled ? Color.White : UIHelper.TextMuted;
+            };
             btnTuantruoc.Text = "Tuần trước";
             btnTuansau.Text = "Tuần sau";
             lHeader.Text = "Lịch làm của tôi";
@@ -59,14 +62,6 @@ namespace DoAnLapTrinhTrucQuan.UserControls.Staff
 
             pnlCard.Dock = DockStyle.None;
             pnlCard.Padding = new Padding(16);
-            Resize += (_, _) => LayoutScheduleAndSummary();
-            LayoutScheduleAndSummary();
-
-            ScheduleStyle.WeekToolbar(lblTuan, label1);
-            flowLayoutPanel1.WrapContents = false;
-            flowLayoutPanel1.BackColor = UIHelper.BgMain;
-            btnTuantruoc.Width = btnTuansau.Width = 125;
-            flowLayoutPanel1.Width = 750;
             summaryStack.AutoScroll = true;
             nearest.LinkColor = UIHelper.TextMain;
             summaryStack.Controls.Add(nearest);
@@ -74,8 +69,11 @@ namespace DoAnLapTrinhTrucQuan.UserControls.Staff
             var history = new RoundedButton { Text = "Yêu cầu đổi ca của tôi" };
             pnlToolbar.Controls.Add(history);
             SalesStyle.ActionButton(history);
-            history.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            history.SetBounds(pnlToolbar.Width - 250, 20, 232, 40);
+            pnlToolbar.Controls.Add(btnNhap);
+            label47.Width = LogicalToDeviceUnits(152);
+            ScheduleStyle.WeekToolbar(pnlToolbar, lHeader, history, btnNhap, flowLayoutPanel1, lblTuan, label1, label47);
+            Resize += (_, _) => LayoutScheduleAndSummary();
+            LayoutScheduleAndSummary();
             history.Click += (_, _) =>
             {
                 using var requests = new dlgShiftRequests(false);
@@ -85,7 +83,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls.Staff
             btnNhap.Click += (_, _) =>
             {
                 try { RequestChange(); }
-                catch (SqlException ex) { MessageBox.Show(this, ex.Message, "Không tải được ca"); }
+                catch (SqlException ex) { MessageBox.Show(this, DoAnLapTrinhTrucQuan.Helpers.DbHelper.Error(ex), "Không tải được ca"); }
             };
             Disposed += (_, _) => details.Dispose();
             SetupGrid();
@@ -94,6 +92,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls.Staff
             btnTuansau.Click += (_, _) => ChangeDisplayedWeek(1);
             label1.Click += (_, _) => ShowCurrentWeek();
             label1.Cursor = Cursors.Hand;
+            label47.Font = UIHelper.FontBold;
             label47.Paint += Label47_Paint;
             foreach (var control in new Control[] { label47, btnNhap, btnTuantruoc, btnTuansau, label1 })
             {
@@ -119,11 +118,11 @@ namespace DoAnLapTrinhTrucQuan.UserControls.Staff
 
             var breakCard = CreateSummaryCard(170);
             AddCardLabel(breakCard, "Giờ nghỉ giữa ca (30 phút)", 14, 12, 9F, FontStyle.Regular, UIHelper.TextMuted, 300, 22);
-            AddCardLabel(breakCard, "Ca sáng", 14, 43, 9F, FontStyle.Regular, UIHelper.TextMain, 120, 20);
+            AddCardLabel(breakCard, "Ca sáng", 14, 43, 9F, FontStyle.Regular, UIHelper.TextMain, 96, 20);
             AddCardLabel(breakCard, "09:30 - 10:00", 125, 43, 9F, FontStyle.Bold, UIHelper.TextMain, 145, 20);
-            AddCardLabel(breakCard, "Ca chiều", 14, 69, 9F, FontStyle.Regular, UIHelper.TextMain, 120, 20);
+            AddCardLabel(breakCard, "Ca chiều", 14, 69, 9F, FontStyle.Regular, UIHelper.TextMain, 96, 20);
             AddCardLabel(breakCard, "14:30 - 15:00", 125, 69, 9F, FontStyle.Bold, UIHelper.TextMain, 145, 20);
-            AddCardLabel(breakCard, "Ca tối", 14, 95, 9F, FontStyle.Regular, UIHelper.TextMain, 120, 20);
+            AddCardLabel(breakCard, "Ca tối", 14, 95, 9F, FontStyle.Regular, UIHelper.TextMain, 96, 20);
             AddCardLabel(breakCard, "19:30 - 20:00", 125, 95, 9F, FontStyle.Bold, UIHelper.TextMain, 145, 20);
             AddCardLabel(breakCard, "Tổng giờ đã trừ thời gian nghỉ.", 14, 129, 8F, FontStyle.Regular, UIHelper.TextMuted, 300, 24);
         }
@@ -193,24 +192,16 @@ namespace DoAnLapTrinhTrucQuan.UserControls.Staff
 
         private void LayoutScheduleAndSummary()
         {
-            btnNhap.SetBounds(pnlHeader.Width - 140, 10, 124, 38);
-            label47.Location = new Point(btnNhap.Left - label47.Width - 8, 11);
-            var headerBottom = pnlToolbar.Height + pnlHeader.Height;
-            var summaryWidth = Math.Min(360, Math.Max(280, (int)(ClientSize.Width * 0.25)));
-            var gap = 12;
-            var rightMargin = 16;
-            var leftWidth = Math.Max(500, ClientSize.Width - summaryWidth - gap - rightMargin);
-
-            pnlCard.Location = new Point(0, headerBottom);
-            pnlCard.Size = new Size(leftWidth, Math.Max(0, ClientSize.Height - headerBottom));
-
-            summaryPanel.Location = new Point(leftWidth + gap, headerBottom + 2);
-            summaryPanel.Size = new Size(Math.Max(0, ClientSize.Width - summaryPanel.Left - rightMargin), Math.Max(0, ClientSize.Height - headerBottom - 2));
-
+            int inset = LogicalToDeviceUnits(16);
+            int gap = LogicalToDeviceUnits(12);
+            int top = pnlHeader.Bottom;
+            int height = Math.Max(0, ClientSize.Height - top - inset);
+            int summaryWidth = Math.Clamp(ClientSize.Width / 4, LogicalToDeviceUnits(288), LogicalToDeviceUnits(360));
+            int leftWidth = Math.Max(0, ClientSize.Width - 2 * inset - gap - summaryWidth);
+            pnlCard.SetBounds(inset, top, leftWidth, height);
+            summaryPanel.SetBounds(pnlCard.Right + gap, top, summaryWidth, height);
             foreach (var card in summaryCards)
-            {
-                card.Width = Math.Max(0, summaryPanel.ClientSize.Width - 8);
-            }
+                card.Width = summaryStack.ClientSize.Width;
         }
 
         private static DateTime GetWeekStart(DateTime date)
@@ -268,13 +259,18 @@ namespace DoAnLapTrinhTrucQuan.UserControls.Staff
                 var style = ScheduleStyle.Shift(slot);
                 var cell = new Label
                 {
-                    Dock = DockStyle.Fill, Margin = new Padding(4), Padding = new Padding(5),
-                    ForeColor = style.Text, BackColor = style.Background, AutoEllipsis = true,
+                    Dock = DockStyle.Top, AutoSize = true, Padding = new Padding(5),
+                    ForeColor = style.Text, BackColor = style.Background, Font = UIHelper.FontRegular,
                     UseMnemonic = false, Cursor = Cursors.Hand, Visible = false
                 };
+                var panel = new Panel { Dock = DockStyle.Fill, Margin = new Padding(4),
+                    AutoScroll = true, Visible = false, BackColor = style.Background, Cursor = Cursors.Hand };
+                panel.Controls.Add(cell);
+                SetRoundedCorners(panel, 8);
+                panel.Click += (_, _) => MessageBox.Show(this, cell.Text, "Chi tiết ca làm");
                 cell.Click += (_, _) => MessageBox.Show(this, cell.Text, "Chi tiết ca làm");
                 cells[day, slot] = cell;
-                tlpLich.Controls.Add(cell, day + 1, slot + 1);
+                tlpLich.Controls.Add(panel, day + 1, slot + 1);
             }
             tlpLich.ResumeLayout();
         }
@@ -282,7 +278,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls.Staff
         internal void RefreshWeekDisplay()
         {
             UpdateWeekLabels();
-            foreach (Label cell in cells) cell.Visible = false;
+            foreach (Label cell in cells) cell.Parent!.Visible = false;
             week.Clear();
             btnNhap.Enabled = false;
             nearest.Visible = false;
@@ -300,9 +296,9 @@ namespace DoAnLapTrinhTrucQuan.UserControls.Staff
                 count.Text = summary.Count.ToString();
                 hours.Text = summary.Hours.ToString("0.##", CultureInfo.GetCultureInfo("vi-VN"));
                 daysOff.Text = summary.DaysOff.ToString();
-                nearest.Visible = week.Count == 0;
-                label47.Text = week.Count == 0 ? "   Chưa có ca" : "   Đã xếp ca";
-                if (week.Count > 0)
+                nearest.Visible = summary.Count == 0;
+                label47.Text = summary.Count > 0 ? "   Đã xếp ca" : week.Count > 0 ? "   Vắng mặt" : "   Chưa có ca";
+                if (summary.Count > 0)
                 {
                     label47.BackColor = UIHelper.BadgeGreenBg;
                     label47.ForeColor = UIHelper.BadgeGreenText;
@@ -311,7 +307,8 @@ namespace DoAnLapTrinhTrucQuan.UserControls.Staff
                 details.SetToolTip(btnNhap, "Chỉ xin đổi ca chưa bắt đầu và chưa có yêu cầu chờ duyệt.");
                 foreach (var shift in week)
                 {
-                    int row = shift.Start.Hours switch { < 12 => 0, < 17 => 1, _ => 2 };
+                    int row = shift.Slot;
+                    if (row < 0 || row >= cells.GetLength(1)) continue;
                     var cell = cells[(shift.Date - displayedWeekStart).Days, row];
                     string status = shift.Status switch
                     {
@@ -322,12 +319,14 @@ namespace DoAnLapTrinhTrucQuan.UserControls.Staff
                     cell.Text = $"{shift.Title}\n{shift.Hours}\n{status}\n\n{shift.Team}";
                     details.SetToolTip(cell, cell.Text);
                     cell.Visible = true;
+                    cell.Parent!.Visible = true;
+                    ((Panel)cell.Parent).AutoScrollPosition = Point.Empty;
                 }
             }
             catch (SqlException ex)
             {
                 label47.Text = "   Lỗi tải lịch";
-                MessageBox.Show(this, ex.Message, "Không thể tải lịch làm");
+                MessageBox.Show(this, DoAnLapTrinhTrucQuan.Helpers.DbHelper.Error(ex), "Không thể tải lịch làm");
             }
         }
 
@@ -343,7 +342,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls.Staff
                 displayedWeekStart = GetWeekStart(date);
                 RefreshWeekDisplay();
             }
-            catch (SqlException ex) { MessageBox.Show(this, ex.Message, "Không thể tìm lịch"); }
+            catch (SqlException ex) { MessageBox.Show(this, DoAnLapTrinhTrucQuan.Helpers.DbHelper.Error(ex), "Không thể tìm lịch"); }
         }
 
         private void RequestChange()
@@ -394,7 +393,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls.Staff
                         : "Ca đã trùng lịch, không còn hợp lệ hoặc đang chờ duyệt.", "Xin đổi ca");
                     if (saved) dialog.DialogResult = DialogResult.OK;
                 }
-                catch (SqlException ex) { MessageBox.Show(dialog, ex.Message, "Không thể lưu yêu cầu"); }
+                catch (SqlException ex) { MessageBox.Show(dialog, DoAnLapTrinhTrucQuan.Helpers.DbHelper.Error(ex), "Không thể lưu yêu cầu"); }
             };
             dialog.Controls.AddRange([sourceLabel, shifts, targetLabel, date, target, reason, submit]);
             if (dialog.ShowDialog(this) == DialogResult.OK) RefreshWeekDisplay();

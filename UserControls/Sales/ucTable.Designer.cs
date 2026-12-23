@@ -21,7 +21,6 @@ namespace DoAnLapTrinhTrucQuan
             btnThemBan = new DoAnLapTrinhTrucQuan.Helpers.RoundedButton();
             btnThemKhuVuc = new DoAnLapTrinhTrucQuan.Helpers.RoundedButton();
             lblToolbarSep = new Label();
-            btnLuuToaDo = new DoAnLapTrinhTrucQuan.Helpers.RoundedButton();
             btnXuatExcel = new DoAnLapTrinhTrucQuan.Helpers.RoundedButton();
             pnlTitleRow = new Panel();
             lblPageTitle = new Label();
@@ -97,8 +96,6 @@ namespace DoAnLapTrinhTrucQuan
             boxLoaiBan = new Panel();
             txtDetailLoaiBan = new TextBox();
             boxSucChua = new Panel();
-            txtDetailSucChuaMax = new TextBox();
-            lblSucChuaSlash = new Label();
             txtDetailSucChua = new TextBox();
             row1 = new TableLayoutPanel();
             lblMaDinhDanh = new Label();
@@ -154,7 +151,6 @@ namespace DoAnLapTrinhTrucQuan
             pnlToolbar.Controls.Add(btnThemBan);
             pnlToolbar.Controls.Add(btnThemKhuVuc);
             pnlToolbar.Controls.Add(lblToolbarSep);
-            pnlToolbar.Controls.Add(btnLuuToaDo);
             pnlToolbar.Controls.Add(btnXuatExcel);
             pnlToolbar.Dock = DockStyle.Top;
             pnlToolbar.Location = new Point(0, 0);
@@ -211,26 +207,7 @@ namespace DoAnLapTrinhTrucQuan
             lblToolbarSep.Name = "lblToolbarSep";
             lblToolbarSep.Size = new Size(1, 29);
             lblToolbarSep.TabIndex = 2;
-            // 
-            // btnLuuToaDo
-            // 
-            btnLuuToaDo.AutoSize = true;
-            btnLuuToaDo.AutoSizeMode = AutoSizeMode.GrowAndShrink;
-            btnLuuToaDo.BackColor = UIHelper.CardWhite;
-            btnLuuToaDo.Cursor = Cursors.Hand;
-            btnLuuToaDo.FlatAppearance.BorderColor = UIHelper.BorderColor;
-            btnLuuToaDo.FlatStyle = FlatStyle.Flat;
-            btnLuuToaDo.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            btnLuuToaDo.ForeColor = UIHelper.TextMain;
-            btnLuuToaDo.Location = new Point(382, 8);
-            btnLuuToaDo.Margin = new Padding(0, 0, 7, 0);
-            btnLuuToaDo.Name = "btnLuuToaDo";
-            btnLuuToaDo.Padding = new Padding(7, 2, 7, 2);
-            btnLuuToaDo.Size = new Size(183, 36);
-            btnLuuToaDo.TabIndex = 3;
-            btnLuuToaDo.Text = "💾  Lưu tọa độ sơ đồ";
-            btnLuuToaDo.UseVisualStyleBackColor = false;
-            // 
+            //
             // btnXuatExcel
             // 
             btnXuatExcel.AutoSize = true;
@@ -959,9 +936,7 @@ namespace DoAnLapTrinhTrucQuan
             pnlFilterCombo.Padding = new Padding(8, 5, 6, 5);
             pnlFilterCombo.Size = new Size(247, 46);
             pnlFilterCombo.TabIndex = 1;
-            // 
-            // 
-            // 
+            //
             // cboFilterZone
             // 
             cboFilterZone.BackColor = UIHelper.CardWhite;
@@ -1189,8 +1164,8 @@ namespace DoAnLapTrinhTrucQuan
             // tlpLoaiSC
             // 
             tlpLoaiSC.ColumnCount = 2;
-            tlpLoaiSC.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 45F));
-            tlpLoaiSC.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 55F));
+            tlpLoaiSC.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 74F));
+            tlpLoaiSC.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 26F));
             tlpLoaiSC.Controls.Add(boxLoaiBan, 0, 0);
             tlpLoaiSC.Controls.Add(boxSucChua, 1, 0);
             tlpLoaiSC.Dock = DockStyle.Fill;
@@ -1230,8 +1205,6 @@ namespace DoAnLapTrinhTrucQuan
             // boxSucChua
             // 
             boxSucChua.BackColor = UIHelper.BgMain;
-            boxSucChua.Controls.Add(txtDetailSucChuaMax);
-            boxSucChua.Controls.Add(lblSucChuaSlash);
             boxSucChua.Controls.Add(txtDetailSucChua);
             boxSucChua.Dock = DockStyle.Fill;
             boxSucChua.Location = new Point(104, 0);
@@ -1240,37 +1213,12 @@ namespace DoAnLapTrinhTrucQuan
             boxSucChua.Padding = new Padding(9, 12, 4, 0);
             boxSucChua.Size = new Size(119, 48);
             boxSucChua.TabIndex = 1;
-            // 
-            // txtDetailSucChuaMax
-            // 
-            txtDetailSucChuaMax.BackColor = UIHelper.BgMain;
-            txtDetailSucChuaMax.BorderStyle = BorderStyle.None;
-            txtDetailSucChuaMax.Dock = DockStyle.Fill;
-            txtDetailSucChuaMax.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-            txtDetailSucChuaMax.ForeColor = UIHelper.TextMain;
-            txtDetailSucChuaMax.Location = new Point(108, 12);
-            txtDetailSucChuaMax.Margin = new Padding(4);
-            txtDetailSucChuaMax.Name = "txtDetailSucChuaMax";
-            txtDetailSucChuaMax.Size = new Size(7, 22);
-            txtDetailSucChuaMax.TabIndex = 2;
-            // 
-            // lblSucChuaSlash
-            // 
-            lblSucChuaSlash.AutoSize = true;
-            lblSucChuaSlash.Dock = DockStyle.Left;
-            lblSucChuaSlash.ForeColor = UIHelper.TextMuted;
-            lblSucChuaSlash.Location = new Point(32, 12);
-            lblSucChuaSlash.Margin = new Padding(4, 0, 4, 0);
-            lblSucChuaSlash.Name = "lblSucChuaSlash";
-            lblSucChuaSlash.Size = new Size(76, 20);
-            lblSucChuaSlash.TabIndex = 1;
-            lblSucChuaSlash.Text = "ghế / max";
-            // 
+            //
             // txtDetailSucChua
             // 
             txtDetailSucChua.BackColor = UIHelper.BgMain;
             txtDetailSucChua.BorderStyle = BorderStyle.None;
-            txtDetailSucChua.Dock = DockStyle.Left;
+            txtDetailSucChua.Dock = DockStyle.Fill;
             txtDetailSucChua.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
             txtDetailSucChua.ForeColor = UIHelper.TextMain;
             txtDetailSucChua.Location = new Point(9, 12);
@@ -1278,6 +1226,7 @@ namespace DoAnLapTrinhTrucQuan
             txtDetailSucChua.Name = "txtDetailSucChua";
             txtDetailSucChua.Size = new Size(23, 22);
             txtDetailSucChua.TabIndex = 0;
+            txtDetailSucChua.TextAlign = HorizontalAlignment.Center;
             // 
             // row1
             // 
@@ -1490,7 +1439,6 @@ namespace DoAnLapTrinhTrucQuan
         private DoAnLapTrinhTrucQuan.Helpers.RoundedButton btnThemBan;
         private DoAnLapTrinhTrucQuan.Helpers.RoundedButton btnThemKhuVuc;
         private Label lblToolbarSep;
-        private DoAnLapTrinhTrucQuan.Helpers.RoundedButton btnLuuToaDo;
         private DoAnLapTrinhTrucQuan.Helpers.RoundedButton btnXuatExcel;
         private Panel pnlTitleRow;
         private Label lblPageTitle;
@@ -1567,13 +1515,11 @@ namespace DoAnLapTrinhTrucQuan
         private Label lblTenHienThi;
         private Label lblKhuVuc;
         private Label lblLoaiBan;
-        private Label lblSucChuaSlash;
         private TextBox txtDetailMa;
         private TextBox txtDetailTen;
         private TextBox txtDetailKhuVuc;
         private TextBox txtDetailLoaiBan;
         private TextBox txtDetailSucChua;
-        private TextBox txtDetailSucChuaMax;
         private FlowLayoutPanel pnlDetailButtons;
         private Button btnTamNgung;
         private Button btnXoaBan;

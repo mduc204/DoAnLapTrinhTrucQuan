@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Linq;
+using System.Data;
 using System.Windows.Forms;
 using DoAnLapTrinhTrucQuan.BLL;
 using DoAnLapTrinhTrucQuan.Data;
@@ -27,6 +28,9 @@ namespace DoAnLapTrinhTrucQuan.UserControls
         public ucVoucher()
         {
             InitializeComponent();
+            if (!Session.CanManage) Load += (_, _) => UIHelper.ReadOnlyDetails(pnlDetailCard);
+            if (!Session.CanManage)
+                btnAddVoucher.Visible = btnSave.Visible = btnCancel.Visible = btnToggleStatus.Visible = btnExportExcel.Visible = btnHistory.Visible = false;
             SalesStyle.Filter(cboFilterStatus, "Trạng thái");
             pnlTopArea.BringToFront();
             pnlTopArea.Height = 68;
@@ -63,10 +67,10 @@ namespace DoAnLapTrinhTrucQuan.UserControls
 
         private void LayoutVoucherGridArea()
         {
-            const int horizontalInset = 16;
+            int horizontalInset = LogicalToDeviceUnits(16);
             const int filterTopGap = 0;
-            const int filterHeight = 48;
-            const int gridGap = 0;
+            int filterHeight = LogicalToDeviceUnits(48);
+            int gridGap = LogicalToDeviceUnits(4);
 
             int width = Math.Max(0, ClientSize.Width - horizontalInset * 2);
             int filterTop = pnlTopArea.Bottom + filterTopGap;
@@ -75,7 +79,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls
 
             pnlFilterBar.SetBounds(horizontalInset, filterTop, width, filterHeight);
             SalesStyle.FilterRow(txtSearch, pnlFilterStatus);
-            splitMasterDetail.SetBounds(0, splitTop, ClientSize.Width, splitHeight);
+            splitMasterDetail.SetBounds(horizontalInset, splitTop, width, splitHeight);
         }
 
         private void LayoutVoucherHeader()
@@ -216,7 +220,8 @@ namespace DoAnLapTrinhTrucQuan.UserControls
             int upcoming = allVouchers.Count(v => v.Status == "Sắp diễn ra");
             int expired = allVouchers.Count(v => v.Status == "Hết hạn" || v.Status == "Hết lượt" || v.Status == "Tạm dừng");
 
-            lblQuickStats.Text = $"{total} voucher • {active} đang hiệu lực • {upcoming} sắp diễn ra • {expired} hết hạn / tạm dừng   |   Đã giảm tháng này: 4.820.000 đ - 215 hóa đơn";
+            _voucherStats = $"{total} voucher  ·  {active} đang hiệu lực  ·  {upcoming} sắp diễn ra  ·  {expired} hết hạn / tạm dừng";
+            LoadMonthlyUsage(DateTime.Today);
 
             _updatingStatusFilter = true;
             cboFilterStatus.Items.Clear();
@@ -624,7 +629,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls
                 {
                     VoucherCode = code,
                     ProgramName = name,
-                    ScheduleText = $"{dtpStartDate.Value:dd/MM} - {dtpEndDate.Value:dd/MM/yyyy}",
+                    ScheduleText = $"{dtpStartDate.Value:dd/MM HH:mm} - {dtpEndDate.Value:dd/MM/yyyy HH:mm}",
                     DiscountType = rdoPercentage.Checked ? "PhanTram" : "TienMat",
                     DiscountValue = discountVal,
                     MaxDiscount = rdoPercentage.Checked ? maxDiscount : 0,
@@ -640,7 +645,12 @@ namespace DoAnLapTrinhTrucQuan.UserControls
                     Note = txtNote.Text.Trim()
                 };
 
-                _voucherBLL.SaveVoucher(newVoucher, out _);
+                if (!_voucherBLL.SaveVoucher(newVoucher, out var error))
+                {
+                    MessageBox.Show(this, string.IsNullOrWhiteSpace(error) ? "Dữ liệu đã thay đổi. Hãy tải lại." : error, "Không thể lưu voucher");
+                    LoadVouchers();
+                    return;
+                }
                 _selectedVoucher = newVoucher;
                 _isCreatingNew = false;
 
@@ -666,7 +676,12 @@ namespace DoAnLapTrinhTrucQuan.UserControls
                 _selectedVoucher.IsActive = toggleKichHoat.Checked;
                 _selectedVoucher.Note = txtNote.Text.Trim();
 
-                _voucherBLL.SaveVoucher(_selectedVoucher, out _);
+                if (!_voucherBLL.SaveVoucher(_selectedVoucher, out var error))
+                {
+                    MessageBox.Show(this, string.IsNullOrWhiteSpace(error) ? "Dữ liệu đã thay đổi. Hãy tải lại." : error, "Không thể lưu voucher");
+                    LoadVouchers();
+                    return;
+                }
 
                 ApplyFilter(targetCode);
                 UpdateStats();
@@ -693,7 +708,11 @@ namespace DoAnLapTrinhTrucQuan.UserControls
 
             if (confirmed)
             {
-                _voucherBLL.ToggleVoucherStatus(targetCode);
+                if (!_voucherBLL.ToggleVoucherStatus(targetCode))
+                {
+                    MessageBox.Show(this, "Không thể đổi trạng thái voucher. Hãy tải lại.", "Voucher");
+                    return;
+                }
 
                 ApplyFilter(targetCode);
                 UpdateStats();
@@ -723,7 +742,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls
             string newCode = $"KM{maxSo + 1:D2}";
             txtVoucherCode.Text = newCode;
             txtVoucherCode.ReadOnly = false;
-            txtProgramName.Text = "Khuyến mãi mới - Mộc Café";
+            txtProgramName.Text = "Khuyến mãi mới - Mộc Cafe";
 
             rdoPercentage.Checked = true;
             txtDiscountValue.Text = "10";
@@ -786,9 +805,35 @@ namespace DoAnLapTrinhTrucQuan.UserControls
             }
         }
 
+        private string _voucherStats = "";
+
+        private DataTable? LoadMonthlyUsage(DateTime month)
+        {
+            try
+            {
+                var usage = _voucherBLL.GetMonthlyUsage(month);
+                string discount = Dialogs.dlgVoucherHistory.TotalDiscount(usage);
+                lblQuickStats.Text = $"{_voucherStats}   |   Tháng {month:MM/yyyy} giảm {discount} cho {usage.Rows.Count} đơn";
+                return usage;
+            }
+            catch (Microsoft.Data.SqlClient.SqlException)
+            {
+                lblQuickStats.Text = $"{_voucherStats}   |   Chưa tải được lịch sử áp dụng";
+                return null;
+            }
+        }
+
         private void BtnHistory_Click(object? sender, EventArgs e)
         {
-            MessageHelper.ShowInfo("Lịch sử áp dụng: Tổng cộng 215 lượt đơn hàng đã áp dụng voucher trong tháng này, tổng tiền chiết khấu: 4.820.000 đ.", "Lịch sử áp dụng");
+            var month = DateTime.Today;
+            var usage = LoadMonthlyUsage(month);
+            if (usage == null)
+            {
+                MessageHelper.ShowError("Không tải được lịch sử voucher. Vui lòng thử lại.");
+                return;
+            }
+            using var dialog = new Dialogs.dlgVoucherHistory(month, usage);
+            dialog.ShowDialog(this);
         }
         #endregion
     }

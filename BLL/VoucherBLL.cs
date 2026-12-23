@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Data;
 using DoAnLapTrinhTrucQuan.DAL;
 using DoAnLapTrinhTrucQuan.Models.Catalog;
 
@@ -16,6 +17,12 @@ namespace DoAnLapTrinhTrucQuan.BLL
         public VoucherBLL()
         {
             _voucherDAL = new VoucherDAL();
+        }
+
+        public DataTable GetMonthlyUsage(DateTime month)
+        {
+            var start = new DateTime(month.Year, month.Month, 1);
+            return _voucherDAL.GetUsage(start, start.AddMonths(1));
         }
 
         public List<Voucher> LoadVouchers()
@@ -135,7 +142,7 @@ namespace DoAnLapTrinhTrucQuan.BLL
             var voucher = _voucherDAL.GetByCode(voucherCode);
             if (voucher == null) return false;
 
-            if (voucher.Status == "Tạm dừng")
+            if (!voucher.IsActive)
             {
                 voucher.Status = "Đang hiệu lực";
                 voucher.IsActive = true;

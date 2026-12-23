@@ -224,7 +224,7 @@ namespace DoAnLapTrinhTrucQuan
             {
                 SetActions(false);
                 lblDateRange.Text = "Lỗi tải báo cáo";
-                MessageBox.Show(ex.Message, "Không thể tải báo cáo");
+                MessageBox.Show(DoAnLapTrinhTrucQuan.Helpers.DbHelper.Error(ex), "Không thể tải báo cáo");
                 return;
             }
             SetActions(true);
@@ -343,7 +343,8 @@ namespace DoAnLapTrinhTrucQuan
 
         private void WireEvents()
         {
-            pnlScroll.Resize += (_, _) => LayoutResponsive();
+            pnlContainer.Dock = DockStyle.Top;
+            pnlContainer.Resize += (_, _) => LayoutResponsive();
             pnlHourlyChart.Paint += PnlHourlyChart_Paint;
             pnlHourlyChart.MouseMove += PnlHourlyChart_MouseMove;
             pnlHourlyChart.MouseLeave += (_, _) => { hoveredBarIndex = -1; chartToolTip.Hide(pnlHourlyChart); pnlHourlyChart.Invalidate(); };
@@ -363,9 +364,7 @@ namespace DoAnLapTrinhTrucQuan
 
         private void LayoutResponsive()
         {
-            int contentWidth = Math.Max(980, pnlScroll.ClientSize.Width - 20);
-            pnlContainer.Width = contentWidth;
-            int innerW = contentWidth - 40;
+            int innerW = Math.Max(940, pnlContainer.ClientSize.Width - 40);
 
             // Header
             pnlHeader.SetBounds(20, 12, innerW, 56);
@@ -381,12 +380,13 @@ namespace DoAnLapTrinhTrucQuan
             btnXuatExcel.SetBounds(btnXuatPdf.Left - 128, 8, 120, 36);
 
             // Filter card
-            lblCaLabel.Location = new Point(205, 8);
-            cboCa.SetBounds(240, 4, 175, 30);
-            lblThuNganLabel.Location = new Point(430, 8);
-            cboThuNgan.SetBounds(520, 4, 225, 30);
-            btnApDung.Size = new Size(120,32);
-            btnApDung.Location = new Point(pnlFilterControls.Width - btnApDung.Width, 1);
+            btnApDung.SetBounds(pnlFilterControls.ClientSize.Width - 120, 1, 120, 32);
+            lblCaLabel.Location = new Point(lblDateRange.Right + 16, 8);
+            cboCa.SetBounds(lblCaLabel.Right + 8, 4, 175, 30);
+            lblThuNganLabel.Location = new Point(cboCa.Right + 16, 8);
+            int cashierLeft = lblThuNganLabel.Right + 8;
+            int cashierWidth = Math.Min(225, btnApDung.Left - cashierLeft - 16);
+            cboThuNgan.SetBounds(cashierLeft, 4, cashierWidth, 30);
 
             // KPI 5 equal cards
             pnlKpiRow.Width = innerW;
@@ -438,8 +438,6 @@ namespace DoAnLapTrinhTrucQuan
             lblCashierName.AutoSize = false;
             lblCashierName.SetBounds(0, 0, pnlCashFooter.Width, 40);
             btnXacNhanKetCa.SetBounds(0, 43, pnlCashFooter.Width, 36);
-            pnlCashFooter.SetBounds(14, 228, botRightW - 28, 48);
-            btnXacNhanKetCa.SetBounds(pnlCashFooter.Width - 164, 6, 156, 36);
         }
 
         // ─── Custom Paint: Hourly Bar Chart ───────────────────────────────────

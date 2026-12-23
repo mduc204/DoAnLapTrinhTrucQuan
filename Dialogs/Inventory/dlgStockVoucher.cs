@@ -14,11 +14,72 @@ namespace DoAnLapTrinhTrucQuan.Forms
         public decimal SoLuongNhapXuat => nudSoLuong.Value;
         public decimal DonGiaNhap => nudDonGia.Value;
         public string LyDoXuat => cboLyDoXuat.SelectedItem?.ToString() ?? "Xuất kho";
-        public string NguoiThucHien => txtNguoiThucHien.Text.Trim();
+        private readonly BLL.InventoryBLL inventory = new();
+        private readonly RoundedButton addSupplier = new() { Text = "+ Thêm", Name = "btnAddSupplier" };
         public string GhiChu => txtGhiChu.Text.Trim();
-        public string NhaCungCap => txtNhaCungCap.Text.Trim();
+        public int SupplierId => cboNhaCungCap.SelectedValue is int id ? id : 0;
 
-        public dlgStockVoucher(Ingredient ingredient, bool isImport, string currentUser = "Nguyễn Văn Hưng")
+        private void LoadSuppliers(int selected = 0)
+        {
+            var rows = inventory.Suppliers();
+            cboNhaCungCap.DisplayMember = "Name";
+            cboNhaCungCap.ValueMember = "SupplierId";
+            cboNhaCungCap.DataSource = rows;
+            if (selected > 0) cboNhaCungCap.SelectedValue = selected;
+            else cboNhaCungCap.SelectedIndex = -1;
+            cboNhaCungCap.DropDownWidth = Math.Max(360, rows.Rows.Cast<System.Data.DataRow>()
+                .Select(r => TextRenderer.MeasureText(r["Name"].ToString(), cboNhaCungCap.Font).Width + 32)
+                .DefaultIfEmpty(0).Max());
+        }
+
+        private void AddSupplier()
+        {
+            using var dialog = new Form
+            {
+                Text = "Thêm nhà cung cấp", StartPosition = FormStartPosition.CenterParent,
+                FormBorderStyle = FormBorderStyle.FixedDialog, MaximizeBox = false, MinimizeBox = false,
+                ClientSize = new Size(440, 315), Font = UIHelper.FontRegular, BackColor = UIHelper.BgMain
+            };
+            TextBox Field(string caption, int y, int max)
+            {
+                dialog.Controls.Add(new Label { Text = caption, AutoSize = true, Location = new Point(20,y) });
+                var field = new TextBox { MaxLength = max, Location = new Point(20,y+25), Width = 400 };
+                dialog.Controls.Add(field);
+                return field;
+            }
+            var name = Field("Tên nhà cung cấp *", 14, 100);
+            var phone = Field("Số điện thoại", 86, 15);
+            var address = Field("Địa chỉ", 158, 200);
+            var save = new RoundedButton { Text = "Lưu và chọn" };
+            var cancel = new RoundedButton { Text = "Hủy", DialogResult = DialogResult.Cancel };
+            SalesStyle.ActionButton(save,true);
+            SalesStyle.ActionButton(cancel);
+            save.SetBounds(248,250,172,42);
+            cancel.SetBounds(130,250,106,42);
+            dialog.Controls.AddRange([save,cancel]);
+            dialog.AcceptButton = save;
+            dialog.CancelButton = cancel;
+            int id = 0;
+            save.Click += (_,_) =>
+            {
+                try
+                {
+                    id = inventory.AddSupplier(name.Text,phone.Text,address.Text);
+                    dialog.DialogResult = DialogResult.OK;
+                }
+                catch (Exception ex) when (ex is InvalidOperationException or Microsoft.Data.SqlClient.SqlException)
+                {
+                    MessageBox.Show(dialog,DbHelper.Error(ex),dialog.Text,MessageBoxButtons.OK,MessageBoxIcon.Warning);
+                }
+            };
+            if (dialog.ShowDialog(this) == DialogResult.OK)
+            {
+                try { LoadSuppliers(id); }
+                catch (Microsoft.Data.SqlClient.SqlException) { MessageBox.Show(this,"Đã lưu nhà cung cấp. Hãy mở lại phiếu để tải danh sách."); }
+            }
+        }
+
+        public dlgStockVoucher(Ingredient ingredient, bool isImport)
         {
             InitializeComponent();
             SalesStyle.DialogActions(lblHeaderTitle, btnHuy, btnXacNhan);
@@ -31,10 +92,14 @@ namespace DoAnLapTrinhTrucQuan.Forms
             lblThongTinTon.Text = $"Tồn kho hiện tại: {ingredient.StockQuantity:N0} {ingredient.Unit}";
             lblDVT.Text = ingredient.Unit;
 
-            txtNguoiThucHien.Text = string.IsNullOrWhiteSpace(currentUser) ? "Nguyễn Văn Hưng" : currentUser;
+            txtNguoiThucHien.Text = Session.FullName;
 
             if (isImport)
             {
+                pnlImport.Controls.Add(addSupplier);
+                SalesStyle.ActionButton(addSupplier);
+                addSupplier.Click += (_,_) => AddSupplier();
+                LoadSuppliers();
                 nudDonGia.Value = ingredient.ImportPrice > 0 ? ingredient.ImportPrice : 1000;
                 btnXacNhan.Text = "Xác nhận nhập";
                 btnXacNhan.BackColor = Color.FromArgb(85, 55, 34);
@@ -93,11 +158,13 @@ namespace DoAnLapTrinhTrucQuan.Forms
                 nudDonGia.Size = new Size(contentWidth, 28);
 
                 lblNhaCungCap.Location = new Point(0, nudDonGia.Bottom + 12);
-                txtNhaCungCap.Location = new Point(0, lblNhaCungCap.Bottom + 6);
-                txtNhaCungCap.Size = new Size(contentWidth, 28);
+                cboNhaCungCap.Location = new Point(0, lblNhaCungCap.Bottom + 6);
+                int width = LogicalToDeviceUnits(90);
+                cboNhaCungCap.Width = contentWidth - width - 8;
+                addSupplier.SetBounds(contentWidth-width, cboNhaCungCap.Top, width, cboNhaCungCap.Height);
 
                 pnlImport.Location = new Point(24, currentY);
-                pnlImport.Size = new Size(contentWidth, txtNhaCungCap.Bottom + 4);
+                pnlImport.Size = new Size(contentWidth, cboNhaCungCap.Bottom + 4);
 
                 currentY = pnlImport.Bottom + 14;
             }
@@ -150,17 +217,9 @@ namespace DoAnLapTrinhTrucQuan.Forms
             {
                 if (nudSoLuong.Value > _ingredient.StockQuantity)
                 {
-                    var result = MessageBox.Show(
-                        $"Số lượng xuất ({nudSoLuong.Value:N0} {_ingredient.Unit}) lớn hơn lượng tồn hiện tại ({_ingredient.StockQuantity:N0} {_ingredient.Unit}).\nBạn có chắc chắn muốn xuất âm / điều chỉnh tồn kho không?",
-                        "Cảnh báo xuất kho",
-                        MessageBoxButtons.YesNo,
-                        MessageBoxIcon.Warning);
-
-                    if (result != DialogResult.Yes)
-                    {
-                        nudSoLuong.Focus();
-                        return;
-                    }
+                    MessageHelper.ShowWarning("Số lượng xuất vượt tồn kho hiện tại.", "Xuất kho");
+                    nudSoLuong.Focus();
+                    return;
                 }
 
                 if (cboLyDoXuat.SelectedIndex < 0)
@@ -171,6 +230,12 @@ namespace DoAnLapTrinhTrucQuan.Forms
                 }
             }
 
+            if (_isImport && SupplierId <= 0)
+            {
+                MessageHelper.ShowWarning("Chọn nhà cung cấp hoặc nhấn + Thêm để tạo mới.", "Nhập kho");
+                cboNhaCungCap.Focus();
+                return;
+            }
             if (string.IsNullOrWhiteSpace(txtNguoiThucHien.Text))
             {
                 MessageHelper.ShowWarning("Vui lòng nhập tên người thực hiện!", "Thông báo");

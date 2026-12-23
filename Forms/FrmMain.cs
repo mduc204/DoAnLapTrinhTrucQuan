@@ -3,6 +3,7 @@ using DoAnLapTrinhTrucQuan.Helpers;
 using System;
 using System.Drawing;
 using System.Linq;
+using System.Data;
 using System.Windows.Forms;
 using DoAnLapTrinhTrucQuan.UserControls;
 using DoAnLapTrinhTrucQuan.UserControls.Sales;
@@ -17,6 +18,9 @@ namespace DoAnLapTrinhTrucQuan
         private ucPersonalInfo? profileControl;
         private string currentUsername = "Quản lý ca";
         private Button? _activeNavButton = null;
+        private static readonly Font MenuRegular = new("Segoe UI", 11F);
+        private static readonly Font MenuBold = new("Segoe UI", 11F, FontStyle.Bold);
+        private bool compactMenu;
 
         public frmMain() : this(Session.FullName)
         {
@@ -62,24 +66,24 @@ namespace DoAnLapTrinhTrucQuan
 
         private void ApplyRolePermissions()
         {
-            bool isAdmin = Session.IsAdmin;
-
-            // Các chức năng quản trị chỉ hiển thị với Quản lý (IsAdmin = true)
-            btnQuanlymon.Visible = isAdmin;
-            btnNguyenlieukho.Visible = isAdmin;
-            btnVoucher.Visible = isAdmin;
-            btnQuanlynhanvien.Visible = isAdmin;
-            btnXepca.Visible = isAdmin;
-            btnQuanlyban.Visible = isAdmin;
-            btnBaocao.Visible = isAdmin;
-
-            // Các chức năng vận hành hiển thị cho tất cả nhân viên
-            btnSodoban.Visible = true;
-            btnBanhang.Visible = true;
-            btnDonhang.Visible = true;
-            btnHoadon.Visible = true;
+            btnQuanlymon.Visible = btnNguyenlieukho.Visible = Session.CanViewStock;
+            btnVoucher.Visible = btnHoadon.Visible = btnBaocao.Visible = Session.CanCollect;
+            if (!Session.CanManage) btnBaocao.Text = "Bàn giao ca";
+            btnQuanlynhanvien.Visible = btnXepca.Visible = btnQuanlyban.Visible = Session.CanManage;
+            btnSodoban.Visible = btnBanhang.Visible = Session.CanSell;
+            btnDonhang.Visible = Session.CanViewOrders;
             btnLichlam.Visible = true;
         }
+
+        private bool Allowed(Button button) => button.Name switch
+        {
+            "btnQuanlymon" or "btnNguyenlieukho" => Session.CanViewStock,
+            "btnVoucher" or "btnHoadon" or "btnBaocao" => Session.CanCollect,
+            "btnQuanlynhanvien" or "btnXepca" or "btnQuanlyban" => Session.CanManage,
+            "btnSodoban" or "btnBanhang" => Session.CanSell,
+            "btnDonhang" => Session.CanViewOrders,
+            _ => Session.IsLoggedIn
+        };
 
         private readonly ucTableMap tableMap = new();
         private readonly ucPos pos = new();
@@ -94,6 +98,7 @@ namespace DoAnLapTrinhTrucQuan
 
         private async void NavigateSales(UserControl target, DiningTable? table = null, bool pay = false)
         {
+            if (target == orders ? !Session.CanViewOrders : !Session.CanSell) return;
             int version = ++navigationVersion;
             bool history = target == orders;
             bool sale = target == pos;
@@ -131,7 +136,7 @@ namespace DoAnLapTrinhTrucQuan
             catch (Exception ex) when (ex is SqlException or InvalidOperationException)
             {
                 if (!IsDisposed && version == navigationVersion)
-                    MessageBox.Show(this, ex.Message, target.Name);
+                    MessageBox.Show(this, DoAnLapTrinhTrucQuan.Helpers.DbHelper.Error(ex), target.Name);
             }
             finally
             {
@@ -173,11 +178,16 @@ namespace DoAnLapTrinhTrucQuan
 
             pos.Cashier = currentUsername;
             tableMap.RefreshRequested += ShowTables;
+            tableMap.HasDraft = pos.HasDraft;
             tableMap.ConfigureRequested += () => btnQuanlyban.PerformClick();
             tableMap.SaleRequested += OpenSale;
             pos.ReturnRequested += ShowTables;
             orders.RefreshRequested += ShowOrders;
             orders.SaleRequested += table => OpenSale(table, false);
+            orders.CollectRequested += record =>
+            {
+                if (pos.CollectSavedOrder(orders, record)) ShowOrders();
+            };
             orders.CancelRequested += record =>
             {
                 pos.CancelOrder(record);
@@ -188,23 +198,38 @@ namespace DoAnLapTrinhTrucQuan
             btnDonhang.Click += (_, _) => ShowOrders();
             btnHoadon.Click += (_, _) =>
             {
+                if (!Session.CanCollect) return;
                 invoices.LoadInvoices();
                 LoadControl(invoices, btnHoadon);
             };
 
             // Module M08: Báo cáo thống kê
-            btnBaocao.Click += (_, _) => OpenModule(() => new ucStatisticReport(), btnBaocao);
+            btnBaocao.Click += (_, _) => {
+                if (Session.CanManage) OpenModule(() => new ucStatisticReport(), btnBaocao);
+                else if (Session.CanCollect) OpenCash();
+            };
 
             // Module M07: Quản lý bàn & khu vực
             btnQuanlyban.Click += (_, _) => OpenModule(() => new ucTable(), btnQuanlyban);
 
-            Shown += (_, _) =>
+            Shown += (_, _) => ShowProfile();
+        }
+
+        private void OpenCash()
+        {
+            try
             {
-                if (Session.IsAdmin)
-                    btnNguyenlieukho.PerformClick();
-                else
-                    ShowTables();
-            };
+                var row = ReportDAL.CurrentCash();
+                if (row == null) { MessageBox.Show("Hiện không có ca làm việc.", "Bàn giao ca"); return; }
+                if (!row.IsNull("Counted")) { MessageBox.Show("Ca này đã bàn giao.", "Bàn giao ca"); return; }
+                using var dialog = new Dialogs.dlgCashHandover($"Ca {row["Name"]}", (decimal)row["CashSales"],
+                    row.Field<decimal?>("Opening") ?? 0, row.Field<decimal?>("Expenses") ?? 0);
+                var result = dialog.ShowDialog(this);
+                if (result is not (DialogResult.OK or DialogResult.Retry)) return;
+                ReportDAL.SaveCash(row, dialog.Opening, dialog.Expenses, result == DialogResult.OK ? dialog.Counted : null);
+                MessageBox.Show("Đã lưu thông tin quỹ.", "Bàn giao ca");
+            }
+            catch (SqlException ex) { MessageBox.Show(DbHelper.Error(ex), "Bàn giao ca"); }
         }
 
         private readonly Dictionary<Button, UserControl> modules = new();
@@ -213,6 +238,7 @@ namespace DoAnLapTrinhTrucQuan
 
         private void OpenModule(Func<UserControl> create, Button button)
         {
+            if (!Allowed(button)) return;
             try
             {
                 if (!modules.TryGetValue(button, out var screen))
@@ -247,7 +273,7 @@ namespace DoAnLapTrinhTrucQuan
                     Dock = DockStyle.Fill,
                     Padding = new Padding(24),
                     TextAlign = ContentAlignment.MiddleCenter,
-                    Text = $"Không tải được {button.Text.Trim()}.\n{hint}\nChọn lại mục này trong menu để thử lại.\n\nLỗi SQL {ex.Number}: {ex.Message}"
+                    Text = $"Không tải được {button.Text.Trim()}.\n{hint}\nChọn lại mục này trong menu để thử lại.\n\nLỗi SQL {ex.Number}: {DoAnLapTrinhTrucQuan.Helpers.DbHelper.Error(ex)}"
                 });
                 LoadControl(error, button);
                 errorScreen = error;
@@ -306,37 +332,39 @@ namespace DoAnLapTrinhTrucQuan
             int menuHeight = flowLayoutPanel1.Controls.Cast<Control>()
                 .Where(item => item.Visible).Sum(item => item.Height + item.Margin.Vertical);
             int width = flowLayoutPanel1.Width;
-            if (menuHeight > flowLayoutPanel1.Height)
+            compactMenu = menuHeight > flowLayoutPanel1.Height;
+            if (compactMenu)
                 width -= SystemInformation.VerticalScrollBarWidth;
             foreach (Control item in flowLayoutPanel1.Controls)
+            {
                 item.Width = Math.Max(0, width - item.Margin.Horizontal);
+                item.Font = MenuFontFor(item == _activeNavButton);
+            }
         }
 
         private void LayoutTopbar()
         {
-            const int rightInset = 16;
-            picAvttopbar.Location = new Point(
-                pnlTopbar.ClientSize.Width - picAvttopbar.Width - rightInset, 12);
+            int centerY = pnlTopbar.ClientSize.Height / 2;
+            int size = picAvttopbar.Height;
+            int avatarX = pnlTopbar.ClientSize.Width - LogicalToDeviceUnits(16) - size;
+            picAvttopbar.SetBounds(avatarX, centerY - size / 2, size, size);
 
-            lbTentopbar.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            lbTentopbar.AutoSize = false;
-            lbTentopbar.TextAlign = ContentAlignment.MiddleRight;
-            lbTentopbar.Size = new Size(160, 26);
-            lbTentopbar.Location = new Point(picAvttopbar.Left - lbTentopbar.Width - 12, 0);
-
-            lbRoletopbar.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-            lbRoletopbar.AutoSize = false;
-            lbRoletopbar.TextAlign = ContentAlignment.MiddleRight;
-            lbRoletopbar.Size = new Size(160, 26);
-            lbRoletopbar.Location = new Point(picAvttopbar.Left - lbRoletopbar.Width - 12, 24);
+            int textWidth = LogicalToDeviceUnits(200);
+            int textLeft = avatarX - LogicalToDeviceUnits(12) - textWidth;
+            int lineHeight = Math.Min(centerY, Math.Max(lbTentopbar.Font.Height, lbRoletopbar.Font.Height) + 2);
+            foreach (var label in new[] { lbTentopbar, lbRoletopbar })
+            {
+                label.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+                label.AutoSize = false;
+                label.TextAlign = ContentAlignment.MiddleRight;
+                label.SetBounds(textLeft, label == lbTentopbar ? centerY - lineHeight : centerY, textWidth, lineHeight);
+            }
         }
 
         // ── Load UserControl into content panel ──────────────────────────
         private void LoadControl(UserControl uc, Button? navBtn = null)
         {
-            if (navBtn != null && !Session.IsAdmin && navBtn.Name is
-                "btnQuanlymon" or "btnNguyenlieukho" or "btnVoucher" or
-                "btnQuanlynhanvien" or "btnXepca" or "btnQuanlyban" or "btnBaocao")
+            if (navBtn != null && !Allowed(navBtn))
             {
                 MessageBox.Show("Bạn không có quyền truy cập chức năng này.", "Phân quyền", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
@@ -351,11 +379,8 @@ namespace DoAnLapTrinhTrucQuan
             // Giữ đủ chỗ cho biểu mẫu và bảng khi cửa sổ nhỏ hoặc DPI cao.
             Size minimum = uc switch
             {
-                ucProduct => new Size(1140, 790),
-                ucInventory => new Size(1140, 640),
-                ucVoucher => new Size(1140, 650),
-                ucEmployee => new Size(1140, 665),
-                ucMySchedule or ucShiftSchedule => new Size(1150, 730),
+                ucProduct or ucInventory or ucVoucher or ucEmployee => new Size(1120, 640),
+                ucMySchedule or ucShiftSchedule => new Size(1080, 600),
                 ucTable or ucStatisticReport => new Size(1140, 620),
                 ucPersonalInfo => new Size(1010, 590),
                 ucPos => new Size(980, 615),
@@ -390,19 +415,25 @@ namespace DoAnLapTrinhTrucQuan
             }
         }
 
+        private Font MenuFontFor(bool active)
+        {
+            if (compactMenu) return active ? UIHelper.FontBold : UIHelper.FontRegular;
+            return active ? MenuBold : MenuRegular;
+        }
+
         private void SetActiveNavButton(Button btn)
         {
             if (_activeNavButton != null && _activeNavButton != btn)
             {
                 _activeNavButton.BackColor = Color.FromArgb(85, 55, 34);
                 _activeNavButton.ForeColor = Color.FromArgb(238, 193, 164);
-                _activeNavButton.Font = new Font("Segoe UI", 11F, FontStyle.Regular);
+                _activeNavButton.Font = MenuFontFor(false);
             }
 
             _activeNavButton = btn;
             _activeNavButton.BackColor = Color.FromArgb(106, 80, 63);
             _activeNavButton.ForeColor = Color.White;
-            _activeNavButton.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
+            _activeNavButton.Font = MenuFontFor(true);
         }
 
         private void KhoiTaoDongHo()

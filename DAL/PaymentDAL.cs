@@ -30,13 +30,13 @@ internal sealed class PaymentDAL
             return command.ExecuteNonQuery();
         }
 
-        if (Session.EmployeeId <= 0)
+        if (!Session.CanCollect || Session.EmployeeId <= 0)
             throw new InvalidOperationException("Không xác định được nhân viên đang đăng nhập.");
 
-        object? employee = Scalar("SELECT EmployeeId FROM Employee WHERE EmployeeId=@id AND IsActive=1",
+        object? employee = Scalar("SELECT e.EmployeeId FROM Employee e JOIN Role r ON r.RoleId=e.RoleId WHERE e.EmployeeId=@id AND e.IsActive=1 AND r.Name IN (N'Quản lý',N'Thu ngân')",
             ("id", Session.EmployeeId));
         if (employee is null || employee == DBNull.Value)
-            throw new InvalidOperationException("Tài khoản thu ngân không còn hoạt động.");
+            throw new InvalidOperationException("Tài khoản không có quyền thanh toán hoặc đã bị khóa.");
         if (order.Total <= 0 || amountReceived < order.Total)
             throw new InvalidOperationException("Số tiền khách đưa chưa đủ thanh toán.");
 
@@ -62,10 +62,18 @@ internal sealed class PaymentDAL
             throw new InvalidOperationException("Đơn có giảm giá nhưng không có mã voucher.");
         }
 
+        SalesDAL.CheckOrder(transaction, order, tableCode);
         object? orderInfo = Scalar("SELECT OrderId FROM SaleOrder WITH (UPDLOCK,HOLDLOCK) WHERE Code=@code AND Status='Open'",
             ("code", order.Code));
         int orderId;
-        DateTime paidAt = DateTime.Now;
+        DateTime paidAt = (DateTime)Scalar("SELECT GETDATE()")!;
+        if (method == "Cash" && Scalar("""
+            IF OBJECT_ID('dbo.CashHandover','U') IS NOT NULL
+                SELECT 1 FROM CashHandover h WITH (UPDLOCK,HOLDLOCK) JOIN Shift s ON s.ShiftId=h.ShiftId
+                WHERE h.BusinessDate=CAST(@now AS date) AND h.Counted IS NOT NULL
+                  AND CAST(@now AS time)>=s.StartTime AND CAST(@now AS time)<s.EndTime
+            """, ("now", paidAt)) is int)
+            throw new InvalidOperationException("Ca đã bàn giao quỹ. Không thể nhận thêm tiền mặt cho ca này.");
         if (orderInfo is null || orderInfo == DBNull.Value)
         {
             object? existing = Scalar("SELECT OrderId FROM SaleOrder WHERE Code=@code", ("code", order.Code));
@@ -104,11 +112,34 @@ internal sealed class PaymentDAL
             if (menuItemId is null || menuItemId == DBNull.Value)
                 throw new InvalidOperationException($"Không tìm thấy món {line.ProductId} đang bán.");
             Execute("""
-                INSERT INTO SaleOrderDetail(OrderId,MenuItemId,Quantity,UnitPrice,Note)
-                VALUES(@orderId,@menuItemId,@quantity,@price,@note)
+                INSERT INTO SaleOrderDetail(OrderId,MenuItemId,Quantity,UnitPrice,Note,KitchenStage)
+                VALUES(@orderId,@menuItemId,@quantity,@price,@note,3)
                 """, ("orderId", orderId), ("menuItemId", menuItemId), ("quantity", line.Quantity),
                 ("price", line.UnitPrice), ("note", line.Note));
         }
+
+        // Xuất theo tổng định lượng của cả đơn, cùng giao dịch với hóa đơn.
+        var shortage = Scalar("""
+            DECLARE @need TABLE (Id int PRIMARY KEY, Qty decimal(18,3));
+            INSERT @need SELECT r.IngredientId,SUM(r.Quantity*d.Quantity)
+                FROM SaleOrderDetail d JOIN Recipe r ON r.MenuItemId=d.MenuItemId
+                WHERE d.OrderId=@id GROUP BY r.IngredientId;
+            IF EXISTS (SELECT 1 FROM @need)
+            BEGIN
+                DECLARE @missing nvarchar(100);
+                SELECT TOP(1) @missing=i.Name FROM Ingredient i WITH (UPDLOCK,HOLDLOCK)
+                    JOIN @need n ON n.Id=i.IngredientId WHERE i.IsActive=0 OR i.StockQuantity<n.Qty;
+                IF @missing IS NOT NULL BEGIN SELECT @missing; RETURN; END;
+                INSERT StockTransaction(Code,Type,EmployeeId,Note)
+                    VALUES(CONCAT('PXDH',@id),'Export',@employee,CONCAT(N'Bán hàng ',@code));
+                DECLARE @stock int=SCOPE_IDENTITY();
+                INSERT StockTransactionDetail(StockTransactionId,IngredientId,Quantity,UnitCost)
+                    SELECT @stock,i.IngredientId,n.Qty,i.ImportPrice FROM Ingredient i JOIN @need n ON n.Id=i.IngredientId;
+                UPDATE i SET StockQuantity=StockQuantity-n.Qty FROM Ingredient i JOIN @need n ON n.Id=i.IngredientId;
+            END
+            """, ("id", orderId), ("employee", Session.EmployeeId), ("code", order.Code));
+        if (shortage is string ingredient)
+            throw new InvalidOperationException($"Không đủ nguyên liệu hoặc đã ngừng dùng: {ingredient}. Hãy kiểm tra kho.");
 
         if (voucherId != DBNull.Value && Execute("""
             UPDATE Voucher SET UsedCount=UsedCount+1

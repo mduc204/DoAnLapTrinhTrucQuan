@@ -910,7 +910,7 @@ namespace DoAnLapTrinhTrucQuan.Forms
             lblSubTitle.Padding = new Padding(0, 0, 0, 8);
             lblSubTitle.Size = new Size(417, 23);
             lblSubTitle.TabIndex = 1;
-            lblSubTitle.Text = "Nhập thông tin nguyên vật liệu để thêm vào danh mục quản lý kho Mộc Café";
+            lblSubTitle.Text = "Nhập thông tin nguyên vật liệu để thêm vào danh mục quản lý kho Mộc Cafe";
             // 
             // lblTitle
             // 

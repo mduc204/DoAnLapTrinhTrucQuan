@@ -32,7 +32,7 @@ namespace DoAnLapTrinhTrucQuan.Forms
             lblDonGia = new System.Windows.Forms.Label();
             nudDonGia = new System.Windows.Forms.NumericUpDown();
             lblNhaCungCap = new System.Windows.Forms.Label();
-            txtNhaCungCap = new System.Windows.Forms.TextBox();
+            cboNhaCungCap = new System.Windows.Forms.ComboBox();
             pnlExport = new System.Windows.Forms.Panel();
             lblLyDo = new System.Windows.Forms.Label();
             cboLyDoXuat = new System.Windows.Forms.ComboBox();
@@ -204,7 +204,7 @@ namespace DoAnLapTrinhTrucQuan.Forms
             pnlImport.Controls.Add(lblDonGia);
             pnlImport.Controls.Add(nudDonGia);
             pnlImport.Controls.Add(lblNhaCungCap);
-            pnlImport.Controls.Add(txtNhaCungCap);
+            pnlImport.Controls.Add(cboNhaCungCap);
             pnlImport.Location = new System.Drawing.Point(24, 115);
             pnlImport.Name = "pnlImport";
             pnlImport.Size = new System.Drawing.Size(416, 115);
@@ -242,16 +242,16 @@ namespace DoAnLapTrinhTrucQuan.Forms
             lblNhaCungCap.Name = "lblNhaCungCap";
             lblNhaCungCap.Size = new System.Drawing.Size(161, 17);
             lblNhaCungCap.TabIndex = 2;
-            lblNhaCungCap.Text = "Nhà cung cấp / Nguồn gốc";
+            lblNhaCungCap.Text = "Nhà cung cấp *";
             // 
-            // txtNhaCungCap
+            // cboNhaCungCap
             // 
-            txtNhaCungCap.Font = new System.Drawing.Font("Segoe UI", 10F);
-            txtNhaCungCap.Location = new System.Drawing.Point(0, 76);
-            txtNhaCungCap.Name = "txtNhaCungCap";
-            txtNhaCungCap.Size = new System.Drawing.Size(416, 25);
-            txtNhaCungCap.TabIndex = 3;
-            txtNhaCungCap.Text = "NCC Cầu Đất Farm";
+            cboNhaCungCap.Font = new System.Drawing.Font("Segoe UI", 10F);
+            cboNhaCungCap.Location = new System.Drawing.Point(0, 76);
+            cboNhaCungCap.Name = "cboNhaCungCap";
+            cboNhaCungCap.Size = new System.Drawing.Size(416, 25);
+            cboNhaCungCap.TabIndex = 3;
+            cboNhaCungCap.DropDownStyle = ComboBoxStyle.DropDownList;
             // 
             // pnlExport
             // 
@@ -309,7 +309,7 @@ namespace DoAnLapTrinhTrucQuan.Forms
             txtNguoiThucHien.Name = "txtNguoiThucHien";
             txtNguoiThucHien.Size = new System.Drawing.Size(416, 25);
             txtNguoiThucHien.TabIndex = 7;
-            txtNguoiThucHien.Text = "Nguyễn Văn Hưng";
+            txtNguoiThucHien.ReadOnly = true;
             // 
             // lblGhiChu
             // 
@@ -380,7 +380,7 @@ namespace DoAnLapTrinhTrucQuan.Forms
         private System.Windows.Forms.Label lblDonGia;
         private System.Windows.Forms.NumericUpDown nudDonGia;
         private System.Windows.Forms.Label lblNhaCungCap;
-        private System.Windows.Forms.TextBox txtNhaCungCap;
+        private System.Windows.Forms.ComboBox cboNhaCungCap;
         private System.Windows.Forms.Panel pnlExport;
         private System.Windows.Forms.Label lblLyDo;
         private System.Windows.Forms.ComboBox cboLyDoXuat;

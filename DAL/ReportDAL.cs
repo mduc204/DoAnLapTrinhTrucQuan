@@ -42,6 +42,12 @@ internal static class ReportDAL
             LEFT JOIN Costs c ON c.MenuItemId=d.MenuItemId
             GROUP BY m.MenuItemId,m.Name ORDER BY 2 DESC,4 DESC,m.MenuItemId;
 
+            IF OBJECT_ID('dbo.CashHandover', 'U') IS NULL
+            BEGIN
+                SELECT TOP (0) ShiftId FROM Shift;
+                RETURN;
+            END;
+
             ;WITH Days AS (
                 SELECT CAST(@start AS date) AS BusinessDate
                 UNION ALL
@@ -71,6 +77,15 @@ internal static class ReportDAL
         return result;
     }
 
+    internal static DataRow? CurrentCash() => DbHelper.ExecuteQuery("""
+        SELECT CAST(GETDATE() AS date) BusinessDate,s.ShiftId,s.Name,h.Opening,h.Expenses,h.Counted,h.ConfirmedAt,
+          (SELECT COALESCE(SUM(p.Amount),0) FROM Payment p JOIN SaleOrder o ON o.OrderId=p.OrderId
+           WHERE o.Status='Paid' AND p.Method='Cash' AND CAST(p.PaidAt AS date)=CAST(GETDATE() AS date)
+           AND CAST(p.PaidAt AS time)>=s.StartTime AND CAST(p.PaidAt AS time)<s.EndTime) CashSales
+        FROM Shift s LEFT JOIN CashHandover h ON h.ShiftId=s.ShiftId AND h.BusinessDate=CAST(GETDATE() AS date)
+        WHERE CAST(GETDATE() AS time)>=s.StartTime AND CAST(GETDATE() AS time)<s.EndTime
+        """).AsEnumerable().FirstOrDefault();
+
     internal static void SaveCash(DataRow shift, decimal opening, decimal expenses, decimal? counted)
     {
         using var connection = DbHelper.GetConnection();
@@ -78,6 +93,12 @@ internal static class ReportDAL
         command.CommandText = """
             SET XACT_ABORT ON;
             BEGIN TRANSACTION;
+            IF NOT EXISTS (SELECT 1 FROM Employee e JOIN Role r ON r.RoleId=e.RoleId
+                WHERE e.EmployeeId=@user AND e.IsActive=1 AND r.Name IN (N'Quản lý',N'Thu ngân'))
+                THROW 51002,N'Bạn không có quyền bàn giao ca.',1;
+            IF @day>CAST(GETDATE() AS date) OR (@day=CAST(GETDATE() AS date) AND
+                EXISTS (SELECT 1 FROM Shift WHERE ShiftId=@shift AND StartTime>CAST(GETDATE() AS time)))
+                THROW 51003,N'Ca chưa bắt đầu.',1;
             DECLARE @saved datetime2, @closed decimal(18,0);
             SELECT @saved=ConfirmedAt,@closed=Counted FROM CashHandover WITH (UPDLOCK,HOLDLOCK)
             WHERE BusinessDate=@day AND ShiftId=@shift;

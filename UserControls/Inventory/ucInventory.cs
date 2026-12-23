@@ -26,6 +26,9 @@ namespace DoAnLapTrinhTrucQuan.UserControls
         public ucInventory()
         {
             InitializeComponent();
+            if (!Session.CanStock) Load += (_, _) => UIHelper.ReadOnlyDetails(pnlDetailCard);
+            if (!Session.CanStock)
+                btnLuu.Visible = btnNhapKho.Visible = btnNhapKhoTop.Visible = btnXuatKho.Visible = btnNgungSuDung.Visible = btnThemNguyenLieu.Visible = btnXuatExcel.Visible = false;
             SalesStyle.FilterRow(txtSearch, pnlFilterNhom, pnlFilterTrangThai);
             btnLuu.Dock = DockStyle.Right;
             btnLuu.Width = LogicalToDeviceUnits(92);
@@ -49,7 +52,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls
         #region 1. Khởi tạo Giao diện & Định dạng Controls
         private void SetupCustomUI()
         {
-            // Thiết lập phong cách Mộc Café chuẩn theo UIHelper
+            // Thiết lập phong cách Mộc Cafe chuẩn theo UIHelper
             BackColor = UIHelper.BgMain;
 
             // Áp dụng Style cho cả 2 DataGridView
@@ -189,16 +192,15 @@ namespace DoAnLapTrinhTrucQuan.UserControls
         public void LoadData()
         {
             _allIngredient = _bll.LoadIngredient();
-            CapNhatThongKe();
             ApplyFilter();
             AdjustSplitterRatio();
         }
 
         private void CapNhatThongKe()
         {
-            int total = _allIngredient.Count;
-            int sapHet = _allIngredient.Count(x => x.IsActive && x.StockQuantity > 0 && x.StockQuantity <= x.MinStock);
-            int hetHang = _allIngredient.Count(x => x.IsActive && x.StockQuantity <= 0);
+            int total = _filteredIngredient.Count;
+            int sapHet = _filteredIngredient.Count(x => x.IsActive && x.StockQuantity > 0 && x.StockQuantity <= x.MinStock);
+            int hetHang = _filteredIngredient.Count(x => x.IsActive && x.StockQuantity <= 0);
 
             lblSubtitle.Text = $"{total} nguyên liệu · {sapHet} sắp hết · {hetHang} hết hàng";
         }
@@ -233,6 +235,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls
                 return matchKeyword && matchNhom && matchStatus;
             }).ToList();
 
+            CapNhatThongKe();
             BindGrid();
         }
 
@@ -374,7 +377,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls
                     soLuongStr,
                     tonSauStr,
                     tx.PerformedBy,
-                    tx.Note
+                    tx.SupplierName == null ? tx.Note : $"NCC: {tx.SupplierName}\n{tx.Note}"
                 );
                 dgvLichSuKho.Rows[rowIndex].Tag = tx;
             }
@@ -390,13 +393,22 @@ namespace DoAnLapTrinhTrucQuan.UserControls
                 return;
             }
 
-            using (var popup = new dlgStockVoucher(_selectedIngredient, isImport, "Nguyễn Văn Hưng"))
+            try { ShowStockDialog(isImport); }
+            catch (Exception ex) when (ex is InvalidOperationException or Microsoft.Data.SqlClient.SqlException)
+            {
+                MessageHelper.ShowError(DbHelper.Error(ex), "Phiếu kho");
+            }
+        }
+
+        private void ShowStockDialog(bool isImport)
+        {
+            using (var popup = new dlgStockVoucher(_selectedIngredient, isImport))
             {
                 if (popup.ShowDialog(this) == DialogResult.OK)
                 {
                     if (isImport)
                     {
-                        if (_bll.ProcessImport(_selectedIngredient.IngredientId, popup.SoLuongNhapXuat, popup.DonGiaNhap, popup.GhiChu, popup.NguoiThucHien, out string err))
+                        if (_bll.ProcessImport(_selectedIngredient.IngredientId, popup.SoLuongNhapXuat, popup.DonGiaNhap, popup.GhiChu, popup.SupplierId, out string err))
                         {
                             MessageHelper.ShowInfo($"Nhập kho thành công +{popup.SoLuongNhapXuat:#,##0} {_selectedIngredient.Unit}!", "Thành công");
                         }
@@ -408,7 +420,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls
                     }
                     else
                     {
-                        if (_bll.ProcessExport(_selectedIngredient.IngredientId, popup.SoLuongNhapXuat, popup.LyDoXuat, popup.NguoiThucHien, popup.GhiChu, out string err))
+                        if (_bll.ProcessExport(_selectedIngredient.IngredientId, popup.SoLuongNhapXuat, popup.LyDoXuat, popup.GhiChu, out string err))
                         {
                             MessageHelper.ShowInfo($"Xuất kho thành công -{popup.SoLuongNhapXuat:#,##0} {_selectedIngredient.Unit}!", "Thành công");
                         }
@@ -560,7 +572,7 @@ namespace DoAnLapTrinhTrucQuan.UserControls
 
             bool isSelected = (e.State & DataGridViewElementStates.Selected) != 0;
 
-            // Nền dòng - dùng màu kem ấm chuẩn Mộc Café
+            // Nền dòng - dùng màu kem ấm chuẩn Mộc Cafe
             Color backColor = isSelected ? UIHelper.RowSelected : (e.RowIndex % 2 == 1 ? UIHelper.BgMain : UIHelper.CardWhite);
             using (var brush = new SolidBrush(backColor))
             {

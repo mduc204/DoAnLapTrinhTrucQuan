@@ -51,6 +51,11 @@ internal sealed class dlgShiftDay : Form
             HeaderText = "Nhân viên", ReadOnly = true, FillWeight = 210,
             SortMode = DataGridViewColumnSortMode.NotSortable
         });
+        grid.Columns.Add(new DataGridViewTextBoxColumn
+        {
+            HeaderText = "Vai trò", ReadOnly = true, FillWeight = 110, MinimumWidth = 100,
+            SortMode = DataGridViewColumnSortMode.NotSortable
+        });
         foreach (var shift in shifts)
             grid.Columns.Add(new DataGridViewCheckBoxColumn
             {
@@ -63,10 +68,11 @@ internal sealed class dlgShiftDay : Form
             var first = employee.First();
             var row = grid.Rows[grid.Rows.Add()];
             row.Cells[0].Value = first.Employee + (first.Active ? "" : " (khóa)");
+            row.Cells[1].Value = first.Role;
             for (int i = 0; i < shifts.Count; i++)
             {
                 var choice = employee.Single(c => c.ShiftId == shifts[i].ShiftId);
-                var cell = row.Cells[i + 1];
+                var cell = row.Cells[i + 2];
                 cell.Tag = choice;
                 cell.Value = choice.AssignmentId.HasValue;
                 if (choice.Editable) continue;
@@ -82,7 +88,7 @@ internal sealed class dlgShiftDay : Form
         }
         Controls.AddRange([grid, heading, footer]);
         if (grid.Rows.Count > 0 && focus >= 0)
-            grid.CurrentCell = grid.Rows[0].Cells[focus + 1];
+            grid.CurrentCell = grid.Rows[0].Cells[focus + 2];
     }
 
     private void ConfirmChanges()

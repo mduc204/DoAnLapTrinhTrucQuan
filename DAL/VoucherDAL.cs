@@ -9,6 +9,17 @@ namespace DoAnLapTrinhTrucQuan.DAL
 {
     public class VoucherDAL
     {
+        public DataTable GetUsage(DateTime start, DateTime end)
+        {
+            return DbHelper.ExecuteQuery("""
+                SELECT o.PaidAt, o.Code AS OrderCode, v.Code AS VoucherCode, o.DiscountAmount
+                FROM dbo.SaleOrder o
+                JOIN dbo.Voucher v ON v.VoucherId = o.VoucherId
+                WHERE o.Status = 'Paid' AND o.PaidAt >= @start AND o.PaidAt < @end
+                ORDER BY o.PaidAt DESC, o.OrderId DESC
+                """, [new SqlParameter("@start", start), new SqlParameter("@end", end)]);
+        }
+
         private static string ComputeStatus(bool isActive, int totalUsage, int usedCount, DateTime startDate, DateTime endDate)
         {
             if (!isActive) return "Tạm dừng";
@@ -33,7 +44,7 @@ namespace DoAnLapTrinhTrucQuan.DAL
             {
                 VoucherCode = r["Code"]?.ToString() ?? string.Empty,
                 ProgramName = r["Name"]?.ToString() ?? string.Empty,
-                ScheduleText = $"{startDate:dd/MM} - {endDate:dd/MM/yyyy}",
+                ScheduleText = $"{startDate:dd/MM HH:mm} - {endDate:dd/MM/yyyy HH:mm}",
                 DiscountType = discountType,
                 DiscountValue = Convert.ToDecimal(r["DiscountValue"]),
                 MaxDiscount = r["MaxDiscount"] == DBNull.Value ? 0 : Convert.ToDecimal(r["MaxDiscount"]),
