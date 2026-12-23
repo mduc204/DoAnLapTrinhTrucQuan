@@ -40,6 +40,8 @@ public partial class ucInvoices : UserControl
         pnlDateTo.SetBounds(lblDateSeparator.Right, dateTop, dateWidth, height);
     }
 
+    private readonly SalesGridSort _sort = new(2);
+
     public ucInvoices()
     {
         InitializeComponent();
@@ -56,6 +58,7 @@ public partial class ucInvoices : UserControl
         SalesStyle.Card(dgvInvoices);
         SalesStyle.Card(tlpDetail);
         SalesStyle.Grid(dgvInvoices, -1, 6);
+        _sort.Attach(dgvInvoices, RenderInvoices);
         dgvInvoices.Columns[0].DefaultCellStyle.Font = UIHelper.FontBold;
         dgvInvoices.Columns[6].DefaultCellStyle.Font = UIHelper.FontBold;
         dgvInvoices.Columns[6].DefaultCellStyle.Padding = new Padding(0, 0, 8, 0);
@@ -121,12 +124,15 @@ public partial class ucInvoices : UserControl
     {
         string? selected = (dgvInvoices.CurrentRow?.Tag as Invoice)?.Code;
         string query = txtSearch.Text.Trim();
-        _visible = _invoices.Where(i =>
+        var filtered = _invoices.Where(i =>
             i.PaidAt.Date >= dtpFrom.Value.Date && i.PaidAt.Date <= dtpTo.Value.Date &&
             (cboMethod.SelectedIndex <= 0 || cboMethod.Text == i.Method) &&
             (cboService.SelectedIndex <= 0 || (i.Table == "Mang về") == (cboService.SelectedIndex == 2)) &&
-            $"{i.Code} {i.Order.Code} {i.Table} {i.Cashier}".Contains(query, StringComparison.OrdinalIgnoreCase))
-            .OrderByDescending(i => i.PaidAt).ToArray();
+            $"{i.Code} {i.Order.Code} {i.Table} {i.Cashier}".Contains(query, StringComparison.OrdinalIgnoreCase));
+        _visible = _sort.Apply(filtered,
+            i => i.Code, i => i.Order.Code, i => i.PaidAt, i => i.Table,
+            i => i.Cashier, i => i.Method, i => i.Order.Total)
+            .ThenByDescending(i => i.PaidAt).ThenByDescending(i => i.Code).ToArray();
         dgvInvoices.Rows.Clear();
         foreach (var i in _visible)
         {

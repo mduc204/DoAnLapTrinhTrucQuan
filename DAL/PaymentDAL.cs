@@ -62,6 +62,8 @@ internal sealed class PaymentDAL
             throw new InvalidOperationException("Đơn có giảm giá nhưng không có mã voucher.");
         }
 
+        if (order.Revision == 0)
+            order = order with { Code = SalesDAL.AllocateCode(transaction, invoice: false) };
         SalesDAL.CheckOrder(transaction, order, tableCode);
         object? orderInfo = Scalar("SELECT OrderId FROM SaleOrder WITH (UPDLOCK,HOLDLOCK) WHERE Code=@code AND Status='Open'",
             ("code", order.Code));
@@ -155,9 +157,7 @@ internal sealed class PaymentDAL
             """, ("orderId", orderId), ("method", method), ("amount", order.Total),
             ("received", amountReceived), ("paidAt", paidAt), ("employeeId", Session.EmployeeId));
 
-        string invoiceCode = order.Code.StartsWith("DH", StringComparison.OrdinalIgnoreCase)
-            ? "HD" + order.Code[2..]
-            : "HD" + order.Code;
+        string invoiceCode = SalesDAL.AllocateCode(transaction, invoice: true);
         Execute("INSERT INTO Invoice(Code,OrderId,IssuedAt) VALUES(@code,@orderId,@issuedAt)",
             ("code", invoiceCode), ("orderId", orderId), ("issuedAt", paidAt));
 

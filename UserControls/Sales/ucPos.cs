@@ -162,7 +162,7 @@ public partial class ucPos : UserControl
 
     private string TableName(DiningTable table) => table == _takeaway ? "Mang về" : $"Tại quán · Bàn {table.Id}";
 
-    internal void OpenSale(IReadOnlyList<DiningTable> tables, DiningTable? requested, DataTable productRows, string nextCode)
+    internal void OpenSale(IReadOnlyList<DiningTable> tables, DiningTable? requested, DataTable productRows)
     {
         var products = productRows.AsEnumerable()
             .Select(row => new Product(row["Code"].ToString() ?? string.Empty,
@@ -186,14 +186,14 @@ public partial class ucPos : UserControl
         if (selected is null || !choices.Contains(selected)) selected = choices[0];
         cboService.SelectedItem = selected;
         _loading = false;
-        LoadOrder(selected, nextCode);
+        LoadOrder(selected);
     }
 
-    private void LoadOrder(DiningTable table, string? nextCode = null)
+    private void LoadOrder(DiningTable table)
     {
         _table = table;
         if (!_drafts.ContainsKey(table))
-            _drafts[table] = table.Order ?? new Order(nextCode ?? SalesDAL.NextCode(), DateTime.Now, table == _takeaway ? 0 : 1, []);
+            _drafts[table] = table.Order ?? new Order("Đơn nháp", DateTime.Now, table == _takeaway ? 0 : 1, []);
         RenderCart();
     }
 
@@ -386,9 +386,8 @@ public partial class ucPos : UserControl
     {
         if (_table is null || _drafts[_table].Lines.Length == 0) return;
         var draft = _drafts[_table];
-        int revision = 0;
-        if (!SalesDAL.Run(() => revision = SalesDAL.Save(draft, _table == _takeaway ? null : _table.Id, 0))) return;
-        _table.Order = _drafts[_table] = draft with { Revision = revision };
+        if (!SalesDAL.Run(() => draft = SalesDAL.Save(draft, _table == _takeaway ? null : _table.Id, 0))) return;
+        _table.Order = _drafts[_table] = draft;
         _table.State = TableState.Serving;
         RenderCart();
     }

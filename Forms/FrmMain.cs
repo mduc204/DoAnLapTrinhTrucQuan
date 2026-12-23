@@ -110,15 +110,14 @@ namespace DoAnLapTrinhTrucQuan
                 var data = await Task.Run(() => (
                     Tables: SalesDAL.Tables(),
                     Orders: SalesDAL.LoadOrders(history),
-                    Products: sale ? SalesDAL.Products() : null,
-                    Code: sale ? SalesDAL.NextCode() : null));
+                    Products: sale ? SalesDAL.Products() : null));
                 if (IsDisposed || Disposing || version != navigationVersion) return;
 
                 tableMap.LoadTables(data.Tables);
                 pos.Reload(tableMap.Tables, data.Orders);
                 if (sale)
                 {
-                    pos.OpenSale(tableMap.Tables, table, data.Products!, data.Code!);
+                    pos.OpenSale(tableMap.Tables, table, data.Products!);
                     LoadControl(pos, btnBanhang);
                     if (pay) pos.PayOrder();
                 }
