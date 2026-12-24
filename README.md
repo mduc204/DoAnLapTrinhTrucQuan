@@ -33,7 +33,7 @@ Cần Windows, **.NET 10 SDK** và **SQL Server**. Dùng SQL Server Management S
 
 ### 1. Chọn máy chủ SQL Server
 
-Ứng dụng mặc định kết nối `localhost` vào database `MocCafeDB` bằng tài khoản Windows. Kiểm tra các dịch vụ đã cài bằng lệnh sau.
+Ứng dụng mặc định kết nối `localhost\SQLEXPRESS` vào database `MocCafeDB` bằng tài khoản Windows. Kiểm tra các dịch vụ đã cài bằng lệnh sau.
 
 ```powershell
 Get-Service -Name 'MSSQL*'
@@ -44,7 +44,7 @@ Get-Service -Name 'MSSQL*'
 | SQL Server (MSSQLSERVER) | `localhost` | `Server=localhost;` |
 | SQL Server (SQLEXPRESS) | `localhost\SQLEXPRESS` | `Server=localhost\\SQLEXPRESS;` |
 
-Nếu dùng Express, sửa phần `Server` trong [Helpers/DbHelper.cs](Helpers/DbHelper.cs) và đặt `$server` bên dưới thành `'localhost\SQLEXPRESS'`. Ứng dụng và script phải cùng trỏ đến một máy chủ.
+Nếu dùng máy chủ mặc định (MSSQLSERVER), sửa phần `Server` trong [Helpers/DbHelper.cs](Helpers/DbHelper.cs) và đặt `$server` bên dưới thành `'localhost'`. Ứng dụng và script phải cùng trỏ đến một máy chủ.
 
 ### 2. Chuẩn bị dữ liệu
 
@@ -57,13 +57,13 @@ Nếu dùng Express, sửa phần `Server` trong [Helpers/DbHelper.cs](Helpers/D
 Nếu dùng PowerShell thay cho SSMS, chạy từng lệnh và dừng nếu có lỗi.
 
 ```powershell
-$server = 'localhost'
+$server = 'localhost\SQLEXPRESS'
 sqlcmd -S $server -E -C -I -b -f 65001 -i .\DB\DataBase_DoAn.sql
 ```
 
 File cấu trúc tạo database nếu chưa có, bổ sung bảng còn thiếu trong bộ 21 bảng và nâng cấp `CashHandover` cùng `ShiftChangeRequest`. Nếu bản cũ dùng tên bảng số nhiều như `Employees` hoặc `Ingredients`, cần chuyển đổi riêng trước khi chạy.
 
-**Chỉ chạy lệnh dưới đây trên database thử nghiệm mới tạo.** Mặc định, file mẫu thêm 9 nhân viên, thực đơn, nguyên liệu, bàn, lịch làm việc và một đơn đã thanh toán. Để xem báo cáo với nhiều đơn mô phỏng, đổi `@ThemDoanhThuMau` thành `1` trong file trước lần nạp đầu tiên. Script bỏ qua bước nạp nếu đã có ID tự tăng được sử dụng.
+**Chỉ chạy lệnh dưới đây trên database thử nghiệm mới tạo.** Mặc định, file mẫu thêm 9 nhân viên, thực đơn, nguyên liệu, bàn, lịch làm việc và các đơn hàng mô phỏng. Báo cáo có dữ liệu của 14 ngày trước, mỗi ngày từ 8 đến 12 đơn. Script bỏ qua bước nạp nếu đã có ID tự tăng được sử dụng.
 
 ```powershell
 sqlcmd -S $server -E -C -I -b -f 65001 -i .\DB\SeedData.sql
