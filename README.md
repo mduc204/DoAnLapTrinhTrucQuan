@@ -101,11 +101,19 @@ Mật khẩu chung trên bản thử nghiệm là `Cafe@123`. Chỉ sử dụng 
 
 ## Cấu hình email khôi phục mật khẩu
 
-Chỉ cần cấu hình phần này để gửi OTP. Dùng Gmail đã bật xác minh hai bước và tạo [mật khẩu ứng dụng Google](https://myaccount.google.com/apppasswords).
+Để gửi OTP, mỗi bạn cần cấu hình Gmail trên máy chạy ứng dụng bằng tài khoản Windows dùng để mở Mộc Cafe.
 
-1. Chạy [Configure-Gmail.ps1](Configure-Gmail.ps1) bằng lệnh `.\Configure-Gmail.ps1` với tài khoản Windows dùng để mở Mộc Cafe.
-2. Nhập địa chỉ Gmail gửi thư và mật khẩu ứng dụng 16 ký tự. Giữ kín mật khẩu này.
-3. Cập nhật email nhận thư trong hồ sơ nhân viên, sau đó thử **Quên mật khẩu** trên màn hình đăng nhập.
+1. Bật xác minh hai bước cho Gmail dùng để **gửi** thư, rồi tạo [mật khẩu ứng dụng Google](https://myaccount.google.com/apppasswords) cho tài khoản đó.
+2. Mở PowerShell tại thư mục gốc của dự án và chạy [Configure-Gmail.ps1](Configure-Gmail.ps1):
+
+   ```powershell
+   powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File ".\Configure-Gmail.ps1"
+   ```
+
+3. Nhập địa chỉ Gmail gửi thư và mật khẩu ứng dụng 16 ký tự khi script yêu cầu. Không nhập mật khẩu đăng nhập Gmail. Giữ kín mật khẩu ứng dụng và không đưa nó vào Git.
+4. Trong hồ sơ nhân viên, cập nhật địa chỉ email **nhận** OTP. Ở màn hình đăng nhập, chọn **Quên mật khẩu**, nhập tên đăng nhập và email đã đăng ký, rồi kiểm tra hộp thư nhận.
+
+Nếu PowerShell báo không tìm thấy script, dùng `cd` để chuyển vào thư mục chứa `Configure-Gmail.ps1` rồi chạy lại. Nếu gửi thư thất bại, kiểm tra kết nối mạng, địa chỉ Gmail gửi, mật khẩu ứng dụng và chạy lại script để lưu cấu hình mới.
 
 Ứng dụng gửi thư qua `smtp.gmail.com` cổng 587 với STARTTLS. Windows DPAPI mã hóa cấu hình tại `%LOCALAPPDATA%\MocCafe\gmail.dat` theo người dùng hiện tại. Chỉ thiết lập trên máy tin cậy. Chạy lại script để đổi cấu hình và thu hồi mật khẩu ứng dụng trên Google khi ngừng sử dụng.
 
