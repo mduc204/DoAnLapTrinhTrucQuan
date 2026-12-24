@@ -129,6 +129,7 @@ internal static class SalesDAL
 
     internal static OrderData LoadOrders(bool includeHistory)
     {
+        EnsureKitchenStage();
         var open = new Dictionary<string, Order>();
         var history = new List<SalesRecord>();
         var rows = DbHelper.ExecuteQuery("""
@@ -175,6 +176,27 @@ internal static class SalesDAL
             }
         }
         return new(open, history);
+    }
+
+    private static void EnsureKitchenStage()
+    {
+        if (DbHelper.ExecuteScalar("SELECT CASE WHEN COL_LENGTH('dbo.SaleOrderDetail','KitchenStage') IS NULL THEN 0 ELSE 1 END") is not 1)
+        {
+            DbHelper.ExecuteNonQuery("""
+                ALTER TABLE dbo.SaleOrderDetail ADD KitchenStage TINYINT NOT NULL
+                    CONSTRAINT DF_SaleOrderDetail_KitchenStage DEFAULT (0) WITH VALUES;
+                """);
+        }
+        DbHelper.ExecuteNonQuery("""
+            IF NOT EXISTS (SELECT 1 FROM sys.check_constraints
+                           WHERE name='CK_SaleOrderDetail_KitchenStage')
+                ALTER TABLE dbo.SaleOrderDetail ADD CONSTRAINT CK_SaleOrderDetail_KitchenStage
+                    CHECK (KitchenStage BETWEEN 0 AND 3);
+            UPDATE d SET KitchenStage=3
+            FROM dbo.SaleOrderDetail d
+            JOIN dbo.SaleOrder o ON o.OrderId=d.OrderId
+            WHERE o.Status='Paid';
+            """);
     }
 
     internal static void AdvanceKitchen(Order order, IEnumerable<KitchenBatch> batches)
