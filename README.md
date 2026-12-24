@@ -80,15 +80,17 @@ Hoặc mở solution trong Visual Studio có hỗ trợ .NET 10 và nhấn **F5*
 
 ## Tài khoản mẫu
 
-Mật khẩu chung trên bản thử nghiệm là `Cafe@123`. Chỉ sử dụng các tài khoản này trong môi trường thử nghiệm.
+Dùng `an.tran` để thử quyền quản lý. Các tài khoản dưới đây có sẵn sau khi chạy [SeedData.sql](DB/SeedData.sql) và chỉ dùng trong môi trường thử nghiệm.
 
-| Vai trò | Tên đăng nhập | Chức năng nên thử |
-| --- | --- | --- |
-| Quản lý | `an.tran` | Xếp lịch, duyệt đổi ca, xem doanh thu |
-| Thu ngân | `hanh.le` | Thanh toán, xem hóa đơn, bàn giao ca |
-| Phục vụ | `nam.tran` | Chọn bàn, thêm món, theo dõi đơn |
-| Quản kho | `linh.ngo` | Kiểm tra tồn kho, nhập và xuất nguyên liệu |
-| Pha chế | `tri.vo` | Theo dõi đơn sau khi quản lý mở khóa tài khoản mẫu này |
+| Vai trò | Tên đăng nhập | Mật khẩu mẫu | Trạng thái | Chức năng nên thử |
+| --- | --- | --- | --- | --- |
+| Quản lý | `an.tran` | `Cafe@123` | Hoạt động | Xếp lịch, duyệt đổi ca, xem doanh thu |
+| Thu ngân | `hanh.le` | `Cafe@123` | Hoạt động | Thanh toán, xem hóa đơn, bàn giao ca |
+| Phục vụ | `nam.tran` | `Cafe@123` | Hoạt động | Chọn bàn, thêm món, theo dõi đơn |
+| Quản kho | `linh.ngo` | `Cafe@123` | Hoạt động | Kiểm tra tồn kho, nhập và xuất nguyên liệu |
+| Pha chế | `tri.vo` | `Cafe@123` | Hoạt động | Theo dõi tiến độ pha chế |
+
+Nếu dùng dữ liệu mẫu cũ và `tri.vo` vẫn bị khóa, đăng nhập bằng `an.tran` để mở khóa trong **Quản lý nhân viên**.
 
 ## Chạy thử
 
